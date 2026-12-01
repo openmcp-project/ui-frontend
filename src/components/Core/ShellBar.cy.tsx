@@ -2,7 +2,11 @@ import '@ui5/webcomponents-cypress-commands';
 import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { Routes } from '../../Routes.ts';
-import { ShellBarMcpActionsProvider, useShellBarMcpActions, type McpActions } from '../../context/ShellBarMcpActionsContext.tsx';
+import {
+  ShellBarMcpActionsProvider,
+  useShellBarMcpActions,
+  type McpActions,
+} from '../../context/ShellBarMcpActionsContext.tsx';
 import { ToastProvider } from '../../context/ToastContext.tsx';
 import { ViewModeProvider } from '../../context/ViewModeContext.tsx';
 import { YamlApplyContextProvider } from '../../context/YamlApplyContext.tsx';
@@ -36,7 +40,17 @@ function McpActionsSetter({
 }) {
   const { setMcpActions } = useShellBarMcpActions();
   useEffect(() => {
-    setMcpActions({ mcpName, onEditMcp, project, workspace, namespace, resourceType, mcpStatus, egressIp, controlPlaneV2Status });
+    setMcpActions({
+      mcpName,
+      onEditMcp,
+      project,
+      workspace,
+      namespace,
+      resourceType,
+      mcpStatus,
+      egressIp,
+      controlPlaneV2Status,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return null;
