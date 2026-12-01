@@ -2,7 +2,11 @@ import '@ui5/webcomponents-cypress-commands';
 import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { Routes } from '../../Routes.ts';
-import { ShellBarMcpActionsProvider, useShellBarMcpActions } from '../../context/ShellBarMcpActionsContext.tsx';
+import {
+  ShellBarMcpActionsProvider,
+  useShellBarMcpActions,
+  type McpActions,
+} from '../../context/ShellBarMcpActionsContext.tsx';
 import { ToastProvider } from '../../context/ToastContext.tsx';
 import { ViewModeProvider } from '../../context/ViewModeContext.tsx';
 import { YamlApplyContextProvider } from '../../context/YamlApplyContext.tsx';
@@ -22,6 +26,7 @@ function McpActionsSetter({
   resourceType,
   mcpStatus,
   egressIp,
+  controlPlaneV2Status,
 }: {
   mcpName: string;
   onEditMcp?: () => void;
@@ -31,10 +36,21 @@ function McpActionsSetter({
   resourceType?: 'controlplanes' | 'managedcontrolplanes';
   mcpStatus?: { status?: string | null };
   egressIp?: EgressIpInfo;
+  controlPlaneV2Status?: McpActions['controlPlaneV2Status'];
 }) {
   const { setMcpActions } = useShellBarMcpActions();
   useEffect(() => {
-    setMcpActions({ mcpName, onEditMcp, project, workspace, namespace, resourceType, mcpStatus, egressIp });
+    setMcpActions({
+      mcpName,
+      onEditMcp,
+      project,
+      workspace,
+      namespace,
+      resourceType,
+      mcpStatus,
+      egressIp,
+      controlPlaneV2Status,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return null;
@@ -68,6 +84,7 @@ describe('ShellBar', () => {
     resourceType,
     mcpStatus,
     egressIp,
+    controlPlaneV2Status,
     branding = defaultBranding,
   }: {
     enableHeadlamp?: boolean;
@@ -79,6 +96,7 @@ describe('ShellBar', () => {
     resourceType?: 'controlplanes' | 'managedcontrolplanes';
     mcpStatus?: { status?: string | null };
     egressIp?: EgressIpInfo;
+    controlPlaneV2Status?: McpActions['controlPlaneV2Status'];
     branding?: typeof defaultBranding;
   } = {}) => {
     const fakeConfig = {
@@ -111,6 +129,7 @@ describe('ShellBar', () => {
                         resourceType={resourceType}
                         mcpStatus={mcpStatus}
                         egressIp={egressIp}
+                        controlPlaneV2Status={controlPlaneV2Status}
                         onEditMcp={onEditMcp}
                       />
                     )}
@@ -263,13 +282,34 @@ describe('ShellBar', () => {
     });
 
     cy.get('ui5-button[icon="information"]').should('be.visible');
-    cy.get('[data-testid="mcp-health-button"]').should('be.visible');
+    cy.get('[data-testid="mcp-health-button"]').should('exist');
   });
 
   it('does not show the status badge when project/workspace are missing', () => {
     mountComponent({
       mcpName: 'my-control-plane',
       mcpStatus: { status: 'Ready' },
+    });
+
+    cy.get('[data-testid="mcp-health-button"]').should('not.exist');
+  });
+
+  it('shows the aggregated status button when controlPlaneV2Status, project and workspace are set', () => {
+    mountComponent({
+      mcpName: 'my-control-plane',
+      project: 'my-project',
+      workspace: 'my-workspace',
+      controlPlaneV2Status: { phase: 'Ready' },
+    });
+
+    cy.get('ui5-button[icon="information"]').should('be.visible');
+    cy.get('[data-testid="mcp-health-button"]').should('exist');
+  });
+
+  it('does not show the aggregated status button when controlPlaneV2Status is set but project/workspace are missing', () => {
+    mountComponent({
+      mcpName: 'my-control-plane',
+      controlPlaneV2Status: { phase: 'Ready' },
     });
 
     cy.get('[data-testid="mcp-health-button"]').should('not.exist');
