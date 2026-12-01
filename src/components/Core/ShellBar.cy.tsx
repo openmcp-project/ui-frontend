@@ -274,6 +274,7 @@ describe('ShellBar', () => {
   });
 
   it('shows the status badge in the ShellBar when mcpName, mcpStatus, project and workspace are set', () => {
+    cy.viewport(1500, 900);
     mountComponent({
       mcpName: 'my-control-plane',
       project: 'my-project',
@@ -295,6 +296,7 @@ describe('ShellBar', () => {
   });
 
   it('shows the aggregated status button when controlPlaneV2Status, project and workspace are set', () => {
+    cy.viewport(1500, 900);
     mountComponent({
       mcpName: 'my-control-plane',
       project: 'my-project',
