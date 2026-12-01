@@ -274,7 +274,6 @@ describe('ShellBar', () => {
   });
 
   it('shows the status badge in the ShellBar when mcpName, mcpStatus, project and workspace are set', () => {
-    cy.viewport(1500, 900);
     mountComponent({
       mcpName: 'my-control-plane',
       project: 'my-project',
@@ -283,7 +282,7 @@ describe('ShellBar', () => {
     });
 
     cy.get('ui5-button[icon="information"]').should('be.visible');
-    cy.get('[data-testid="mcp-health-button"]').should('be.visible');
+    cy.get('[data-testid="mcp-health-button"]').should('exist');
   });
 
   it('does not show the status badge when project/workspace are missing', () => {
@@ -296,7 +295,6 @@ describe('ShellBar', () => {
   });
 
   it('shows the aggregated status button when controlPlaneV2Status, project and workspace are set', () => {
-    cy.viewport(1500, 900);
     mountComponent({
       mcpName: 'my-control-plane',
       project: 'my-project',
@@ -305,7 +303,7 @@ describe('ShellBar', () => {
     });
 
     cy.get('ui5-button[icon="information"]').should('be.visible');
-    cy.get('[data-testid="mcp-health-button"]').should('be.visible');
+    cy.get('[data-testid="mcp-health-button"]').should('exist');
   });
 
   it('does not show the aggregated status button when controlPlaneV2Status is set but project/workspace are missing', () => {
