@@ -40,7 +40,9 @@ jobs:
       # Tag + digest pin: tag documents the version; digest is tamper-evident.
       # To update: docker pull cypress/browsers:<new-tag> --platform linux/amd64
       #            docker inspect --format='{{index .RepoDigests 0}}' cypress/browsers:<new-tag>
-      image: cypress/browsers:node-26.14.0-chrome-158.0.8127.88-1-ff-161.0-edge-158.0.4370.45-1@sha256:9ab1543a6dc20e457037596893af200fbb58e1336688cd7027c669a5a829e3dd
+      # NOTE: Chrome 158 is incompatible with Cypress 16.1.1 (CDP URL-validation regression).
+      #       Pin to Chrome 156 until Cypress is upgraded.
+      image: cypress/browsers:node-26.13.0-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1@sha256:31c4cbb58b260b1fde84a30659b4630bce3d9cc53714f7adc47df1a4913f0f13
       options: --security-opt no-new-privileges:true --shm-size 2g
     permissions:
       contents: read
