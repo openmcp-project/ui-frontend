@@ -77,7 +77,8 @@ jobs:
         env:
           CYPRESS_defaultCommandTimeout: '12000'
           NODE_OPTIONS: '--max-old-space-size=4096'
-        run: npx cypress run --component --browser chrome --spec '${{ matrix.spec }}'
+          CYPRESS_SPEC: ${{ matrix.spec }}
+        run: npx cypress run --component --browser chrome --spec "$CYPRESS_SPEC"
 
       - name: Upload Cypress Screenshots
         if: always() # Run this step even if tests fail
