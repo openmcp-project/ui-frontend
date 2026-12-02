@@ -43,7 +43,9 @@ jobs:
       # NOTE: Chrome 158 is incompatible with Cypress 16.1.1 (CDP URL-validation regression).
       #       Pin to Chrome 156 until Cypress is upgraded.
       image: cypress/browsers:node-26.13.0-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1@sha256:31c4cbb58b260b1fde84a30659b4630bce3d9cc53714f7adc47df1a4913f0f13
-      options: --security-opt no-new-privileges:true --shm-size 2g
+      # --disable-dev-shm-usage in cypress.config.ts redirects Chrome to /tmp,
+      # so --shm-size would be unused. Keep only the privilege-escalation guard.
+      options: --security-opt no-new-privileges:true
     permissions:
       contents: read
     strategy:
@@ -60,6 +62,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Verify Node and npm versions
+        run: node --version && npm --version
+
       - name: Cache npm
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
@@ -72,6 +77,7 @@ jobs:
         with:
           path: ${{ github.workspace }}/.cypress-cache
           key: cypress-binary-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: cypress-binary-${{ runner.os }}-
 
       - name: Install dependencies
         env:
@@ -84,7 +90,7 @@ jobs:
           CYPRESS_defaultCommandTimeout: '12000'
           CYPRESS_CACHE_FOLDER: ${{ github.workspace }}/.cypress-cache
           NODE_OPTIONS: '--max-old-space-size=4096'
-          CYPRESS_SPEC: ${{ matrix.spec }}
+          CYPRESS_SPEC: "${{ matrix.spec }}"
         run: npx cypress run --component --browser chrome --spec "$CYPRESS_SPEC"
 
       - name: Upload Cypress Screenshots
