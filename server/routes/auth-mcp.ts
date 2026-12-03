@@ -251,7 +251,7 @@ async function authPlugin(fastify) {
 
   fastify.post(
     '/auth/mcp/refresh',
-    { config: authRateLimit, preHandler: fastify.csrfPreHandler },
+    { onRequest: fastify.validateCsrfOrigin, config: authRateLimit },
     // @ts-expect-error - Fastify plugin route handler typing needs refinement
     async function (req, reply) {
       const { namespace, mcp, idp, version } = req.query;

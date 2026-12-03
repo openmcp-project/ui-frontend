@@ -86,7 +86,7 @@ async function authPlugin(fastify) {
 
   fastify.post(
     '/auth/onboarding/refresh',
-    { config: authRateLimit, preHandler: fastify.csrfPreHandler },
+    { onRequest: fastify.validateCsrfOrigin, config: authRateLimit },
     // @ts-expect-error - Fastify plugin route handler typing needs refinement
     async function (req, reply) {
       const refreshToken = req.encryptedSession.get('onboarding_refreshToken');
@@ -139,7 +139,7 @@ async function authPlugin(fastify) {
 
   fastify.post(
     '/auth/logout',
-    { config: authRateLimit, preHandler: fastify.csrfPreHandler },
+    { onRequest: fastify.validateCsrfOrigin, config: authRateLimit },
     // @ts-ignore
     async function (req, reply) {
       // TODO: Idp sign out flow
