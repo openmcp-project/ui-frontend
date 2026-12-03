@@ -157,8 +157,8 @@
     "ocm": "OCM",
     "kro": "KRO",
     "metricsOperator": "Metrics Operator",
-    "yamlPreviewNotSelectedTitle": "{{service}} is not selected",
-    "yamlPreviewNotSelectedSubtitle": "Select the service on the left to preview its YAML.",
+    "yamlPreviewEmptyTitle": "Select services to preview their YAML",
+    "yamlPreviewEmptySubtitle": "Choose the services you need from the list. Their YAML will appear here so you can review it before creating your control plane.",
     "updateAvailableTooltip": "{{version}} available — consider upgrading"
   },
   "ControlPlaneListAllWorkspaces": {

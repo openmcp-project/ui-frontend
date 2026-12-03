@@ -18,8 +18,8 @@ import styles from './ServicesYamlPreview.module.css';
 
 interface ServicesYamlPreviewProps {
   services: ServiceSelection;
-  visibleServices: ControlPlaneV2ServiceDef[];
-  activeService: ServiceKey;
+  selectedServices: ControlPlaneV2ServiceDef[];
+  activeService?: ServiceKey;
   resourceName: string;
   resourceNamespace: string;
   onActiveServiceChange: (key: ServiceKey) => void;
@@ -27,7 +27,7 @@ interface ServicesYamlPreviewProps {
 
 export function ServicesYamlPreview({
   services,
-  visibleServices,
+  selectedServices,
   activeService,
   resourceName,
   resourceNamespace,
@@ -35,7 +35,7 @@ export function ServicesYamlPreview({
 }: ServicesYamlPreviewProps) {
   const { t } = useTranslation();
   const { copyToClipboard } = useCopyToClipboard();
-  const activeDef = visibleServices.find((s) => s.key === activeService) ?? visibleServices[0];
+  const activeDef = selectedServices.find((s) => s.key === activeService) ?? selectedServices[0];
 
   // Always render the current selection as a plain YAML document — no diff against the installed state.
   const yamlString = useMemo(() => {
@@ -46,7 +46,20 @@ export function ServicesYamlPreview({
       : '';
   }, [activeDef, services, resourceName, resourceNamespace]);
 
-  if (!activeDef) return null;
+  if (!activeDef) {
+    return (
+      <div className={styles.container} data-testid="services-yaml-preview">
+        <div className={styles.emptyState} data-testid="services-yaml-empty-state">
+          <IllustratedBanner
+            compact
+            illustrationName={IllustrationMessageType.NoData}
+            title={t('ServiceSelectionStep.yamlPreviewEmptyTitle')}
+            subtitle={t('ServiceSelectionStep.yamlPreviewEmptySubtitle')}
+          />
+        </div>
+      </div>
+    );
+  }
 
   const filename = buildYamlFilename(activeDef.kind, resourceName);
 
@@ -65,7 +78,7 @@ export function ServicesYamlPreview({
           if (key) onActiveServiceChange(key);
         }}
       >
-        {visibleServices.map(({ key, labelKey }) => (
+        {selectedServices.map(({ key, labelKey }) => (
           <Tab
             key={key}
             text={t(labelKey)}
@@ -86,16 +99,7 @@ export function ServicesYamlPreview({
         </FlexBox>
       )}
       <div className={styles.editor} data-testid={`services-yaml-content-${activeDef.key}`}>
-        {yamlString ? (
-          <YamlViewer yamlString={yamlString} filename={filename} height="100%" />
-        ) : (
-          <IllustratedBanner
-            compact
-            illustrationName={IllustrationMessageType.NoData}
-            title={t('ServiceSelectionStep.yamlPreviewNotSelectedTitle', { service: t(activeDef.labelKey) })}
-            subtitle={t('ServiceSelectionStep.yamlPreviewNotSelectedSubtitle')}
-          />
-        )}
+        <YamlViewer yamlString={yamlString} filename={filename} height="100%" />
       </div>
     </div>
   );

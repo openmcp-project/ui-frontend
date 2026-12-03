@@ -88,11 +88,7 @@ import { useUpdateOcm as _useUpdateOcm } from '../../../spaces/mcp/hooks/useUpda
 import { useManagedServicesQuery as _useManagedServicesQuery } from '../../../spaces/mcp/hooks/useManagedServicesQuery.ts';
 import { ExtraProviderMetadata, McpV2Input, ServiceSelection } from '../../../spaces/mcp/schemas/mcpV2Input.schema.ts';
 import { resolveServiceMutationAction } from '../../../spaces/mcp/utils/resolveServiceMutationAction.ts';
-import {
-  buildServiceResource,
-  getVisibleControlPlaneV2Services,
-  ServiceKey,
-} from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
+import { buildServiceResource, ServiceKey } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
 import { Infobox } from '../../Ui/Infobox/Infobox.tsx';
 import styles from '../CreateManagedControlPlane/CreateManagedControlPlaneWizardContainer.module.css';
 import summarizeStyles from '../CreateManagedControlPlane/SummarizeStep.module.css';
@@ -114,7 +110,7 @@ type CreateManagedControlPlaneV2WizardContainerProps = {
   initialTemplateName?: string;
   initialData?: ManagedControlPlaneV2;
   initialSection?: WizardStepType;
-  /** Service to focus in the Services step (card highlight + YAML tab). Defaults to the first one. */
+  /** Selected service to focus in the Services step. Defaults to the first selected service. */
   initialService?: ServiceKey;
   useCreateManagedControlPlaneV2GraphQL?: typeof _useCreateManagedControlPlaneV2GraphQL;
   useUpdateManagedControlPlaneV2GraphQL?: typeof _useUpdateManagedControlPlaneV2GraphQL;
@@ -380,10 +376,6 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   // Landscaper is toggle-gated for new installs, but an already-installed Landscaper must stay
   // visible in edit mode so it can still be managed/removed even after the toggle is off.
   const showLandscaper = showLandscaperCard || (isEditMode && !!landscaperData?.isInstalled);
-  const visibleServices = useMemo(() => getVisibleControlPlaneV2Services(showLandscaper), [showLandscaper]);
-  // Falls back to the first visible service (Crossplane) until the user focuses another one.
-  const resolvedActiveService =
-    activeService && visibleServices.some((s) => s.key === activeService) ? activeService : visibleServices[0].key;
 
   // Gates the Members → Components transition so it never reads stale "was this installed" data.
   const isKpiLoading =
@@ -1109,7 +1101,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
               <ServiceSelectionStep
                 services={services}
                 showLandscaper={showLandscaper}
-                activeService={resolvedActiveService}
+                activeService={activeService}
                 resourceName={isEditMode ? editName : rawInput.name}
                 resourceNamespace={isEditMode ? editNs : rawInput.namespace}
                 useManagedServicesQuery={useManagedServicesQuery}

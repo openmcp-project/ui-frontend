@@ -23,7 +23,7 @@ interface ServiceSelectionStepProps {
   onServicesChange: (services: ServiceSelection) => void;
   showLandscaper: boolean;
   /** Service whose YAML is shown in the preview; follows the most recent change on the left. */
-  activeService: ServiceKey;
+  activeService?: ServiceKey;
   onActiveServiceChange: (key: ServiceKey) => void;
   resourceName: string;
   resourceNamespace: string;
@@ -48,12 +48,16 @@ export function ServiceSelectionStep({
   const providerVersionMemory = useRef(new Map<string, string>());
   const cardRefs = useRef(new Map<ServiceKey, HTMLDivElement | null>());
   const visibleServices = useMemo(() => getVisibleControlPlaneV2Services(showLandscaper), [showLandscaper]);
+  const selectedServices = visibleServices.filter(({ key }) => services[key]?.selected);
+  const resolvedActiveService =
+    selectedServices.find(({ key }) => key === activeService)?.key ?? selectedServices[0]?.key;
 
   // When the active service changes (e.g. the user clicks a tab above the editor), bring the matching
   // card on the left into view. `block: 'nearest'` is a no-op when the card is already visible.
   useEffect(() => {
-    cardRefs.current.get(activeService)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [activeService]);
+    if (!resolvedActiveService) return;
+    cardRefs.current.get(resolvedActiveService)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [resolvedActiveService]);
 
   const toggle = (key: ServiceKey, checked: boolean) => {
     const entry = services[key];
@@ -180,7 +184,7 @@ export function ServiceSelectionStep({
                 ref={(el) => {
                   cardRefs.current.set(key, el);
                 }}
-                className={`${styles.row} ${key === activeService ? styles.rowActive : ''}`.trim()}
+                className={`${styles.row} ${key === resolvedActiveService ? styles.rowActive : ''}`.trim()}
                 data-testid={`service-${key}-card`}
               >
                 <FlexBox alignItems="Center" justifyContent="SpaceBetween" gap={12}>
@@ -193,11 +197,13 @@ export function ServiceSelectionStep({
                       onChange={(e) => toggle(key, e.target.checked)}
                     />
                   </FlexBox>
-                  <YamlViewToggleButton
-                    pressed={key === activeService}
-                    data-testid={`service-${key}-yaml-button`}
-                    onClick={() => onActiveServiceChange(key)}
-                  />
+                  {selected && (
+                    <YamlViewToggleButton
+                      pressed={key === resolvedActiveService}
+                      data-testid={`service-${key}-yaml-button`}
+                      onClick={() => onActiveServiceChange(key)}
+                    />
+                  )}
                 </FlexBox>
                 {selected && (
                   <FlexBox alignItems="Center" gap={8} className={styles.versionRow}>
@@ -255,8 +261,8 @@ export function ServiceSelectionStep({
       <div className={styles.preview}>
         <ServicesYamlPreview
           services={services}
-          visibleServices={visibleServices}
-          activeService={activeService}
+          selectedServices={selectedServices}
+          activeService={resolvedActiveService}
           resourceName={resourceName}
           resourceNamespace={resourceNamespace}
           onActiveServiceChange={onActiveServiceChange}
