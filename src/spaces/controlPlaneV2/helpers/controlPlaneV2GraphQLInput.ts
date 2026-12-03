@@ -1,5 +1,6 @@
 import { CoreOpenControlPlaneIoV2alpha1ControlPlane_Input as ManagedControlPlaneV2Input } from '../../../types/__generated__/graphql/graphql.ts';
 import {
+  DISPLAY_NAME_ANNOTATION,
   EGRESS_IP_ENABLED_ANNOTATION,
   SUPPORT_LANDSCAPE_ANNOTATION,
   SUPPORT_OPS_CONTACTS_ANNOTATION,
@@ -28,6 +29,8 @@ function toRoleBindingsInput(roleBindings: McpV2Input['roleBindings']) {
 // gateway leaves any existing (e.g. server-managed) values untouched.
 function buildAnnotations(input: McpV2Input): Record<string, string> | undefined {
   const annotations: Record<string, string> = {};
+  // Preserve an explicit empty string so editing can clear an existing display name.
+  if (input.displayName !== undefined) annotations[DISPLAY_NAME_ANNOTATION] = input.displayName;
   if (input.supportLandscape !== undefined) annotations[SUPPORT_LANDSCAPE_ANNOTATION] = input.supportLandscape;
   if (input.supportServiceIds) annotations[SUPPORT_SERVICE_IDS_ANNOTATION] = input.supportServiceIds;
   if (input.supportSecurityContacts) annotations[SUPPORT_SECURITY_CONTACTS_ANNOTATION] = input.supportSecurityContacts;

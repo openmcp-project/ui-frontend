@@ -153,42 +153,46 @@ export function MetadataForm({
         )}
       </FormItem>
 
+      <FormItem labelContent={<Label>{t('CreateProjectWorkspaceDialog.displayNameLabel')}</Label>}>
+        {resolvedDisplayNamePrefix || resolvedDisplayNameSuffix ? (
+          <div className={styles.affixRow}>
+            {resolvedDisplayNamePrefix ? (
+              <Input
+                className={styles.input}
+                id="displayNamePrefix"
+                value={resolvedDisplayNamePrefix}
+                disabled
+                style={{ width: affixWidth(resolvedDisplayNamePrefix) }}
+              />
+            ) : null}
+            <input type="hidden" {...register('displayName')} value={currentDisplayName} readOnly />
+            <Input className={styles.input} id="displayName" value={displayNameCore} onInput={onDisplayNameCoreInput} />
+            {resolvedDisplayNameSuffix ? (
+              <Input
+                className={styles.input}
+                id="displayNameSuffix"
+                value={resolvedDisplayNameSuffix}
+                disabled
+                style={{ width: affixWidth(resolvedDisplayNameSuffix) }}
+              />
+            ) : null}
+          </div>
+        ) : (
+          <div>
+            <input type="hidden" {...register('displayName')} value={currentDisplayName} readOnly />
+            <Input
+              id="displayName"
+              className={styles.input}
+              value={currentDisplayName}
+              data-testid="display-name-input"
+              onInput={onDisplayNameCoreInput}
+            />
+          </div>
+        )}
+      </FormItem>
+
       {!isV2 && (
         <>
-          <FormItem labelContent={<Label>{t('CreateProjectWorkspaceDialog.displayNameLabel')}</Label>}>
-            {resolvedDisplayNamePrefix || resolvedDisplayNameSuffix ? (
-              <div className={styles.affixRow}>
-                {resolvedDisplayNamePrefix ? (
-                  <Input
-                    className={styles.input}
-                    id="displayNamePrefix"
-                    value={resolvedDisplayNamePrefix}
-                    disabled
-                    style={{ width: affixWidth(resolvedDisplayNamePrefix) }}
-                  />
-                ) : null}
-                <input type="hidden" {...register('displayName')} value={currentDisplayName} readOnly />
-                <Input
-                  className={styles.input}
-                  id="displayName"
-                  value={displayNameCore}
-                  onInput={onDisplayNameCoreInput}
-                />
-                {resolvedDisplayNameSuffix ? (
-                  <Input
-                    className={styles.input}
-                    id="displayNameSuffix"
-                    value={resolvedDisplayNameSuffix}
-                    disabled
-                    style={{ width: affixWidth(resolvedDisplayNameSuffix) }}
-                  />
-                ) : null}
-              </div>
-            ) : (
-              <Input id="displayName" {...register('displayName')} className={styles.input} />
-            )}
-          </FormItem>
-
           <FormItem labelContent={<Label>{t('CreateProjectWorkspaceDialog.chargingTargetTypeLabel')}</Label>}>
             <Select
               value={watch?.('chargingTargetType') ?? ''}

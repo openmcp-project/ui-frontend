@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildMcpV2GraphQLInput } from './controlPlaneV2GraphQLInput.ts';
+import { buildMcpV2GraphQLInput, stripEmptyAnnotations } from './controlPlaneV2GraphQLInput.ts';
 import { McpV2Input } from '../../mcp/schemas/mcpV2Input.schema.ts';
 
 const baseInput: McpV2Input = {
@@ -15,6 +15,20 @@ const baseInput: McpV2Input = {
 };
 
 describe('buildMcpV2GraphQLInput', () => {
+  it('persists the display name as an annotation without changing the resource name', () => {
+    const result = buildMcpV2GraphQLInput({ ...baseInput, displayName: 'My Control Plane' });
+    expect(result.metadata?.name).toBe('my-mcp');
+    expect(result.metadata?.annotations).toEqual({ 'openmcp.cloud/display-name': 'My Control Plane' });
+    expect(stripEmptyAnnotations(result).metadata?.annotations).toEqual(result.metadata?.annotations);
+  });
+
+  it('keeps an empty display name for clearing on save but omits it from YAML previews', () => {
+    const result = buildMcpV2GraphQLInput({ ...baseInput, displayName: '' });
+    expect(result.metadata?.annotations).toEqual({ 'openmcp.cloud/display-name': '' });
+    expect(stripEmptyAnnotations(result).metadata).not.toHaveProperty('annotations');
+    expect(result.metadata?.annotations).toEqual({ 'openmcp.cloud/display-name': '' });
+  });
+
   it('builds the correct apiVersion/kind/metadata', () => {
     const result = buildMcpV2GraphQLInput(baseInput);
     expect(result.apiVersion).toBe('core.open-control-plane.io/v2alpha1');

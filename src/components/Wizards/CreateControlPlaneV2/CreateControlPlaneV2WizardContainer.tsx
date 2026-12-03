@@ -489,7 +489,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   );
 
   const rawInput = useMemo<McpV2Input>(() => {
-    const { finalName } = buildNameWithPrefixesAndSuffixes(name, displayName, templateAffixes);
+    const { finalName, finalDisplayName } = buildNameWithPrefixesAndSuffixes(name, displayName, templateAffixes);
     const defaultProviderMembers = (members ?? []).filter((m) => !m.provider);
     const roleBindings = buildRoleBindingsForProviderMembers(defaultProviderMembers);
     const extraProvidersInput = extraProviders.map((p) => ({
@@ -498,6 +498,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
     }));
     return {
       name: finalName,
+      displayName: finalDisplayName,
       namespace: `${projectName}--ws-${workspaceName}`,
       roleBindings,
       extraProviders: extraProvidersInput,
@@ -530,6 +531,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
     const originalInput: McpV2Input = {
       name: initialData.metadata.name,
       namespace: initialData.metadata.namespace,
+      displayName: initialData.metadata.annotations[DISPLAY_NAME_ANNOTATION] ?? '',
       roleBindings: buildRoleBindingsForProviderMembers(initDefaultMembers),
       extraProviders: initExtraProviders.map((p) => ({
         ...p,
@@ -582,6 +584,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
         await updateMcp({
           name: cpName,
           namespace: cpNamespace,
+          displayName: rawInput.displayName,
           roleBindings: rawInput.roleBindings,
           extraProviders: rawInput.extraProviders,
           supportLandscape: rawInput.supportLandscape,
