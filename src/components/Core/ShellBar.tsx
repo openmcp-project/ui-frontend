@@ -50,6 +50,7 @@ import { formatDateAsTimeAgo } from '../../utils/i18n/timeAgo.ts';
 import { DownloadKubeconfig } from '../ControlPlanes/CopyKubeconfigButton.tsx';
 import { MembersAvatarView } from '../ControlPlanes/List/MembersAvatarView.tsx';
 import MCPHealthPopoverButton from '../ControlPlane/MCPHealthPopoverButton.tsx';
+import { ControlPlaneStatusPopoverButton } from '../ControlPlane/ControlPlaneStatusPopoverButton.tsx';
 import { avatarColorSchemeForEmail, generateInitialsForEmail } from '../Helper/generateInitialsForEmail.ts';
 import { useSplitter } from '../Splitter/SplitterContext.tsx';
 import { YamlViewButton } from '../Yaml/YamlViewButton.tsx';
@@ -71,7 +72,8 @@ export function ShellBarComponent({
   const [infoPopoverOpen, setInfoPopoverOpen] = useState(false);
   const { mode, setMode, headlampAvailable } = useViewMode();
   const telemetry = useTelemetry();
-  const { navigateBack, mcpName, mcpDisplayName, project, workspace, mcpStatus } = useShellBarMcpActions();
+  const { navigateBack, mcpName, mcpDisplayName, project, workspace, mcpStatus, controlPlaneV2Status } =
+    useShellBarMcpActions();
 
   const onLogoClick = () => {
     window.location.hash = Routes.Home;
@@ -114,19 +116,32 @@ export function ShellBarComponent({
           ) : undefined
         }
         content={[
-          ...(mcpName && mcpStatus && project && workspace
+          ...(mcpName && controlPlaneV2Status && project && workspace
             ? [
-                <div key="status">
+                <ControlPlaneStatusPopoverButton
+                  key="status"
+                  phase={controlPlaneV2Status.phase}
+                  conditions={controlPlaneV2Status.conditions}
+                  deletionTimestamp={controlPlaneV2Status.deletionTimestamp}
+                  services={controlPlaneV2Status.services}
+                  projectName={project}
+                  workspaceName={workspace}
+                  mcpName={mcpName}
+                  source="detail"
+                />,
+              ]
+            : mcpName && mcpStatus && project && workspace
+              ? [
                   <MCPHealthPopoverButton
+                    key="status"
                     mcpStatus={mcpStatus}
                     projectName={project}
                     workspaceName={workspace}
                     mcpName={mcpName}
                     source="detail"
-                  />
-                </div>,
-              ]
-            : []),
+                  />,
+                ]
+              : []),
           ...(mcpName
             ? [
                 <Button
@@ -197,6 +212,7 @@ function ControlPlaneInfoPopover({
     mcpCreatedBy,
     egressIp,
     roleBindings,
+    existingClusterRoles,
     kubeconfig,
     onEditMcp,
   } = useShellBarMcpActions();
@@ -230,6 +246,7 @@ function ControlPlaneInfoPopover({
       ref={ref}
       placement={PopoverPlacement.Bottom}
       open={open}
+      preventInitialFocus
       header={
         <Bar
           startContent={<Title level={TitleLevel.H5}>{mcpDisplayName ?? mcpName}</Title>}
@@ -244,20 +261,30 @@ function ControlPlaneInfoPopover({
                   withoutApiConfig
                 />
               )}
-              {onEditMcp && (
+            </div>
+          }
+        />
+      }
+      footer={
+        onEditMcp ? (
+          <Bar
+            design="Footer"
+            endContent={
+              <div className={styles.infoFooterActions}>
                 <Button
                   design="Transparent"
                   icon="edit"
-                  tooltip={t('ShellBar.controlPlaneInfoEditButton')}
                   onClick={() => {
                     setOpen(false);
                     onEditMcp();
                   }}
-                />
-              )}
-            </div>
-          }
-        />
+                >
+                  {t('ShellBar.controlPlaneInfoEditButton')}
+                </Button>
+              </div>
+            }
+          />
+        ) : undefined
       }
       onClose={() => setOpen(false)}
     >
@@ -320,7 +347,13 @@ function ControlPlaneInfoPopover({
             <Label>
               {t('common.members')} ({members.length})
             </Label>
-            <MembersAvatarView members={members} hideNamespaceColumn source="controlplane-detail" />
+            <MembersAvatarView
+              members={members}
+              hideNamespaceColumn
+              source="controlplane-detail"
+              clusterRoles={resourceType === 'controlplanes'}
+              existingClusterRoles={resourceType === 'controlplanes' ? existingClusterRoles : undefined}
+            />
           </div>
         )}
 
