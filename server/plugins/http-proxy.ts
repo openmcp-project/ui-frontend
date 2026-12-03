@@ -1,13 +1,33 @@
 import fp from 'fastify-plugin';
-import httpProxy from '@fastify/http-proxy';
+import httpProxy, { type FastifyHttpProxyOptions } from '@fastify/http-proxy';
+import type { FastifyInstance } from 'fastify';
+import type { IncomingHttpHeaders } from 'node:http';
 
 const BLOCKED_PATH_PATTERN = /:\/\/|%2e%2e/i;
+const proxyAuthorization = Symbol('proxyAuthorization');
 
-// @ts-ignore
-function proxyPlugin(fastify) {
-  const { API_BACKEND_URL, GRAPHQL_BACKEND_URL, HEADLAMP_UPSTREAM_URL } = fastify.config;
+type SessionTokens = {
+  get(key: 'onboarding_accessToken' | 'mcp_accessToken'): string | undefined;
+};
 
-  // @ts-ignore
+function parseCrateSelector(value: string | string[] | undefined): boolean | undefined {
+  if (value === undefined || value === '') return false;
+  // ui-backend parses nonempty X-use-crate values with Go's strconv.ParseBool.
+  if (typeof value === 'string') {
+    if (['1', 't', 'T', 'true', 'TRUE', 'True'].includes(value)) return true;
+    if (['0', 'f', 'F', 'false', 'FALSE', 'False'].includes(value)) return false;
+  }
+  return undefined;
+}
+
+function proxyPlugin(fastify: FastifyInstance) {
+  const { API_BACKEND_URL, GRAPHQL_BACKEND_URL, HEADLAMP_UPSTREAM_URL } = fastify.getDecorator<{
+    API_BACKEND_URL: string;
+    GRAPHQL_BACKEND_URL: string;
+    HEADLAMP_UPSTREAM_URL?: string;
+  }>('config');
+
+  fastify.decorateRequest(proxyAuthorization, '');
   fastify.addHook('onRequest', async (req, reply) => {
     const pathname = req.url.split('?')[0];
     if (BLOCKED_PATH_PATTERN.test(pathname)) {
@@ -16,48 +36,42 @@ function proxyPlugin(fastify) {
     }
   });
 
-  // @ts-ignore
-  const requireOnboardingAuth = async (req, reply) => {
-    const onboardingToken = req.encryptedSession.get('onboarding_accessToken');
-    if (!onboardingToken) {
-      return reply.unauthorized('Authentication required.');
-    }
-    const useCrate = req.headers['x-use-crate'];
-    if (!useCrate && !req.encryptedSession.get('mcp_accessToken')) {
-      return reply.unauthorized('Authentication required.');
-    }
-  };
-
-  // @ts-ignore
-  const requireGraphqlAuth = async (req, reply) => {
-    if (!req.encryptedSession.get('onboarding_accessToken')) {
-      return reply.unauthorized('Authentication required.');
-    }
-  };
-
-  // Remove accept-encoding to prevent backend from compressing
-  // This avoids double-compression or encoding issues
-  // @ts-ignore
-  const stripEncoding = (headers) => {
+  // Leave compression to the BFF.
+  const stripEncoding = (headers: IncomingHttpHeaders) => {
     const { 'accept-encoding': _, ...rest } = headers;
     return rest;
+  };
+
+  const replyOptions: FastifyHttpProxyOptions['replyOptions'] = {
+    rewriteRequestHeaders: (req, headers) => ({
+      ...stripEncoding(headers),
+      authorization: req.getDecorator<string>(proxyAuthorization),
+    }),
   };
 
   fastify.register(httpProxy, {
     prefix: '/onboarding',
     upstream: API_BACKEND_URL,
-    preHandler: requireOnboardingAuth,
-    replyOptions: {
-      // @ts-ignore
-      rewriteRequestHeaders: (req, headers) => {
-        const useCrate = req.headers['x-use-crate'];
-        const accessToken = useCrate
-          ? req.encryptedSession.get('onboarding_accessToken')
-          : `${req.encryptedSession.get('onboarding_accessToken')},${req.encryptedSession.get('mcp_accessToken')}`;
+    preHandler: async (req, reply) => {
+      const session = req.getDecorator<SessionTokens>('encryptedSession');
+      const onboardingToken = session.get('onboarding_accessToken');
+      if (!onboardingToken) return reply.unauthorized('Authentication required.');
 
-        return { ...stripEncoding(headers), authorization: accessToken };
-      },
+      const useCrate = parseCrateSelector(req.headers['x-use-crate']);
+      if (useCrate === undefined) return reply.badRequest('X-use-crate must be a boolean.');
+
+      // The backend's managed-resource and category handlers always use an MCP.
+      const path = (req.params as { '*'?: string })['*'] ?? '';
+      if (useCrate && path !== 'managed' && !path.startsWith('c/')) {
+        req.setDecorator(proxyAuthorization, onboardingToken);
+        return;
+      }
+
+      const mcpToken = session.get('mcp_accessToken');
+      if (!mcpToken) return reply.unauthorized('Authentication required.');
+      req.setDecorator(proxyAuthorization, `${onboardingToken},${mcpToken}`);
     },
+    replyOptions,
   });
 
   if (GRAPHQL_BACKEND_URL) {
@@ -67,14 +81,12 @@ function proxyPlugin(fastify) {
       prefix: '/graphql',
       upstream: graphqlUrl.origin,
       rewritePrefix: graphqlUrl.pathname,
-      preHandler: requireGraphqlAuth,
-      replyOptions: {
-        // @ts-ignore
-        rewriteRequestHeaders: (req, headers) => {
-          const accessToken = `Bearer ${req.encryptedSession.get('onboarding_accessToken')}`;
-          return { ...stripEncoding(headers), authorization: accessToken };
-        },
+      preHandler: async (req, reply) => {
+        const token = req.getDecorator<SessionTokens>('encryptedSession').get('onboarding_accessToken');
+        if (!token) return reply.unauthorized('Authentication required.');
+        req.setDecorator(proxyAuthorization, `Bearer ${token}`);
       },
+      replyOptions,
     });
   }
 
