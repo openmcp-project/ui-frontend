@@ -1,10 +1,19 @@
 import fp from 'fastify-plugin';
-import { AuthenticationError } from '../plugins/auth-utils.js';
+import { isExpiredSessionError } from '../auth/errors.js';
+import {
+  COOKIE_OPTIONS,
+  ENCRYPTED_COOKIE_REQUEST_DECORATOR,
+  ENCRYPTION_KEY_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
+} from '../encrypted-session.js';
 
 const stateSessionKey = 'oauthStateOnboarding';
 
 // @ts-ignore
 async function authPlugin(fastify) {
+  // Routes and OIDC discovery are handled by auth-mock.ts in mock mode.
+  if (fastify.config.MOCK_AUTH === 'true') return;
+
   const { OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_REDIRECT_URI, OIDC_SCOPES, POST_LOGIN_REDIRECT } = fastify.config;
 
   // Make onboarding issuer configuration globally available
@@ -38,36 +47,30 @@ async function authPlugin(fastify) {
 
   // @ts-ignore
   fastify.get('/auth/onboarding/callback', { config: authRateLimit }, async function (req, reply) {
-    try {
-      const callbackResult = await fastify.handleOidcCallback(
-        req,
-        {
-          clientId: OIDC_CLIENT_ID,
-          redirectUri: OIDC_REDIRECT_URI,
-        },
-        issuerConfiguration.tokenEndpoint,
-        stateSessionKey,
-      );
+    const callbackResult = await fastify.handleOidcCallback(
+      req,
+      {
+        clientId: OIDC_CLIENT_ID,
+        redirectUri: OIDC_REDIRECT_URI,
+      },
+      issuerConfiguration.tokenEndpoint,
+      stateSessionKey,
+    );
 
-      await req.encryptedSession.set('onboarding_accessToken', callbackResult.accessToken);
-      await req.encryptedSession.set('onboarding_refreshToken', callbackResult.refreshToken);
-      await req.encryptedSession.set('onboarding_userInfo', callbackResult.userInfo);
+    // Regenerate session ID and encryption key to prevent session fixation (CWE-384)
+    await req.encryptedSession.regenerate();
 
-      if (callbackResult.expiresAt) {
-        await req.encryptedSession.set('onboarding_tokenExpiresAt', callbackResult.expiresAt);
-      } else {
-        await req.encryptedSession.delete('onboarding_tokenExpiresAt');
-      }
+    await req.encryptedSession.set('onboarding_accessToken', callbackResult.accessToken);
+    await req.encryptedSession.set('onboarding_refreshToken', callbackResult.refreshToken);
+    await req.encryptedSession.set('onboarding_userInfo', callbackResult.userInfo);
 
-      return reply.redirect(POST_LOGIN_REDIRECT + callbackResult.postLoginRedirectRoute);
-    } catch (error) {
-      if (error instanceof AuthenticationError) {
-        req.log.error('AuthenticationError during OIDC callback: %s', error);
-        return reply.serviceUnavailable('Error during OIDC callback.');
-      } else {
-        throw error;
-      }
+    if (callbackResult.expiresAt) {
+      await req.encryptedSession.set('onboarding_tokenExpiresAt', callbackResult.expiresAt);
+    } else {
+      await req.encryptedSession.delete('onboarding_tokenExpiresAt');
     }
+
+    return reply.redirect(POST_LOGIN_REDIRECT + callbackResult.postLoginRedirectRoute);
   });
 
   // @ts-expect-error - Fastify plugin route handler typing needs refinement
@@ -81,32 +84,36 @@ async function authPlugin(fastify) {
     return reply.send({ isAuthenticated, user, tokenExpiresAt: tokenExpiresAt ?? null });
   });
 
-  // @ts-expect-error - Fastify plugin route handler typing needs refinement
-  fastify.post('/auth/onboarding/refresh', { config: authRateLimit, preHandler: fastify.csrfPreHandler }, async function (req, reply) {
-    const refreshToken = req.encryptedSession.get('onboarding_refreshToken');
-    if (!refreshToken) {
-      req.log.error('Missing refresh token; deleting encryptedSession.');
-      await req.encryptedSession.clear();
-      return reply.unauthorized('Session expired without token refresh capability.');
-    }
+  fastify.post(
+    '/auth/onboarding/refresh',
+    { config: authRateLimit, preHandler: fastify.csrfPreHandler },
+    // @ts-expect-error - Fastify plugin route handler typing needs refinement
+    async function (req, reply) {
+      const refreshToken = req.encryptedSession.get('onboarding_refreshToken');
+      if (!refreshToken) {
+        await req.encryptedSession.clear();
+        return reply.unauthorized('Session expired without token refresh capability.');
+      }
 
-    req.log.info('Attempting onboarding token refresh');
+      req.log.info('Attempting onboarding token refresh');
 
-    try {
       const issuerConfiguration = fastify.issuerConfiguration;
 
-      const refreshedTokenData = await fastify.refreshAuthTokens(
-        refreshToken,
-        {
-          clientId: OIDC_CLIENT_ID,
-          scopes: OIDC_SCOPES,
-        },
-        issuerConfiguration.tokenEndpoint,
-      );
-      if (!refreshedTokenData || !refreshedTokenData.accessToken) {
-        req.log.error('Token refresh failed (no access token); deleting session.');
-        await req.encryptedSession.clear();
-        return reply.unauthorized('Session expired and token refresh failed.');
+      let refreshedTokenData;
+      try {
+        refreshedTokenData = await fastify.refreshAuthTokens(
+          refreshToken,
+          {
+            clientId: OIDC_CLIENT_ID,
+            scopes: OIDC_SCOPES,
+          },
+          issuerConfiguration.tokenEndpoint,
+        );
+      } catch (error) {
+        if (isExpiredSessionError(error)) {
+          await req.encryptedSession.clear();
+        }
+        throw error;
       }
 
       req.log.info('Token refresh successful; updating the session.');
@@ -125,24 +132,34 @@ async function authPlugin(fastify) {
       }
 
       req.log.info('Token refresh successful and session updated; continuing with the HTTP request.');
-    } catch (error) {
-      if (error instanceof AuthenticationError) {
-        req.log.error('AuthenticationError during token refresh: %s', error);
-        return reply.unauthorized('Error during token refresh.');
-      } else {
-        throw error;
-      }
-    }
 
-    return reply.send({ success: true });
-  });
+      return reply.send({ success: true });
+    },
+  );
 
-  // @ts-ignore
-  fastify.post('/auth/logout', { config: authRateLimit, preHandler: fastify.csrfPreHandler }, async function (req, reply) {
-    // TODO: Idp sign out flow
-    await req.encryptedSession.clear();
-    return reply.send({ message: 'Logged out' });
-  });
+  fastify.post(
+    '/auth/logout',
+    { config: authRateLimit, preHandler: fastify.csrfPreHandler },
+    // @ts-ignore
+    async function (req, reply) {
+      // TODO: Idp sign out flow
+
+      // Clear encrypted session data
+      await req.encryptedSession.clear();
+
+      // Destroy the server-side session
+      await req.session.destroy();
+
+      // Delete the secure-session (encryption key) cookie
+      req[ENCRYPTED_COOKIE_REQUEST_DECORATOR].delete();
+
+      // Explicitly clear cookies from browser
+      reply.clearCookie(SESSION_COOKIE_NAME, COOKIE_OPTIONS);
+      reply.clearCookie(ENCRYPTION_KEY_COOKIE_NAME, COOKIE_OPTIONS);
+
+      return reply.send({ message: 'Logged out' });
+    },
+  );
 }
 
 export default fp(authPlugin);

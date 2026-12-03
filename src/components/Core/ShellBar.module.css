@@ -1,51 +1,91 @@
-.container {
+.logo {
+  height: 1.5rem;
+  width: auto;
+  aspect-ratio: 92 / 45;
+}
+
+/* Wrapper placed in ShellBar's content slot — pushed right by the preceding ShellBarSpacer */
+.shellBarContent {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.switchWrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding: 0 0.25rem;
+}
+
+.switchLabel {
+  font-size: 0.875rem;
+  color: var(--sapTextColor);
+  white-space: nowrap;
+}
+
+/* Upload YAML button */
+.uploadYamlButton {
+  white-space: nowrap;
+}
+
+/* Control plane info popover */
+.infoPopoverHeaderActions {
+  display: flex;
+  align-items: center;
+}
+
+.infoPopoverContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem;
+  min-width: 18rem;
+  max-width: 28rem;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.egressIpValue {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.egressIpText {
+  font-family: monospace;
+}
+
+.kindValue {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.logoWrapper {
+.deprecatedTag {
+  opacity: 0.7;
+}
+
+.infoSection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.kubeconfigButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.infoFooterActions {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-}
-
-.logo {
-  height: 1.5rem;
-}
-
-.logoText {
-  font-weight: bold;
-  font-size: 1rem;
-  color: var(--sapTextColor);
-}
-
-.betaButton {
-  background-color: #FFF3CD;
-  color: #856404;
-  padding: 4px 10px;
-  border-radius: 12px;
-  border: 1px solid #FFEB99;
-  font-weight: bold;
-  font-size: 0.75rem;
-  height: 1.75rem;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.betaContent {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.betaIcon {
-  font-size: 1rem;
-  color: #0A6ED1;
-}
-
-.betaText {
-  font-size: 0.875rem;
 }

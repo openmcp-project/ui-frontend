@@ -2,6 +2,14 @@ import fp from 'fastify-plugin';
 
 const isLocalDev = process.argv.includes('--local-dev');
 
+function getHttpOrigin(value: string): string {
+  const url = new URL(value);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error('Expected an HTTP(S) URL');
+  }
+  return url.origin;
+}
+
 // @ts-ignore
 async function csrfProtection(fastify) {
   const { POST_LOGIN_REDIRECT, ALLOWED_CORS_ORIGINS } = fastify.config;
@@ -10,9 +18,9 @@ async function csrfProtection(fastify) {
 
   if (POST_LOGIN_REDIRECT) {
     try {
-      allowedOrigins.add(new URL(POST_LOGIN_REDIRECT).origin);
+      allowedOrigins.add(getHttpOrigin(POST_LOGIN_REDIRECT));
     } catch {
-      fastify.log.warn('POST_LOGIN_REDIRECT is not a valid URL, skipping for CSRF allowlist');
+      fastify.log.warn('POST_LOGIN_REDIRECT is not a valid HTTP(S) URL, skipping for CSRF allowlist');
     }
   }
 
@@ -21,17 +29,17 @@ async function csrfProtection(fastify) {
       const trimmed = raw.trim();
       if (!trimmed) continue;
       try {
-        allowedOrigins.add(new URL(trimmed).origin);
+        allowedOrigins.add(getHttpOrigin(trimmed));
       } catch {
-        fastify.log.warn(`ALLOWED_CORS_ORIGINS entry "${trimmed}" is not a valid URL, skipping`);
+        fastify.log.warn(`ALLOWED_CORS_ORIGINS entry "${trimmed}" is not a valid HTTP(S) URL, skipping`);
       }
     }
   }
 
   if (!isLocalDev && allowedOrigins.size === 0) {
     throw new Error(
-      'CSRF protection: allowedOrigins is empty — all POST requests would be blocked. ' +
-        `Ensure POST_LOGIN_REDIRECT or ALLOWED_CORS_ORIGINS provides at least one valid URL. ` +
+      'CSRF protection: allowedOrigins is empty — protected auth POST requests would be blocked. ' +
+        `Ensure POST_LOGIN_REDIRECT or ALLOWED_CORS_ORIGINS provides at least one valid HTTP(S) URL. ` +
         `Received POST_LOGIN_REDIRECT=${JSON.stringify(POST_LOGIN_REDIRECT)}, ` +
         `ALLOWED_CORS_ORIGINS=${JSON.stringify(ALLOWED_CORS_ORIGINS)}.`,
     );
@@ -55,17 +63,18 @@ function csrfPreHandler(allowedOrigins: Set<string>, request, reply, done) {
   const rawOrigin = request.headers['origin'];
   const rawReferer = request.headers['referer'];
 
-  const origin = Array.isArray(rawOrigin) ? rawOrigin[0] : rawOrigin;
-  const referer = Array.isArray(rawReferer) ? rawReferer[0] : rawReferer;
+  const origin = typeof rawOrigin === 'string' ? rawOrigin : undefined;
+  const referer = typeof rawReferer === 'string' ? rawReferer : undefined;
 
   let source: string | undefined;
-  if (origin) {
+  // A present but invalid Origin must not fall back to a trusted Referer.
+  if (rawOrigin !== undefined) {
     source = origin;
   } else if (referer) {
     try {
-      source = new URL(referer).origin;
+      source = getHttpOrigin(referer);
     } catch {
-      // malformed referer
+      // Leave malformed or non-HTTP(S) sources untrusted.
     }
   }
 

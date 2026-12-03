@@ -10,12 +10,12 @@ jobs:
       contents: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Node.js
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           cache: 'npm' # Added caching for faster installs
 
       - name: Install dependencies
@@ -33,14 +33,71 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Run Cypress Tests
-        run: npm run test:cy
+  cypress-tests:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    container:
+      # Tag + digest pin: tag documents the version; digest is tamper-evident.
+      # To update: docker pull cypress/browsers:<new-tag> --platform linux/amd64
+      #            docker inspect --format='{{index .RepoDigests 0}}' cypress/browsers:<new-tag>
+      # NOTE: Chrome 158 is incompatible with Cypress 16.1.1 (CDP URL-validation regression).
+      #       Pin to Chrome 156 until Cypress is upgraded.
+      image: cypress/browsers:node-26.13.0-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1@sha256:31c4cbb58b260b1fde84a30659b4630bce3d9cc53714f7adc47df1a4913f0f13
+      # --disable-dev-shm-usage in cypress.config.ts redirects Chrome to /tmp,
+      # so --shm-size would be unused. Keep only the privilege-escalation guard.
+      options: --security-opt no-new-privileges:true
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: 1
+            spec: 'src/components/{ControlPlane,ControlPlanes,Core,DragDrop,Members,Shared,Ui}/**/*.cy.{js,ts,jsx,tsx}'
+          - shard: 2
+            spec: 'src/components/{Dialogs,Graphs,Projects,Wizards}/**/*.cy.{js,ts,jsx,tsx}'
+          - shard: 3
+            spec: 'src/spaces/**/*.cy.{js,ts,jsx,tsx}'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify Node and npm versions
+        run: node --version && npm --version
+
+      - name: Cache npm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ github.workspace }}/.npm-cache
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Cache Cypress binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ github.workspace }}/.cypress-cache
+          key: cypress-binary-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: cypress-binary-${{ runner.os }}-
+
+      - name: Install dependencies
+        env:
+          NPM_CONFIG_CACHE: ${{ github.workspace }}/.npm-cache
+          CYPRESS_CACHE_FOLDER: ${{ github.workspace }}/.cypress-cache
+        run: npm ci
+
+      - name: Run Cypress Tests (shard ${{ matrix.shard }})
+        env:
+          CYPRESS_defaultCommandTimeout: '12000'
+          CYPRESS_CACHE_FOLDER: ${{ github.workspace }}/.cypress-cache
+          NODE_OPTIONS: '--max-old-space-size=4096'
+          CYPRESS_SPEC: "${{ matrix.spec }}"
+        run: npx cypress run --component --browser chrome --spec "$CYPRESS_SPEC"
 
       - name: Upload Cypress Screenshots
         if: always() # Run this step even if tests fail
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: cypress-screenshots
+          name: cypress-screenshots-shard-${{ matrix.shard }}
           path: |
             cypress/screenshots/
           retention-days: 7 # Keep artifacts for 7 days

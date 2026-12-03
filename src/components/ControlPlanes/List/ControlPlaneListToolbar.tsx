@@ -1,21 +1,27 @@
 import { Toolbar, ToolbarButton } from '@ui5/webcomponents-react';
+import styles from './ControlPlaneListToolbar.module.css';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CreateWorkspaceDialogContainer } from '../../Dialogs/CreateWorkspaceDialogContainer.tsx';
 
-export function ControlPlaneListToolbar({ projectName }: { projectName: string }) {
+type ControlPlaneListToolbarProps = {
+  projectName: string;
+};
+
+export function ControlPlaneListToolbar({ projectName }: ControlPlaneListToolbarProps) {
   const [dialogCreateProjectIsOpen, setDialogIsOpen] = useState(false);
   const { t } = useTranslation();
 
   return (
     <>
-      <Toolbar>
+      <Toolbar className={styles.toolbar}>
         <ToolbarButton
           icon="add"
           text={t('ControlPlaneListToolbar.buttonText')}
           onClick={() => setDialogIsOpen(true)}
         />
       </Toolbar>
+
       <CreateWorkspaceDialogContainer
         isOpen={dialogCreateProjectIsOpen}
         setIsOpen={setDialogIsOpen}

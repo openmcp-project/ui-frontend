@@ -1,10 +1,16 @@
 import { useMutation } from '@apollo/client/react';
-import { gql } from '@apollo/client';
 import { useCallback } from 'react';
+import { graphql } from '../../../types/__generated__/graphql';
+import type { UpdateLandscaperMutationVariables } from '../../../types/__generated__/graphql/graphql';
+import { GET_LANDSCAPER_QUERY } from '../../controlPlaneV2/components/Kpi/useLandscaperQuery.ts';
 
-const UpdateLandscaperMutation = gql`
-  mutation UpdateLandscaper($namespace: String, $name: String!, $object: LandscaperInput!) {
-    landscaper_services_openmcp_cloud {
+const UpdateLandscaperMutation = graphql(`
+  mutation UpdateLandscaper(
+    $namespace: String
+    $name: String!
+    $object: LandscaperServicesOpenControlPlaneIoV1alpha2Landscaper_Input!
+  ) {
+    landscaper_services_open_control_plane_io {
       v1alpha2 {
         updateLandscaper(namespace: $namespace, name: $name, object: $object) {
           metadata {
@@ -15,17 +21,19 @@ const UpdateLandscaperMutation = gql`
       }
     }
   }
-`;
+`);
 
 export function useUpdateLandscaper() {
-  const [updateMutation, { loading, error }] = useMutation(UpdateLandscaperMutation, {
-    refetchQueries: ['GetLandscaper'],
-  });
+  const [updateMutation, { loading, error }] = useMutation(UpdateLandscaperMutation);
 
   const update = useCallback(
-    // TODO: replace `object: unknown` with the generated `LandscaperInput` type once GraphQL codegen is restored.
     async (variables: { namespace: string; name: string; object: unknown }) => {
-      return updateMutation({ variables });
+      return updateMutation({
+        variables: variables as UpdateLandscaperMutationVariables,
+        refetchQueries: [
+          { query: GET_LANDSCAPER_QUERY, variables: { name: variables.name, namespace: variables.namespace } },
+        ],
+      });
     },
     [updateMutation],
   );

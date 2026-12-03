@@ -2,112 +2,109 @@
 
 # ui-frontend
 
-## About This Project
+The Control Plane UI for the [OpenControlPlane project](https://github.com/openmcp-project). Manage Projects, Workspaces, and Managed Control Planes — and explore the Kubernetes resources running inside them — without installing any additional tooling.
 
-This repository contains code relevant for the frontend component required in the Managed Control Plane UI (MCP UI), which is part of the @openmcp-project, more info [here](https://github.com/openmcp-project).
+→ **[Full Documentation](docs/index.md)**
 
-The MCP UI enables endusers to work with Managed Control Planes, without having to use kubectl. Note that the current focus of the UI is on displaying information about the various managed resources, as well as the MCP instances themselves. It is also possible to check the status of the resources, and display / copy their YAML representations.
+| I am a… | Start here |
+|---|---|
+| **End User** — exploring what the UI can do | [End User Guide](docs/end-user/index.md) |
+| **Operator** — deploying this in my org | [Operator Guide](docs/operator/index.md) |
+| **Contributor** — extending or improving the codebase | [Contributor Guide](docs/contributor/index.md) |
 
-Overall, the UI provides an easy jump-start for everyone interested in checking the status of Managed Control Planes, without having to use kubectl.
+---
 
-## Getting Started
-
-### Development Setup
-
-#### Install Dependencies
+## Quick Start (Development)
 
 ```bash
 npm i
+cp frontend-config.json public/frontend-config.json   # edit backendUrl
+cp .env.template .env                                  # fill OIDC values
+npm run dev                                            # http://localhost:5173
 ```
 
-#### Configure Frontend
+See the [Contributor Guide](docs/contributor/index.md) for full setup, build, and testing instructions.
 
-- Copy `frontend-config.json` to `public/frontend-config.json` and adapt the `backendUrl` according to your setup (see section Dynamic Frontend Config).
-- Copy `.env.template` to `.env` and fill in the missing values.
+## Mock Mode (no backend required)
 
-#### Run the Application
+Run the UI entirely offline — no OIDC provider, no backend cluster needed:
 
 ```bash
-npm run dev
+npm i
+npm run dev:mock   # http://localhost:5173
 ```
 
-The UI will be served on http://localhost:5173.
+`dev:mock` starts the BFF with `MOCK_AUTH=true` and launches a [Mock Service Worker](https://mswjs.io/) in the browser that intercepts all API calls:
 
+- **Auth** — `/api/auth/onboarding/me` and `/api/auth/mcp/me` always return a pre-authenticated user (`mock@example.com`). No OIDC redirect ever fires.
+- **GraphQL** — all onboarding and MCP queries/mutations return fixture data from `src/mocks/fixtures/`.
+- **REST** — token refresh and logout endpoints return success responses.
 
-#### Safari Support
+Unhandled requests (Vite HMR, static assets) pass through to the real BFF unchanged.
 
-**Note:** The frontend is currently incompatible with Safari when running locally on `localhost`.
+The fixture data lives in `src/mocks/fixtures/` and the MSW handlers in `src/mocks/handlers/`. The mock environment values (fake secrets, URLs) are in [`mock-vars`](mock-vars).
 
-To enable local development with Safari, follow these steps on your local machine:
-
-1. **Update Cookie Settings:**  
-   In [`server/encrypted-session.js`](server/encrypted-session.ts), set the `secure` property to `false` in both occurrences.
-
-2. **Disable Helmet Registration:**  
-   In [`server.js`](server.ts), comment out or remove the registration of `helmet`.
-
-
-### Build & Production
-
-#### Build the Application
+## Generating GraphQL Types
 
 ```bash
-npm run build
+npm run generate-graphql-types -- <token>
 ```
 
-#### Serve the Production Build Locally
+Types are generated from the [kubernetes-graphql-gateway](https://github.com/platform-mesh/kubernetes-graphql-gateway) schema. The token is prefixed with `Bearer` automatically. See [Which access token](docs/contributor/new-api-request.md#graphql--apollo-onboarding-space) for how to obtain one.
 
-```bash
-npm run preview
+### Which access token
+
+The schema is fetched from the [kubernetes-graphql-gateway](https://github.com/platform-mesh/kubernetes-graphql-gateway). Getting the required access token depends on how you [deploy your platform](docs/operator/index.md). For OIDC setups, use [kubelogin](https://github.com/int128/kubelogin) (`kubectl oidc-login`) to obtain the token — this is an example of an IDP-centered setup. More guidance coming soon.
+
+```
+kubectl oidc-login get-token \
+  --oidc-issuer-url=<according to your setup> \
+  --oidc-client-id=<according to your setup> \
+  --oidc-extra-scope=offline_access \
+  --oidc-extra-scope=email \
+  --oidc-extra-scope=profile \
+  --oidc-use-pkce \
+  --grant-type=auto | jq .status.token -r
 ```
 
-#### Production Deployment
+## Safari Support
 
-Use the docker image which uses nginx for best performance and small bundle size.
+The frontend is currently incompatible with Safari on `localhost`. To develop locally with Safari:
 
-```bash
-docker build -t my-label .
+1. In [`server/encrypted-session.ts`](server/encrypted-session.ts), set `secure: false` in both cookie occurrences.
+2. In [`server.ts`](server.ts), comment out the `helmet` registration.
+
+Do not commit these changes.
+
+---
+
+#### Which access token
+
+The schema is fetched from the [kubernetes-graphql-gateway](https://github.com/platform-mesh/kubernetes-graphql-gateway). Getting the required access token depends on how you [deploy your platform](#deploy-platform-service). For OIDC setups, use [kubelogin](https://github.com/int128/kubelogin) (`kubectl oidc-login`) to obtain the token — this is an example of an IDP-centered setup. More guidance coming soon.
+
 ```
-
-### Dynamic FrontendConfig
-
-The frontend loads a `frontend-config.json` file from the root folder containing dynamic config like the backend url. For development, the file `frontend-config.json` can be copied to `public/frontend-config.json`. For production, NGINX will serve the content from the environment variable `BACKEND_CONFIG`.
-
-An example docker run command would be 
+kubectl oidc-login get-token 
+  --oidc-issuer-url=<according to your setup>
+  --oidc-client-id=<according to your setup> --oidc-extra-scope=offline_access 
+  --oidc-extra-scope=email 
+  --oidc-extra-scope=profile 
+  --oidc-use-pkce 
+  --grant-type=auto | jq .status.token -r
 ```
-docker run -p 5001:80 -e BACKEND_CONFIG="$(cat frontend-config.json)"  -t ui-test
-```
-
-### Generating GraphQL Types
-
-GraphQL types can be generated from the remote schema using the `generate-graphql-types` script. Pass your access token as a positional argument directly after the script name:
-
-```bash
-npm run generate-graphql-types -- myaccesstokenhere
-```
-
-To run in watch mode (re-generates on file changes):
-
-```bash
-npm run generate-graphql-types:watch -- myaccesstokenhere
-```
-
-The token is automatically prefixed with `Bearer` and passed as the `Authorization` header when fetching the remote GraphQL schema.
 
 ## Support & Contributing
 
-This project is open to feature requests/suggestions, bug reports etc. via [GitHub issues](https://github.com/openmcp-project/ui-frontend/issues). Contribution and feedback are encouraged and always welcome. For more information about how to contribute, the project structure, as well as additional contribution information, see our [Contribution Guidelines](CONTRIBUTING.md).
-
-## Security & Disclosure
-If you find any bug that may be a security problem, please follow our instructions at [in our security policy](https://github.com/openmcp-project/ui-frontend/security/policy) on how to report it. Please do not create GitHub issues for security-related doubts or problems.
+Issues and feature requests: [GitHub Issues](https://github.com/openmcp-project/ui-frontend/issues)  
+Contribution guidelines: [CONTRIBUTING.md](https://github.com/openmcp-project/.github/blob/main/CONTRIBUTING.md) — DCO required, open an issue first.  
+Security vulnerabilities: [Security Policy](https://github.com/openmcp-project/ui-frontend/security/policy) — do not open a public issue.
 
 ## Code of Conduct
 
-We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone. By participating in this project, you agree to abide by its [Code of Conduct](https://github.com/openmcp-project/.github/blob/main/CODE_OF_CONDUCT.md) at all times.
+By participating in this project you agree to the [Code of Conduct](https://github.com/openmcp-project/.github/blob/main/CODE_OF_CONDUCT.md).
 
 ## Licensing
 
-Copyright OpenControlPlane contributors. Please see our [LICENSE](LICENSE) for copyright and license information. Detailed information including third-party components and their licensing/copyright information is available [via the REUSE tool](https://api.reuse.software/info/github.com/openmcp-project/ui-frontend).
+Copyright OpenControlPlane contributors. [LICENSE](LICENSE). Detailed third-party information: [REUSE tool](https://api.reuse.software/info/github.com/openmcp-project/ui-frontend).
 
 ---
 

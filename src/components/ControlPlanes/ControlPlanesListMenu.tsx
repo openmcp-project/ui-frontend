@@ -1,34 +1,30 @@
-import '@ui5/webcomponents-icons/dist/accept';
-import '@ui5/webcomponents-icons/dist/copy';
+import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/delete';
+import '@ui5/webcomponents-icons/dist/edit';
 import { Button, ButtonDomRef, Menu, MenuDomRef, MenuItem, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
 import { Dispatch, FC, SetStateAction, useRef, useState } from 'react';
-
 import { useTranslation } from 'react-i18next';
-import { useFeatureToggle } from '../../context/FeatureToggleContext.tsx';
-import { ManagedControlPlaneTemplate } from '../../lib/api/types/templates/mcpTemplate.ts';
 
 type ControlPlanesListMenuProps = {
   setDialogDeleteWsIsOpen: Dispatch<SetStateAction<boolean>>;
-  setIsCreateManagedControlPlaneWizardOpen: Dispatch<SetStateAction<boolean>>;
-  setIsCreateManagedControlPlaneWizardOpenV2: Dispatch<SetStateAction<boolean>>;
-  setInitialTemplateName: Dispatch<SetStateAction<string | undefined>>;
+  setDialogEditWsIsOpen: Dispatch<SetStateAction<boolean>>;
+  disabled?: boolean;
+  showCreateActions?: boolean;
+  onCreate?: () => void;
 };
 
 export const ControlPlanesListMenu: FC<ControlPlanesListMenuProps> = ({
   setDialogDeleteWsIsOpen,
-  setIsCreateManagedControlPlaneWizardOpen,
-  setInitialTemplateName,
-  setIsCreateManagedControlPlaneWizardOpenV2,
+  setDialogEditWsIsOpen,
+  disabled = false,
+  showCreateActions = false,
+  onCreate,
 }) => {
   const popoverRef = useRef<MenuDomRef>(null);
   const [open, setOpen] = useState(false);
 
   const { t } = useTranslation();
-  const { enableMcpV2 } = useFeatureToggle();
-
-  // Here we will pass template list from OnboardingAPI
-  const allTemplates: ManagedControlPlaneTemplate[] = [];
 
   const handleOpenerClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
     if (popoverRef.current && e.currentTarget) {
@@ -40,68 +36,40 @@ export const ControlPlanesListMenu: FC<ControlPlanesListMenuProps> = ({
   return (
     <>
       <Button
+        data-testid="ControlPlanesListMenu-opener"
         design="Transparent"
+        disabled={disabled}
         icon="overflow"
         icon-end
-        data-testid="ControlPlanesListMenu-opener"
         onClick={handleOpenerClick}
       />
       <Menu
         ref={popoverRef}
         open={open}
+        onClose={() => setOpen(false)}
         onItemClick={(event) => {
           const item = event.detail.item as HTMLElement;
           const action = item.dataset.action;
-          if (action === 'newManagedControlPlane') {
-            setInitialTemplateName(undefined);
-            setIsCreateManagedControlPlaneWizardOpen(true);
-          }
-          if (action === 'newManagedControlPlaneV2') {
-            setIsCreateManagedControlPlaneWizardOpenV2(true);
-          }
-          if (action === 'newManagedControlPlaneWithTemplate') {
-            const tplName = item.dataset.templateName || undefined;
-            setInitialTemplateName(tplName);
-            setIsCreateManagedControlPlaneWizardOpen(true);
-          }
+          if (action === 'create') onCreate?.();
           if (action === 'deleteWorkspace') {
             setDialogDeleteWsIsOpen(true);
+          }
+          if (action === 'editWorkspace') {
+            setDialogEditWsIsOpen(true);
           }
           setOpen(false);
         }}
       >
-        <MenuItem
-          key={'add'}
-          text={t('ControlPlaneListToolbar.createNewManagedControlPlane')}
-          data-action="newManagedControlPlane"
-          icon="add"
-        />
-        {enableMcpV2 && (
+        {showCreateActions && (
           <MenuItem
-            key={'addV2'}
-            text={t('ControlPlaneListToolbar.createNewManagedControlPlane')}
-            data-action="newManagedControlPlaneV2"
+            key="create"
+            data-action="create"
             icon="add"
-            additionalText={t('ControlPlaneListToolbar.V2')}
+            text={t('ControlPlaneListToolbar.createNewControlPlane')}
           />
         )}
-        {allTemplates.map((tpl) => (
-          <MenuItem
-            key={`tpl-${tpl.metadata.name}`}
-            text={tpl.metadata.name}
-            title={tpl.metadata.descriptionText || ''}
-            data-action="newManagedControlPlaneWithTemplate"
-            data-template-name={tpl.metadata.name}
-            icon="document-text"
-          />
-        ))}
-
-        <MenuItem
-          key={'delete'}
-          text={t('ControlPlaneListToolbar.deleteWorkspace')}
-          data-action="deleteWorkspace"
-          icon="delete"
-        />
+        <MenuItem data-action="editWorkspace" icon="edit" text={t('ControlPlaneListToolbar.editWorkspace')} />
+        <MenuItem data-action="deleteWorkspace" icon="delete" text={t('ControlPlaneListToolbar.deleteWorkspace')} />
       </Menu>
     </>
   );

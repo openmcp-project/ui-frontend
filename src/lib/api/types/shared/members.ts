@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULT_CLUSTER_ROLE } from './clusterRoles.ts';
 import { RadioButtonsSelectOption } from '../../../../components/Ui/RadioButtonsSelect/RadioButtonsSelect.tsx';
 
 export enum MemberRoles {
@@ -7,25 +8,17 @@ export enum MemberRoles {
 }
 
 export const memberRolesOptions: RadioButtonsSelectOption[] = [
-  { label: 'Viewer', value: MemberRoles.view, icon: 'employee' },
-  { label: 'Admin', value: MemberRoles.admin, icon: 'key-user-settings' },
+  { label: 'Viewer', value: MemberRoles.view, icon: 'show' },
+  { label: 'Admin', value: MemberRoles.admin, icon: 'shield' },
 ];
 
-export const MCP_V2_DEFAULT_ROLE = 'cluster-admin';
+// ControlPlane (v2) members carry Kubernetes RBAC role refs instead of the roles above — see ./clusterRoles.ts.
+export const MCP_V2_DEFAULT_ROLE = DEFAULT_CLUSTER_ROLE;
 
-export const mcpV2RoleOptions: RadioButtonsSelectOption[] = [
-  { value: 'cluster-admin', label: 'Cluster Admin', icon: 'key-user-settings' },
-  // future roles can be added here, e.g.:
-  // { value: 'opencontrolplane-admin', label: 'OCP Admin', icon: 'manager' },
-];
-
-export const MemberRolesDetailed = {
+export const MemberRolesDetailed: Record<string, { value: string; displayValue: string }> = {
   [MemberRoles.view]: { value: MemberRoles.view, displayValue: 'Viewer' },
-  [MemberRoles.admin]: {
-    value: MemberRoles.admin,
-    displayValue: 'Administrator',
-  },
-} as const;
+  [MemberRoles.admin]: { value: MemberRoles.admin, displayValue: 'Administrator' },
+};
 
 export enum MemberKind {
   User = 'User',
@@ -35,8 +28,18 @@ export const MemberSchema = z.object({
   kind: z.string(),
   name: z.string(),
   roles: z.array(z.string()),
-  namespace: z.string().optional(),
+  namespace: z.string().nullish(),
+  // V2-only: extraProviders[] entry name; undefined = default provider.
+  provider: z.string().optional(),
 });
+
+// Marks members from an unnamed extra provider so dedup doesn't merge them with each other
+// or the default provider — see convertRoleBindingsToMembers.
+export const UNNAMED_PROVIDER_PREFIX = '__unnamed-provider-';
+
+export function isUnnamedProvider(provider?: string): boolean {
+  return !!provider?.startsWith(UNNAMED_PROVIDER_PREFIX);
+}
 
 export function areMembersEqual(a: Member, b?: Member): boolean {
   return (
@@ -44,6 +47,7 @@ export function areMembersEqual(a: Member, b?: Member): boolean {
     a.kind === b.kind &&
     a.name === b.name &&
     a.namespace === b.namespace &&
+    a.provider === b.provider &&
     a.roles.length === b.roles.length &&
     a.roles.every((r) => b.roles.includes(r))
   );

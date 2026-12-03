@@ -1,5 +1,4 @@
 import { APIError } from './error';
-import * as Sentry from '@sentry/react';
 import { ApiConfig } from './types/apiConfig';
 import { redirectToLogin } from '../../common/auth/redirectToLogin';
 import { refreshToken as refreshOnboardingToken } from '../../spaces/onboarding/auth/tokenRefresh';
@@ -10,6 +9,7 @@ const projectNameHeader = 'X-project';
 const workspaceNameHeader = 'X-workspace';
 const mcpNameHeader = 'X-mcp';
 const mcpVersionHeader = 'X-mcp-version';
+const mcpIdpHeader = 'X-mcp-idp';
 const jqHeader = 'X-jq';
 const contentTypeHeader = 'Content-Type';
 
@@ -38,6 +38,7 @@ export const parseJsonOrText = async (res: Response): Promise<unknown> => {
  * @param {string} [jq] - Optional jq transformation string for the proxy server.
  * @param {string} [httpMethod='GET'] - The HTTP method to use (GET, POST, PATCH, etc.).
  * @param {BodyInit} [body] - The request body, if applicable.
+ * @param {string} [contentType] - Optional explicit Content-Type; overrides the method-based default (e.g. `application/apply-patch+yaml` for server-side apply).
  * @returns {Promise<Response>} The fetch Response object.
  * @throws {APIError} Throws an APIError if the response is not ok.
  */
@@ -47,6 +48,7 @@ export const fetchApiServer = async (
   jq?: string,
   httpMethod: string = 'GET',
   body?: BodyInit,
+  contentType?: string,
 ): Promise<Response> => {
   const isMcpRequest = config.mcpConfig !== undefined;
   const hasValidSession = isMcpRequest ? await refreshMcpToken() : await refreshOnboardingToken();
@@ -58,7 +60,9 @@ export const fetchApiServer = async (
   // The default headers used for the fetch request.
   // The Authorization header is required for both the Crate API and the MCP API and the correct token is passed in the config object that is consumed outside this function from the context that has handled the OIDC flow to get a token.
   const headers: { [key: string]: string } = {};
-  if (httpMethod !== 'PATCH') {
+  if (contentType) {
+    headers[contentTypeHeader] = contentType;
+  } else if (httpMethod !== 'PATCH') {
     headers[contentTypeHeader] = 'application/json';
   } else {
     headers[contentTypeHeader] = 'application/merge-patch+json';
@@ -76,42 +80,42 @@ export const fetchApiServer = async (
     if (config.mcpConfig.isV2) {
       headers[mcpVersionHeader] = 'v2';
     }
+    if (config.mcpConfig.idp) {
+      headers[mcpIdpHeader] = config.mcpConfig.idp;
+    }
   } else {
     headers[useCrateClusterHeader] = 'true';
   }
 
-  let res: Response;
-  try {
-    res = await fetch(`/api/onboarding${path}`, {
-      headers,
-      method: httpMethod,
-      body,
-    });
-  } catch (error) {
-    Sentry.captureException(error, {
-      extra: {
+  let res = await fetch(`/api/onboarding${path}`, {
+    headers,
+    method: httpMethod,
+    body,
+  });
+
+  // The client thought the token was valid but the server rejected it (clock
+  // skew, backgrounded tab, revoked session). Force a refresh and retry once
+  // before giving up and redirecting to sign-in.
+  if (res.status === 401) {
+    const refreshed = isMcpRequest ? await refreshMcpToken(true) : await refreshOnboardingToken(true);
+    if (refreshed) {
+      res = await fetch(`/api/onboarding${path}`, {
+        headers,
         method: httpMethod,
-        path: `/api/onboarding${path}`,
-      },
-    });
-    throw error;
+        body,
+      });
+    }
+
+    if (res.status === 401) {
+      redirectToLogin(isMcpRequest ? 'mcp' : 'onboarding');
+      const error = new APIError('Session expired', 401);
+      throw error;
+    }
   }
 
   if (!res.ok) {
-    if (res.status === 401) {
-      redirectToLogin(isMcpRequest ? 'mcp' : 'onboarding');
-    }
     const error = new APIError('An error occurred while fetching the data.', res.status);
     error.info = await parseJsonOrText(res);
-
-    Sentry.captureException(error, {
-      extra: {
-        method: httpMethod,
-        path: `/api/onboarding${path}`,
-        status: res.status,
-        responseBody: error.info,
-      },
-    });
 
     throw error;
   }
@@ -128,6 +132,7 @@ export const fetchApiServer = async (
  * @param {string} [jq] - Optional jq transformation string for the proxy server.
  * @param {string} [httpMethod='GET'] - The HTTP method to use (GET, POST, PATCH, etc.).
  * @param {BodyInit} [body] - The request body, if applicable.
+ * @param {string} [contentType] - Optional explicit Content-Type; overrides the method-based default.
  * @returns {Promise<T>} The parsed JSON response.
  * @throws {APIError} Throws an APIError if the response is not ok.
  */
@@ -137,8 +142,9 @@ export const fetchApiServerJson = async <T>(
   jq?: string,
   httpMethod: string = 'GET',
   body?: BodyInit,
+  contentType?: string,
 ): Promise<T> => {
-  const res = await fetchApiServer(path, config, jq, httpMethod, body);
+  const res = await fetchApiServer(path, config, jq, httpMethod, body, contentType);
 
   return await res.json();
 };

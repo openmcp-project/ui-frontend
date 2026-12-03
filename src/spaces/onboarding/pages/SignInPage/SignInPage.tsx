@@ -1,28 +1,41 @@
-import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import * as Sentry from '@sentry/react';
+import { useEffect } from 'react';
+import type React from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 
-import { Button, Card, FlexBox, Text, Title } from '@ui5/webcomponents-react';
+import { Button } from '@ui5/webcomponents-react';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 
-import { useAuthOnboarding as _useAuthOnboarding } from '../../auth/AuthContextOnboarding';
+import { OpenControlPlaneIcon } from '../../../../components/Core/OpenControlPlaneIcon';
+import fundingLogo from '../../../../assets/images/funding-logo.png';
 import { useLink as _useLink } from '../../../../lib/shared/useLink';
-import { useTheme } from '../../../../hooks/useTheme';
-
-import LogoLight from '../../../../assets/images/co-logo-orchestrating.png';
-import LogoDark from '../../../../assets/images/co-logo-orchestrating-dark.png';
+import { useTelemetry as _useTelemetry } from '../../../../lib/telemetry/telemetry';
+import { SIGN_IN_PAGE } from '../../../../lib/telemetry/pageView/virtualPage';
+import { useAuthOnboarding as _useAuthOnboarding } from '../../auth/AuthContextOnboarding';
+import { useFrontendConfig } from '../../../../context/FrontendConfigContext';
 
 import styles from './SignInPage.module.css';
 
 export interface SignInPageProps {
   useAuthOnboarding?: typeof _useAuthOnboarding;
   useLink?: typeof _useLink;
+  useTelemetry?: typeof _useTelemetry;
 }
-export function SignInPage({ useAuthOnboarding = _useAuthOnboarding, useLink = _useLink }: SignInPageProps) {
+
+export function SignInPage({
+  useAuthOnboarding = _useAuthOnboarding,
+  useLink = _useLink,
+  useTelemetry = _useTelemetry,
+}: SignInPageProps) {
   const { login } = useAuthOnboarding();
-  const { documentationHomepage } = useLink();
+  const { contributeLink } = useLink();
   const { t } = useTranslation();
-  const { isDarkTheme } = useTheme();
+  const { branding } = useFrontendConfig();
+  const telemetry = useTelemetry();
+
+  const primaryColorStyle = branding.primaryColor
+    ? ({ '--ocp-primary': branding.primaryColor } as React.CSSProperties)
+    : undefined;
 
   useEffect(() => {
     Sentry.addBreadcrumb({
@@ -30,35 +43,37 @@ export function SignInPage({ useAuthOnboarding = _useAuthOnboarding, useLink = _
       message: 'Visit SignInPage',
       level: 'info',
     });
-  }, []);
+    telemetry.pageView(SIGN_IN_PAGE);
+  }, [telemetry]);
+
   return (
-    <FlexBox className={styles.container} justifyContent="Center" alignItems="Center" direction="Column">
-      <FlexBox direction="Column" gap="1em">
-        <Card>
-          <FlexBox alignItems="Center" direction="Column" className={styles.cardContent}>
-            <Title level="H1" size="H2" className={styles.heading}>
-              {t('SignInPage.welcomeMessage')}
-            </Title>
+    <div className={styles.container}>
+      <div> </div>
+      <div className={styles.heroSection}>
+        <OpenControlPlaneIcon alt={branding.appName} className={styles.heroImage} />
 
-            <Text className={styles.description}> {t('SignInPage.subtitle')}</Text>
+        <p className={styles.welcomeMessage} style={primaryColorStyle}>
+          <Trans
+            components={{ appName: <span className={styles.appName} /> }}
+            i18nKey="SignInPage.welcomeMessage"
+            values={{ appName: branding.appName }}
+          />
+        </p>
+        <p className={styles.subtitle}>{t('SignInPage.subtitle')}</p>
 
-            <img className={styles.logo} src={isDarkTheme ? LogoDark : LogoLight} alt="" />
-
-            <FlexBox direction="Column" alignItems="Center" gap="1em">
-              <Button design={ButtonDesign.Emphasized} onClick={() => void login()}>
-                {t('SignInPage.signInButton')}
-              </Button>
-            </FlexBox>
-          </FlexBox>
-        </Card>
-        <FlexBox justifyContent="End">
-          <a href={documentationHomepage} target="_blank" rel="noreferrer">
-            <Button tabIndex={-1} design="Transparent">
-              {t('SignInPage.learnMoreLink')}
-            </Button>
+        <div className={styles.actionContainer}>
+          <Button className={styles.signInButton} design={ButtonDesign.Emphasized} onClick={() => void login()}>
+            {t('SignInPage.signInButton')}
+          </Button>
+          <a href={contributeLink} target="_blank" rel="noreferrer" className={styles.contributorLink}>
+            {t('SignInPage.becomeContributorLink')}
           </a>
-        </FlexBox>
-      </FlexBox>
-    </FlexBox>
+        </div>
+      </div>
+
+      <div className={styles.disclaimer}>
+        <img src={fundingLogo} alt="Funded by BMWK and EU" className={styles.disclaimerImage} />
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,19 @@
 import { SignInPage } from './SignInPage.tsx';
 import { useAuthOnboarding } from '../../auth/AuthContextOnboarding.tsx';
 import { useLink } from '../../../../lib/shared/useLink.ts'; // if useLink relies on router
+import { FrontendConfigContext, defaultBranding } from '../../../../context/FrontendConfigContext.tsx';
+
+const frontendConfig = {
+  documentationBaseUrl: '',
+  feedbackUrl: null,
+  githubBaseUrl: '',
+  branding: defaultBranding,
+  featureToggles: {
+    markMcpV1asDeprecated: false,
+    enableHeadlamp: false,
+    showLandscaperCard: false,
+  },
+};
 
 describe('SignInPage', () => {
   let logInCalled = false;
@@ -15,13 +28,22 @@ describe('SignInPage', () => {
   });
 
   it('renders the SignInPage', () => {
-    cy.mount(<SignInPage useAuthOnboarding={fakeUseAuthOnboarding} />);
+    cy.mount(
+      <FrontendConfigContext.Provider value={frontendConfig}>
+        <SignInPage useAuthOnboarding={fakeUseAuthOnboarding} />
+      </FrontendConfigContext.Provider>,
+    );
 
-    cy.get('ui5-title').should('exist');
+    cy.get('[data-testid="app-icon"]').should('exist');
+    cy.get('ui5-button').should('contain', 'Sign In');
   });
 
   it('calls the login function when the user clicks the "Sign In" button', () => {
-    cy.mount(<SignInPage useAuthOnboarding={fakeUseAuthOnboarding} />);
+    cy.mount(
+      <FrontendConfigContext.Provider value={frontendConfig}>
+        <SignInPage useAuthOnboarding={fakeUseAuthOnboarding} />
+      </FrontendConfigContext.Provider>,
+    );
 
     cy.wrap(null).then(() => {
       expect(logInCalled).to.equal(false);
@@ -34,16 +56,20 @@ describe('SignInPage', () => {
     });
   });
 
-  it('contains a link to the documentation', () => {
+  it('contains a link to contribute on GitHub', () => {
     const fakeUseLink = (() => ({
-      documentationHomepage: 'https://link-to-documentation.com',
+      contributeLink: 'https://github.com/openmcp-project',
     })) as typeof useLink;
 
-    cy.mount(<SignInPage useAuthOnboarding={fakeUseAuthOnboarding} useLink={fakeUseLink} />);
+    cy.mount(
+      <FrontendConfigContext.Provider value={frontendConfig}>
+        <SignInPage useAuthOnboarding={fakeUseAuthOnboarding} useLink={fakeUseLink} />
+      </FrontendConfigContext.Provider>,
+    );
 
     cy.get('a')
       .should('have.attr', 'target', '_blank')
       .and('have.attr', 'rel', 'noreferrer')
-      .and('have.attr', 'href', 'https://link-to-documentation.com');
+      .and('have.attr', 'href', 'https://github.com/openmcp-project');
   });
 });

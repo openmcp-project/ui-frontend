@@ -1,10 +1,12 @@
 import { useMutation } from '@apollo/client/react';
-import { gql } from '@apollo/client';
 import { useCallback } from 'react';
+import { graphql } from '../../../types/__generated__/graphql';
+import type { CreateFluxMutationVariables } from '../../../types/__generated__/graphql/graphql';
+import { GET_FLUX_QUERY } from '../../controlPlaneV2/components/Kpi/useFluxQuery.ts';
 
-const CreateFluxMutation = gql`
-  mutation CreateFlux($namespace: String, $object: FluxInput!) {
-    flux_services_openmcp_cloud {
+const CreateFluxMutation = graphql(`
+  mutation CreateFlux($namespace: String, $object: FluxServicesOpenControlPlaneIoV1alpha1Flux_Input!) {
+    flux_services_open_control_plane_io {
       v1alpha1 {
         createFlux(namespace: $namespace, object: $object) {
           metadata {
@@ -15,17 +17,18 @@ const CreateFluxMutation = gql`
       }
     }
   }
-`;
+`);
 
 export function useCreateFlux() {
-  const [createMutation, { loading, error }] = useMutation(CreateFluxMutation, {
-    refetchQueries: ['GetFlux'],
-  });
+  const [createMutation, { loading, error }] = useMutation(CreateFluxMutation);
 
   const create = useCallback(
-    // TODO: replace `object: unknown` with the generated `FluxInput` type once GraphQL codegen is restored.
-    async (variables: { namespace: string; object: unknown }) => {
-      return createMutation({ variables });
+    async (variables: { namespace: string; name: string; object: unknown }) => {
+      const { name, namespace, object } = variables;
+      return createMutation({
+        variables: { namespace, object } as CreateFluxMutationVariables,
+        refetchQueries: [{ query: GET_FLUX_QUERY, variables: { name, namespace } }],
+      });
     },
     [createMutation],
   );
