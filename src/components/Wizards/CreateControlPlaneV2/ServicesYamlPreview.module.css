@@ -23,3 +23,11 @@
   min-height: 0;
   padding: 0.5rem 0;
 }
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}

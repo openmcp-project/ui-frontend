@@ -290,13 +290,22 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       cy.get('ui5-button').contains('Next').click(); // members → componentSelection
     };
 
-    it('shows the first service (Crossplane) by default', () => {
+    it('encourages service selection without tabs or YAML actions when none are selected', () => {
       mountWizard();
       goToServicesStep();
 
       cy.get('[data-testid="services-yaml-preview"]').should('exist');
-      cy.get('[data-testid="services-yaml-tab-crossplane"]').invoke('prop', 'selected').should('equal', true);
-      cy.get('[data-testid="services-yaml-content-crossplane"]').should('exist');
+      cy.get('[data-testid="services-yaml-empty-state"]')
+        .should('be.visible')
+        .and('contain.text', 'Select services to preview their YAML')
+        .and('contain.text', 'Choose the services you need from the list.');
+      cy.get('[data-testid="services-yaml-tabs"]').should('not.exist');
+      cy.get('[data-testid^="services-yaml-content-"]').should('not.exist');
+      cy.get('[data-testid$="-yaml-button"]').should('not.exist');
+      cy.get('[data-testid="services-yaml-preview"] ui5-button').should('not.exist');
+      cy.get('[data-testid="service-crossplane-card"]')
+        .invoke('attr', 'class')
+        .should('not.match', /rowActive/);
     });
 
     it('follows the service the user last changed and renders its YAML', () => {
@@ -305,6 +314,9 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
 
       cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
 
+      cy.get('[data-testid="services-yaml-empty-state"]').should('not.exist');
+      cy.get('[data-testid^="services-yaml-tab-"]').should('have.length', 1);
+      cy.get('[data-testid="services-yaml-tab-crossplane"]').should('not.exist');
       cy.get('[data-testid="services-yaml-tab-flux"]').invoke('prop', 'selected').should('equal', true);
       cy.get('[data-testid="services-yaml-content-flux"]').should(
         'contain.text',
@@ -319,6 +331,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       mountWizard();
       goToServicesStep();
 
+      cy.get('[data-testid="service-ocm-checkbox"]').toggleUi5Checkbox();
+      cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
       cy.get('[data-testid="service-ocm-yaml-button"]').click();
 
       cy.get('[data-testid="services-yaml-tab-ocm"]').invoke('prop', 'selected').should('equal', true);
@@ -329,6 +343,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       mountWizard();
       goToServicesStep();
 
+      cy.get('[data-testid="service-kro-checkbox"]').toggleUi5Checkbox();
+      cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
       cy.get('[data-testid="services-yaml-tabs"]').then(($el) => {
         const kroTab = $el[0].querySelector('[data-service-key="kro"]');
         $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: kroTab, tabIndex: 0 } }));
@@ -340,11 +356,59 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         .should('match', /rowActive/);
     });
 
-    it('opens on the requested service when initialService is set', () => {
+    it('does not preview an unselected initialService', () => {
       mountWizard({ initialService: 'externalSecretsOperator' });
       goToServicesStep();
 
+      cy.get('[data-testid="services-yaml-empty-state"]').should('be.visible');
+      cy.get('[data-testid="services-yaml-tab-externalSecretsOperator"]').should('not.exist');
+      cy.get('[data-testid="service-externalSecretsOperator-checkbox"]').toggleUi5Checkbox();
       cy.get('[data-testid="services-yaml-content-externalSecretsOperator"]').should('exist');
+    });
+
+    it('falls back to a selected service when the active service is deselected', () => {
+      mountWizard();
+      goToServicesStep();
+
+      cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
+      cy.get('[data-testid="service-ocm-checkbox"]').toggleUi5Checkbox();
+      cy.get('[data-testid="service-ocm-checkbox"]').toggleUi5Checkbox();
+
+      cy.get('[data-testid="services-yaml-tab-ocm"]').should('not.exist');
+      cy.get('[data-testid="services-yaml-content-ocm"]').should('not.exist');
+      cy.get('[data-testid="service-ocm-yaml-button"]').should('not.exist');
+      cy.get('[data-testid="services-yaml-tab-flux"]').invoke('prop', 'selected').should('equal', true);
+      cy.get('[data-testid="services-yaml-content-flux"]').should('contain.text', 'kind: Flux');
+      cy.get('[data-testid="service-flux-card"]')
+        .invoke('attr', 'class')
+        .should('match', /rowActive/);
+    });
+
+    it('restores the empty state when the last service is deselected', () => {
+      mountWizard();
+      goToServicesStep();
+
+      cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
+      cy.get('[data-testid="services-yaml-content-flux"]').should('exist');
+      cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
+
+      cy.get('[data-testid="services-yaml-empty-state"]').should('be.visible');
+      cy.get('[data-testid="services-yaml-tabs"]').should('not.exist');
+      cy.get('[data-testid^="services-yaml-content-"]').should('not.exist');
+      cy.get('[data-testid="services-yaml-preview"] ui5-button').should('not.exist');
+    });
+
+    it('preserves the selected preview when returning to the services step', () => {
+      mountWizard();
+      goToServicesStep();
+
+      cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
+      cy.get('ui5-button').contains('Next').click();
+      cy.get('ui5-button').contains('Back').click();
+
+      cy.get('[data-testid^="services-yaml-tab-"]').should('have.length', 1);
+      cy.get('[data-testid="services-yaml-tab-flux"]').invoke('prop', 'selected').should('equal', true);
+      cy.get('[data-testid="services-yaml-content-flux"]').should('contain.text', 'kind: Flux');
     });
   });
 
