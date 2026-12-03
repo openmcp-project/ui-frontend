@@ -1,4 +1,4 @@
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { Toolbar, ToolbarButton, ToolbarSpacer, Title } from '@ui5/webcomponents-react';
 import { useTranslation } from 'react-i18next';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
@@ -37,6 +37,19 @@ export function YamlBlock({
   const { t } = useTranslation();
   const { copyToClipboard } = useCopyToClipboard();
 
+  // Track user edits separately so Copy/Download always reflect the visible content.
+  // In view mode onChange is never called, so liveValue falls back to the value prop.
+  const [editedValue, setEditedValue] = useState<string | null>(null);
+  const liveValue = editedValue ?? value;
+
+  const handleChange = useCallback(
+    (yaml: string) => {
+      setEditedValue(yaml);
+      onChange?.(yaml);
+    },
+    [onChange],
+  );
+
   const showCopy = actions.includes('copy');
   const showDownload = actions.includes('download');
   const hasHeader = !!(title || extraActions || showCopy || showDownload);
@@ -61,7 +74,7 @@ export function YamlBlock({
               icon="copy"
               text={t('buttons.copy')}
               design="Transparent"
-              onClick={() => copyToClipboard(value)}
+              onClick={() => copyToClipboard(liveValue)}
             />
           )}
           {showDownload && (
@@ -69,7 +82,7 @@ export function YamlBlock({
               icon="download"
               text={t('buttons.download')}
               design="Transparent"
-              onClick={() => downloadYamlFile(value, filename)}
+              onClick={() => downloadYamlFile(liveValue, filename)}
             />
           )}
         </Toolbar>
@@ -80,7 +93,7 @@ export function YamlBlock({
           filename={filename}
           mode={mode}
           schema={schema}
-          onChange={onChange}
+          onChange={handleChange}
           onValidityChange={onValidityChange}
         />
       </div>

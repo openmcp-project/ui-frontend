@@ -58,9 +58,17 @@
   align-items: center;
 }
 
-.reviewContainer {
-  gap: 1rem;
-  min-height: 100%;
+.diffWrapper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   width: 100%;
   position: relative;
 }

@@ -96,7 +96,7 @@ import {
 import { Infobox } from '../../Ui/Infobox/Infobox.tsx';
 import styles from '../CreateManagedControlPlane/CreateManagedControlPlaneWizardContainer.module.css';
 import summarizeStyles from '../CreateManagedControlPlane/SummarizeStep.module.css';
-import { YamlDiff } from '../CreateManagedControlPlane/YamlDiff.tsx';
+import { YamlDiff } from '../../Yaml/YamlDiff.tsx';
 import YamlSummarize from '../CreateManagedControlPlane/YamlSummarize.tsx';
 import { DiscardChangesConfirmationDialog } from '../DiscardChangesConfirmationDialog.tsx';
 import { IdentityProvidersStep } from './IdentityProviders/IdentityProvidersStep.tsx';

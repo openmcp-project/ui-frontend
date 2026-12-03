@@ -111,6 +111,9 @@ export const YamlCodeEditor = ({
       m?.dispose();
       editorRef.current = null;
     };
+    // Editor lifetime is tied to the model URI only; value/theme/mode changes are
+    // handled by the sibling effects below without recreating the editor instance.
+    // Including them here would re-mount the editor on every keystroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modelUri]);
 

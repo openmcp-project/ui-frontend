@@ -46,6 +46,9 @@ export const YamlCodeDiff = ({ original, modified, height }: YamlCodeDiffProps) 
       modifiedModel.dispose();
       editorRef.current = null;
     };
+    // Editor lifetime is tied to the model URIs only; content/theme changes are
+    // handled by the sibling effects below without recreating the diff editor.
+    // Including original/modified here would re-mount the editor on every change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [originalUri, modifiedUri]);
 

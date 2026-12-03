@@ -15,7 +15,7 @@ import { formatDecodedRoleRef } from '../../../lib/api/types/shared/clusterRoles
 import { parseResourceApiInfo } from '../../../utils/parseResourceApiInfo.ts';
 import { Resource } from '../../../utils/removeManagedFieldsAndFilterData.ts';
 import styles from '../CreateManagedControlPlane/SummarizeStep.module.css';
-import { YamlDiff } from '../CreateManagedControlPlane/YamlDiff.tsx';
+import { YamlDiff } from '../../Yaml/YamlDiff.tsx';
 import YamlSummarize from '../CreateManagedControlPlane/YamlSummarize.tsx';
 
 interface InitialServiceState {

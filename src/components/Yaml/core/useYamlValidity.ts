@@ -10,8 +10,20 @@ export interface YamlValidity {
 
 export function useYamlValidity(editorContent: string, modelUri: monaco.Uri | null): YamlValidity {
   const [schemaErrorCount, setSchemaErrorCount] = useState(0);
-  const [schemaStale, setSchemaStale] = useState(false);
   const schemaErrorCountRef = useRef(schemaErrorCount);
+
+  // Track the last content that monaco-yaml has fully re-validated.
+  // `validatedContent` lags `editorContent` by up to 800ms while the user is
+  // typing; `schemaStale` is true during that window, keeping validity-gated
+  // actions (e.g. Apply) blocked until the latest content has been validated.
+  const [validatedContent, setValidatedContent] = useState(editorContent);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setValidatedContent(editorContent), 800);
+    return () => clearTimeout(timer);
+  }, [editorContent]);
+
+  const schemaStale = editorContent !== validatedContent;
 
   const recomputeSchemaErrors = useCallback(() => {
     if (!modelUri) return;
@@ -33,15 +45,6 @@ export function useYamlValidity(editorContent: string, modelUri: monaco.Uri | nu
     });
     return () => disposable.dispose();
   }, [modelUri, recomputeSchemaErrors]);
-
-  // Clear the stale flag a short while after edits stop.
-  useEffect(() => {
-    const timer = setTimeout(() => setSchemaStale(false), 800);
-    return () => clearTimeout(timer);
-  }, [editorContent]);
-
-  // Mark content as stale when it changes (called by the editor onChange handler).
-  // The parent is responsible for passing updated editorContent.
 
   // Compute parse validity.
   let parseOk = true;

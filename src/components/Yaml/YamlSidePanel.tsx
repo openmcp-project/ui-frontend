@@ -145,7 +145,7 @@ export function YamlSidePanel({ resource, filename, onApply, isEdit, toolbarCont
                   </Button>
                 </FlexBox>
               </div>
-              <div>
+              <div className={styles.diffWrapper}>
                 <YamlDiff originalYaml={originalYaml} modifiedYaml={editedYaml ?? originalYaml} />
               </div>
             </FlexBox>
