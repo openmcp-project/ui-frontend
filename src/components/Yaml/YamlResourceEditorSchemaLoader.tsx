@@ -30,7 +30,13 @@ export const YamlResourceEditorSchemaLoader: FC<YamlViewerSchemaLoaderProps> = (
   crdQueryResult,
 }) => {
   const { t } = useTranslation();
-  const hookResult = useCustomResourceDefinitionQuery({ kind, apiGroupName, apiVersion });
+  // When a pre-fetched result is passed in, skip the internal query by omitting
+  // `kind` so useApiResource's disabled flag fires and no request is made.
+  const hookResult = useCustomResourceDefinitionQuery({
+    kind: crdQueryResult ? undefined : kind,
+    apiGroupName,
+    apiVersion,
+  });
   const { schema, isResolvingKind, isLoadingSchema } = crdQueryResult ?? hookResult;
 
   if (kind && isResolvingKind) {

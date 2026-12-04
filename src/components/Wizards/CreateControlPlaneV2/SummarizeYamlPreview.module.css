@@ -16,9 +16,9 @@
 }
 
 .content {
-  /* Monaco needs a definite height; use viewport-relative sizing since the grid
-     cell has no parent-driven height (align-items: start in the wizard layout). */
-  height: calc(100vh - 20rem);
+  /* Monaco needs a definite height; the extra 6rem accounts for the container's
+     own frame (border, tabs, action bar) on top of the wizard chrome. */
+  height: calc(100vh - var(--wizard-chrome-height) - 6rem);
   min-height: 16rem;
   position: relative;
 }

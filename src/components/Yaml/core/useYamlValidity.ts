@@ -14,8 +14,9 @@ export function useYamlValidity(editorContent: string, modelUri: monaco.Uri | nu
 
   // Track the last content that monaco-yaml has fully re-validated.
   // `validatedContent` lags `editorContent` by up to 800ms while the user is
-  // typing; `schemaStale` is true during that window, keeping validity-gated
-  // actions (e.g. Apply) blocked until the latest content has been validated.
+  // typing; `schemaStale` is true during that window and can be used by callers
+  // to gate actions until schema validation has caught up with the latest content
+  // (e.g. ClusterRoleDialog gates its Apply button on this flag).
   const [validatedContent, setValidatedContent] = useState(editorContent);
 
   useEffect(() => {

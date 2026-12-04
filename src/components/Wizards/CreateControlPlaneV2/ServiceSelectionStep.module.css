@@ -17,7 +17,7 @@
   position: sticky;
   top: 0;
   /* Monaco needs a definite height to render, so the box is viewport-tall minus the wizard chrome above it. */
-  height: calc(100vh - 14rem);
+  height: calc(100vh - var(--wizard-chrome-height));
 }
 
 .intro {

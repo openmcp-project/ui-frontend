@@ -132,6 +132,8 @@ export const YamlCodeEditor = ({
     const model = editor.getModel();
     if (!model || model.getValue() === value) return;
     model.pushEditOperations([], [{ range: model.getFullModelRange(), text: value ?? '' }], () => null);
+    // Keep editorContent in sync so useYamlValidity validates the displayed content.
+    setEditorContent(value ?? '');
   }, [value, isEdit]);
 
   return <div ref={containerRef} style={{ width: '100%', height: height ?? '100%' }} />;
