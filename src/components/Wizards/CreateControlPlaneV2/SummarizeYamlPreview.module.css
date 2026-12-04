@@ -1,0 +1,14 @@
+.container {
+  border: 1px solid var(--sapList_BorderColor);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--sapList_Background);
+}
+
+.tabs {
+  flex: none;
+}
+
+.actions {
+  padding: 0.25rem 0.5rem 0;
+}

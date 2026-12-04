@@ -1,5 +1,5 @@
 import { CheckBox, FlexBox, Label, Option, Select, SelectDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
-import { ReactNode, useEffect, useMemo, useRef } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   CrossplaneProviderPicker,
@@ -14,7 +14,8 @@ import {
 } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
 import { getHighestVersion, getVersionDiff, latestAvailableVersion } from '../../../utils/componentsVersions.ts';
 import { YamlViewToggleButton } from '../../Yaml/YamlViewToggleButton.tsx';
-import { ServicesYamlPreview } from './ServicesYamlPreview.tsx';
+import { ServicesActiveTab, ServicesYamlPreview } from './ServicesYamlPreview.tsx';
+import { UseCustomResourceDefinitionQueryResult } from '../../../hooks/useCustomResourceDefinitionQuery.ts';
 import styles from './ServiceSelectionStep.module.css';
 import Loading from '../../Shared/Loading.tsx';
 
@@ -27,9 +28,16 @@ interface ServiceSelectionStepProps {
   onActiveServiceChange: (key: ServiceKey) => void;
   resourceName: string;
   resourceNamespace: string;
+  cpYamlString: string;
+  cpOriginalYamlString?: string;
+  cpApiVersion: string;
+  cpApiGroupName: string;
+  cpFilename: string;
+  isEditMode: boolean;
   useManagedServicesQuery?: typeof _useManagedServicesQuery;
   /** Rendered as the last item of the service list (e.g. control-plane-level options). */
   footer?: ReactNode;
+  cpCrdQueryResult?: Pick<UseCustomResourceDefinitionQueryResult, 'schema' | 'isResolvingKind' | 'isLoadingSchema'>;
 }
 
 export function ServiceSelectionStep({
@@ -40,14 +48,22 @@ export function ServiceSelectionStep({
   onActiveServiceChange,
   resourceName,
   resourceNamespace,
+  cpYamlString,
+  cpOriginalYamlString,
+  cpApiVersion,
+  cpApiGroupName,
+  cpFilename,
+  isEditMode,
   useManagedServicesQuery = _useManagedServicesQuery,
   footer,
+  cpCrdQueryResult,
 }: ServiceSelectionStepProps) {
   const { t } = useTranslation();
   const { services: managedServices, crossplaneProviders, isLoading } = useManagedServicesQuery();
   const providerVersionMemory = useRef(new Map<string, string>());
   const cardRefs = useRef(new Map<ServiceKey, HTMLDivElement | null>());
   const visibleServices = useMemo(() => getVisibleControlPlaneV2Services(showLandscaper), [showLandscaper]);
+  const [activeTab, setActiveTab] = useState<ServicesActiveTab>('controlplane');
 
   // When the active service changes (e.g. the user clicks a tab above the editor), bring the matching
   // card on the left into view. `block: 'nearest'` is a no-op when the card is already visible.
@@ -64,6 +80,7 @@ export function ServiceSelectionStep({
       version = getHighestVersion(versions.map((v) => v.version)) ?? '';
     }
     onActiveServiceChange(key);
+    setActiveTab(key);
     onServicesChange({
       ...services,
       [key]: { ...entry, selected: checked, version },
@@ -72,6 +89,7 @@ export function ServiceSelectionStep({
 
   const setVersion = (key: ServiceKey, version: string) => {
     onActiveServiceChange(key);
+    setActiveTab(key);
     onServicesChange({
       ...services,
       [key]: { ...services[key], selected: services[key]?.selected ?? false, version },
@@ -97,6 +115,7 @@ export function ServiceSelectionStep({
       ? currentProviders.filter((p) => p.name !== name)
       : [...currentProviders, { name, version: providerVersionMemory.current.get(name) ?? '' }];
     onActiveServiceChange('crossplane');
+    setActiveTab('crossplane');
     onServicesChange({
       ...services,
       crossplane: {
@@ -111,6 +130,7 @@ export function ServiceSelectionStep({
     providerVersionMemory.current.set(name, version);
     const nextProviders = (services.crossplane?.providers ?? []).map((p) => (p.name === name ? { ...p, version } : p));
     onActiveServiceChange('crossplane');
+    setActiveTab('crossplane');
     onServicesChange({
       ...services,
       crossplane: {
@@ -196,7 +216,10 @@ export function ServiceSelectionStep({
                   <YamlViewToggleButton
                     pressed={key === activeService}
                     data-testid={`service-${key}-yaml-button`}
-                    onClick={() => onActiveServiceChange(key)}
+                    onClick={() => {
+                      onActiveServiceChange(key);
+                      setActiveTab(key);
+                    }}
                   />
                 </FlexBox>
                 {selected && (
@@ -254,12 +277,22 @@ export function ServiceSelectionStep({
       </div>
       <div className={styles.preview}>
         <ServicesYamlPreview
-          services={services}
-          visibleServices={visibleServices}
-          activeService={activeService}
+          activeTab={activeTab}
+          cpApiGroupName={cpApiGroupName}
+          cpApiVersion={cpApiVersion}
+          cpCrdQueryResult={cpCrdQueryResult}
+          cpFilename={cpFilename}
+          cpOriginalYamlString={cpOriginalYamlString}
+          cpYamlString={cpYamlString}
+          isEditMode={isEditMode}
           resourceName={resourceName}
           resourceNamespace={resourceNamespace}
-          onActiveServiceChange={onActiveServiceChange}
+          services={services}
+          visibleServices={visibleServices}
+          onActiveTabChange={(key) => {
+            setActiveTab(key);
+            if (key !== 'controlplane') onActiveServiceChange(key);
+          }}
         />
       </div>
     </div>

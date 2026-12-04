@@ -2,14 +2,17 @@ import { FC } from 'react';
 
 import { YamlViewer, YamlViewerProps } from './YamlViewer.tsx';
 import Loading from '../Shared/Loading.tsx';
-import { useCustomResourceDefinitionQuery } from '../../hooks/useCustomResourceDefinitionQuery.ts';
+import {
+  UseCustomResourceDefinitionQueryResult,
+  useCustomResourceDefinitionQuery,
+} from '../../hooks/useCustomResourceDefinitionQuery.ts';
 import { useTranslation } from 'react-i18next';
 
 interface YamlViewerSchemaLoaderProps extends YamlViewerProps {
   apiVersion: string;
   apiGroupName: string;
-
   kind?: string;
+  crdQueryResult?: Pick<UseCustomResourceDefinitionQueryResult, 'schema' | 'isResolvingKind' | 'isLoadingSchema'>;
 }
 
 export const YamlResourceEditorSchemaLoader: FC<YamlViewerSchemaLoaderProps> = ({
@@ -24,13 +27,11 @@ export const YamlResourceEditorSchemaLoader: FC<YamlViewerSchemaLoaderProps> = (
   hideToolbar,
   onValidityChange,
   onContentChange,
+  crdQueryResult,
 }) => {
   const { t } = useTranslation();
-  const { schema, isResolvingKind, isLoadingSchema } = useCustomResourceDefinitionQuery({
-    kind,
-    apiGroupName,
-    apiVersion,
-  });
+  const hookResult = useCustomResourceDefinitionQuery({ kind, apiGroupName, apiVersion });
+  const { schema, isResolvingKind, isLoadingSchema } = crdQueryResult ?? hookResult;
 
   if (kind && isResolvingKind) {
     return (

@@ -1,5 +1,12 @@
 /* eslint-disable import/default */
 import * as monaco from 'monaco-editor';
+// Import the built-in YAML Monarch tokenizer as a static (non-lazy) import so
+// syntax highlighting is available immediately on first render.  Monaco's
+// index.js only registers a *lazy* loader for yaml.js (dynamic import), which
+// means the first editor would render as plain black text until the async chunk
+// arrives.  Importing it here makes it part of this bundle and lets us call
+// setMonarchTokensProvider synchronously in ensureMonacoSetup().
+import * as yamlLang from 'monaco-editor/languages/definitions/yaml/yaml';
 import { configureMonacoYaml } from 'monaco-yaml';
 import type { MonacoYaml, MonacoYamlOptions, SchemasSettings } from 'monaco-yaml';
 
@@ -80,6 +87,15 @@ export const ensureMonacoSetup = () => {
   // monaco-yaml only supports one instance at a time; editors call updateYamlSchemas()
   // to change the active schema without recreating the service.
   monacoYamlInstance = configureMonacoYaml(monaco, BASE_YAML_OPTIONS);
+
+  // Eagerly register the Monarch tokenizer so syntax highlighting is available
+  // immediately.  monaco-editor's index.js registers a *lazy* (dynamic-import)
+  // factory for yaml.js; without this call the first editor renders as plain
+  // text until that async chunk resolves.  The static import at the top of this
+  // file ensures yaml.js is included in this bundle, so the call below is
+  // synchronous and races nothing.  Language configuration is left to
+  // configureMonacoYaml above, which provides a more complete YAML config.
+  monaco.languages.setMonarchTokensProvider('yaml', yamlLang.language);
 
   monaco.editor.defineTheme(GITHUB_LIGHT_DEFAULT, {
     base: 'vs',
