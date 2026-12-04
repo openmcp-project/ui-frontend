@@ -1,6 +1,6 @@
 .layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 1rem;
   /* No fixed height / inner scroll: the step flows and the wizard's own content area scrolls,
      which is what the sticky preview sticks to. */

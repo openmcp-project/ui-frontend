@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { parseDocument } from 'yaml';
 import * as monaco from 'monaco-editor';
 
@@ -55,5 +55,5 @@ export function useYamlValidity(editorContent: string, modelUri: monaco.Uri | nu
     parseOk = false;
   }
 
-  return { parseOk, schemaErrorCount, schemaStale };
+  return useMemo(() => ({ parseOk, schemaErrorCount, schemaStale }), [parseOk, schemaErrorCount, schemaStale]);
 }
