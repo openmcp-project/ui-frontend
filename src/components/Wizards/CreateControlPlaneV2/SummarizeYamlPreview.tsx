@@ -13,11 +13,10 @@ import { ServiceSelection } from '../../../spaces/mcp/schemas/mcpV2Input.schema.
 import { buildYamlFilename } from '../../Yaml/buildYamlFilename.ts';
 import { downloadYamlFile } from '../../Yaml/downloadYamlFile.ts';
 import { YamlResourceEditorSchemaLoader } from '../../Yaml/YamlResourceEditorSchemaLoader.tsx';
-import { YamlViewer } from '../../Yaml/YamlViewer.tsx';
+import { YamlBlock } from '../../Yaml/YamlBlock.tsx';
 import { YamlDiff } from '../../Yaml/YamlDiff.tsx';
+import { type ServicesActiveTab as ActiveTab } from './ServicesYamlPreview.tsx';
 import styles from './SummarizeYamlPreview.module.css';
-
-type ActiveTab = 'controlplane' | ServiceKey;
 
 interface SummarizeYamlPreviewProps {
   cpYamlString: string;
@@ -66,7 +65,7 @@ export const SummarizeYamlPreview: FC<SummarizeYamlPreviewProps> = ({
 
   const allYamlString = useMemo(() => {
     const parts = [cpYamlString, ...Array.from(serviceYamlMap.values())].filter(Boolean);
-    return parts.join('---\n');
+    return parts.join('\n---\n');
   }, [cpYamlString, serviceYamlMap]);
 
   const allFilename = `mcp_resources_${resourceNamespace}_${resourceName}`;
@@ -119,10 +118,10 @@ export const SummarizeYamlPreview: FC<SummarizeYamlPreviewProps> = ({
           />
         ))}
       </TabContainer>
-      <div data-testid={`summarize-yaml-content-${resolvedActiveTab}`}>
+      <div className={styles.content} data-testid={`summarize-yaml-content-${resolvedActiveTab}`}>
         {resolvedActiveTab === 'controlplane' ? (
           isEditMode ? (
-            <YamlDiff originalYaml={cpOriginalYamlString} modifiedYaml={cpYamlString} absolutePosition />
+            <YamlDiff originalYaml={cpOriginalYamlString} modifiedYaml={cpYamlString} />
           ) : (
             <YamlResourceEditorSchemaLoader
               apiGroupName={cpApiGroupName}
@@ -134,12 +133,14 @@ export const SummarizeYamlPreview: FC<SummarizeYamlPreviewProps> = ({
             />
           )
         ) : (
-          <YamlViewer
-            yamlString={serviceYamlMap.get(resolvedActiveTab as ServiceKey) ?? ''}
+          <YamlBlock
+            value={serviceYamlMap.get(resolvedActiveTab as ServiceKey) ?? ''}
             filename={buildYamlFilename(
               visibleServices.find((s) => s.key === resolvedActiveTab)?.kind ?? '',
               resourceName,
             )}
+            size="fill"
+            actions={[]}
           />
         )}
       </div>

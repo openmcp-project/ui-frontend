@@ -84,7 +84,7 @@ export function ServicesYamlPreview({
         })
         .filter(Boolean),
     ];
-    return parts.join('---\n');
+    return parts.join('\n---\n');
   }, [cpYamlString, visibleServices, services, resourceName, resourceNamespace]);
 
   const allFilename = `mcp_resources_${resourceNamespace}_${resourceName}`;

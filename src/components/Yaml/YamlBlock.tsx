@@ -40,6 +40,16 @@ export function YamlBlock({
   // Track user edits separately so Copy/Download always reflect the visible content.
   // In view mode onChange is never called, so liveValue falls back to the value prop.
   const [editedValue, setEditedValue] = useState<string | null>(null);
+  const [prevValue, setPrevValue] = useState(value);
+
+  // Reset editedValue when the canonical value is replaced by the parent (form reset,
+  // external update) so Copy/Download return the new canonical content until the user
+  // makes another change. Using setState-during-render avoids the effect cascade.
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setEditedValue(null);
+  }
+
   const liveValue = editedValue ?? value;
 
   const handleChange = useCallback(

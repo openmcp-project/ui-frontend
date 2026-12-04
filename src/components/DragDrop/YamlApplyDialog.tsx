@@ -777,6 +777,7 @@ const YamlApplyDialogInner: FC<InnerProps> = ({
     isApplyingAll ||
     dryRun.status === 'running' ||
     !validity.parseOk ||
+    validity.schemaErrorCount > 0 ||
     (isProject && resourceExists);
 
   // Generic onboarding kinds have no existence check, so use neutral 'Apply'.

@@ -1,4 +1,6 @@
 .container {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--sapList_BorderColor);
   border-radius: 0.5rem;
   overflow: hidden;
@@ -11,4 +13,12 @@
 
 .actions {
   padding: 0.25rem 0.5rem 0;
+}
+
+.content {
+  /* Monaco needs a definite height; use viewport-relative sizing since the grid
+     cell has no parent-driven height (align-items: start in the wizard layout). */
+  height: calc(100vh - 20rem);
+  min-height: 16rem;
+  position: relative;
 }

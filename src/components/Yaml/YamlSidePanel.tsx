@@ -97,7 +97,6 @@ export function YamlSidePanel({ resource, filename, onApply, isEdit, toolbarCont
           <Toolbar>
             {toolbarContent}
             <ToolbarSpacer />
-            {isEdit && <FlexBox />}
             <ToolbarButton
               overflowPriority="NeverOverflow"
               design="Transparent"

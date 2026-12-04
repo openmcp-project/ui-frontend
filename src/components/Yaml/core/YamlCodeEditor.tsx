@@ -123,6 +123,9 @@ export const YamlCodeEditor = ({
   }, [computedTheme]);
 
   // Update value in view mode — apply as an edit to preserve scroll/folds.
+  // Edit mode intentionally excludes this effect: the editor is the source of truth
+  // while the user is typing. Callers that need to reset edit content must remount
+  // the component (e.g. via a React `key` prop).
   useEffect(() => {
     const editor = editorRef.current;
     if (!editor || isEdit) return;
