@@ -290,13 +290,13 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       cy.get('ui5-button').contains('Next').click(); // members → componentSelection
     };
 
-    it('shows the first service (Crossplane) by default', () => {
+    it('shows the control-plane tab by default when no service is selected', () => {
       mountWizard();
       goToServicesStep();
 
       cy.get('[data-testid="services-yaml-preview"]').should('exist');
-      cy.get('[data-testid="services-yaml-tab-crossplane"]').invoke('prop', 'selected').should('equal', true);
-      cy.get('[data-testid="services-yaml-content-crossplane"]').should('exist');
+      cy.get('[data-testid="services-yaml-tab-controlplane"]').invoke('prop', 'selected').should('equal', true);
+      cy.get('[data-testid="services-yaml-content-controlplane"]').should('exist');
     });
 
     it('follows the service the user last changed and renders its YAML', () => {
@@ -315,10 +315,15 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         .should('match', /rowActive/);
     });
 
-    it('switches the preview via the YAML button on a service card', () => {
+    it('switches the preview via the YAML button on a selected service card', () => {
       mountWizard();
       goToServicesStep();
 
+      // Select both OCM and crossplane so both tabs exist; crossplane selection switches the active tab to crossplane
+      cy.get('[data-testid="service-ocm-checkbox"]').toggleUi5Checkbox();
+      cy.get('[data-testid="service-crossplane-checkbox"]').toggleUi5Checkbox();
+
+      // Click the OCM yaml button — it should switch from the crossplane tab back to OCM
       cy.get('[data-testid="service-ocm-yaml-button"]').click();
 
       cy.get('[data-testid="services-yaml-tab-ocm"]').invoke('prop', 'selected').should('equal', true);
@@ -329,6 +334,16 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       mountWizard();
       goToServicesStep();
 
+      // Select KRO so its tab appears
+      cy.get('[data-testid="service-kro-checkbox"]').toggleUi5Checkbox();
+
+      // Switch to the control-plane tab first (via tab-select, so we can then switch back to KRO)
+      cy.get('[data-testid="services-yaml-tabs"]').then(($el) => {
+        const cpTab = $el[0].querySelector('[data-tab-key="controlplane"]');
+        $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: cpTab, tabIndex: 0 } }));
+      });
+
+      // Now switch to the KRO tab via tab-select to verify tab switching works
       cy.get('[data-testid="services-yaml-tabs"]').then(($el) => {
         const kroTab = $el[0].querySelector('[data-tab-key="kro"]');
         $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: kroTab, tabIndex: 0 } }));
@@ -340,9 +355,18 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         .should('match', /rowActive/);
     });
 
-    it('opens on the requested service when initialService is set', () => {
-      mountWizard({ initialService: 'externalSecretsOperator' });
-      goToServicesStep();
+    it('opens on the requested service when initialService is set and that service is installed', () => {
+      mountWizard({ isEditMode: true, initialData: existingMcp, initialService: 'externalSecretsOperator' }, [
+        notInstalledCrossplaneMock,
+        notInstalledFluxMock,
+        notInstalledLandscaperMock,
+        installedEsoMock('v1.3.2'),
+        notInstalledOcmMock,
+        notInstalledKroMock,
+        notInstalledMetricsOperatorMock,
+      ]);
+      cy.get('ui5-button').contains('Next').click(); // metadata → members
+      cy.get('ui5-button').contains('Next').click(); // members → componentSelection
 
       cy.get('[data-testid="services-yaml-content-externalSecretsOperator"]').should('exist');
     });
@@ -498,6 +522,24 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
           kro_services_open_control_plane_io: {
             v1alpha1: {
               Kro: {
+                metadata: { name: existingMcp.metadata.name, namespace: existingMcp.metadata.namespace },
+                spec: { version },
+                status: { conditions: [] },
+              },
+            },
+          },
+        },
+      },
+    }) satisfies MockedResponse;
+
+  const installedEsoMock = (version: string) =>
+    ({
+      request: { query: GetExternalSecretsOperatorDocument, variables: kpiVariables },
+      result: {
+        data: {
+          external_secrets_services_open_control_plane_io: {
+            v1alpha1: {
+              ExternalSecretsOperator: {
                 metadata: { name: existingMcp.metadata.name, namespace: existingMcp.metadata.namespace },
                 spec: { version },
                 status: { conditions: [] },

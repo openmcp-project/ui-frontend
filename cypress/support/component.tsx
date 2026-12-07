@@ -38,7 +38,11 @@ Cypress.on('uncaught:exception', (err) => {
     err.message.includes('Canceled') ||
     err.name === 'Canceled' ||
     (err.stack ?? '').includes('Delayer.cancel') ||
-    (err.stack ?? '').includes('WordHighlighter')
+    (err.stack ?? '').includes('WordHighlighter') ||
+    // Monaco diff editor web worker unavailable in Cypress — the diff worker cannot run
+    // in jsdom so WorkerBasedDocumentDiffProvider rejects its promise; this is a no-op
+    // in tests since the editor still renders the YAML text without the diff decoration.
+    err.message.includes('no diff result available')
   ) {
     return false;
   }
