@@ -55,10 +55,14 @@ export function ServicesYamlPreview({
   const { t } = useTranslation();
   const { copyToClipboard } = useCopyToClipboard();
 
-  // All visible services appear as tabs so the user can preview any service before selecting it.
-  // resolvedActiveTab falls back to 'controlplane' only for unknown keys (defensive guard).
+  const selectedServices = useMemo(
+    () => visibleServices.filter((s) => !!services[s.key]?.selected),
+    [visibleServices, services],
+  );
+
+  // Only selected services appear as tabs; resolvedActiveTab falls back to 'controlplane' for unselected/unknown keys.
   const resolvedActiveTab: ServicesActiveTab =
-    activeTab === 'controlplane' || visibleServices.some((s) => s.key === activeTab) ? activeTab : 'controlplane';
+    activeTab === 'controlplane' || selectedServices.some((s) => s.key === activeTab) ? activeTab : 'controlplane';
 
   const activeDef = visibleServices.find((s) => s.key === resolvedActiveTab);
 
@@ -73,8 +77,7 @@ export function ServicesYamlPreview({
   const allYamlString = useMemo(() => {
     const parts = [
       cpYamlString,
-      ...visibleServices
-        .filter((s) => !!services[s.key]?.selected)
+      ...selectedServices
         .map((s) => {
           const entry = services[s.key];
           return entry ? stringify(buildServiceResource(s.key, entry, resourceName, resourceNamespace)) : '';
@@ -82,7 +85,7 @@ export function ServicesYamlPreview({
         .filter(Boolean),
     ];
     return parts.join('\n---\n');
-  }, [cpYamlString, visibleServices, services, resourceName, resourceNamespace]);
+  }, [cpYamlString, selectedServices, services, resourceName, resourceNamespace]);
 
   const allFilename = `mcp_resources_${resourceNamespace}_${resourceName}`;
   const serviceFilename = activeDef ? buildYamlFilename(activeDef.kind, resourceName) : '';
@@ -122,7 +125,7 @@ export function ServicesYamlPreview({
           selected={resolvedActiveTab === 'controlplane'}
           text={t('Entities.ManagedControlPlane')}
         />
-        {visibleServices.map(({ key, labelKey }) => (
+        {selectedServices.map(({ key, labelKey }) => (
           <Tab
             key={key}
             data-tab-key={key}
