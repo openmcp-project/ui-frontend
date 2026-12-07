@@ -330,7 +330,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       goToServicesStep();
 
       cy.get('[data-testid="services-yaml-tabs"]').then(($el) => {
-        const kroTab = $el[0].querySelector('[data-service-key="kro"]');
+        const kroTab = $el[0].querySelector('[data-tab-key="kro"]');
         $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: kroTab, tabIndex: 0 } }));
       });
 

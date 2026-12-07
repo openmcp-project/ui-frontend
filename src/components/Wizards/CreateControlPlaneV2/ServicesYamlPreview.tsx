@@ -55,15 +55,12 @@ export function ServicesYamlPreview({
   const { t } = useTranslation();
   const { copyToClipboard } = useCopyToClipboard();
 
-  const selectedServices = useMemo(
-    () => visibleServices.filter((s) => !!services[s.key]?.selected),
-    [visibleServices, services],
-  );
-
+  // All visible services appear as tabs so the user can preview any service before selecting it.
+  // resolvedActiveTab falls back to 'controlplane' only for unknown keys (defensive guard).
   const resolvedActiveTab: ServicesActiveTab =
-    activeTab === 'controlplane' || selectedServices.some((s) => s.key === activeTab) ? activeTab : 'controlplane';
+    activeTab === 'controlplane' || visibleServices.some((s) => s.key === activeTab) ? activeTab : 'controlplane';
 
-  const activeDef = selectedServices.find((s) => s.key === resolvedActiveTab);
+  const activeDef = visibleServices.find((s) => s.key === resolvedActiveTab);
 
   const serviceYamlString = useMemo(() => {
     if (resolvedActiveTab === 'controlplane' || !activeDef) return '';
@@ -125,7 +122,7 @@ export function ServicesYamlPreview({
           selected={resolvedActiveTab === 'controlplane'}
           text={t('Entities.ManagedControlPlane')}
         />
-        {selectedServices.map(({ key, labelKey }) => (
+        {visibleServices.map(({ key, labelKey }) => (
           <Tab
             key={key}
             data-tab-key={key}

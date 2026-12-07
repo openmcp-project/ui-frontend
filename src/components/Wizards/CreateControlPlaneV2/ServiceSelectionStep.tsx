@@ -63,7 +63,7 @@ export function ServiceSelectionStep({
   const providerVersionMemory = useRef(new Map<string, string>());
   const cardRefs = useRef(new Map<ServiceKey, HTMLDivElement | null>());
   const visibleServices = useMemo(() => getVisibleControlPlaneV2Services(showLandscaper), [showLandscaper]);
-  const [activeTab, setActiveTab] = useState<ServicesActiveTab>('controlplane');
+  const [activeTab, setActiveTab] = useState<ServicesActiveTab>(activeService);
 
   // When the active service changes (e.g. the user clicks a tab above the editor), bring the matching
   // card on the left into view. `block: 'nearest'` is a no-op when the card is already visible.
