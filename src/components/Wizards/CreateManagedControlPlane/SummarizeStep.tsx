@@ -13,7 +13,7 @@ import { UseFormWatch } from 'react-hook-form';
 import { CreateDialogProps } from '../../Dialogs/CreateWorkspaceDialogContainer.tsx';
 
 import styles from './SummarizeStep.module.css';
-import { YamlDiff } from './YamlDiff.tsx';
+import { YamlDiff } from '../../Yaml/YamlDiff.tsx';
 import YamlSummarize from './YamlSummarize.tsx';
 import { ManagedControlPlaneInterface } from '../../../lib/api/types/mcpResource.ts';
 interface SummarizeStepProps {

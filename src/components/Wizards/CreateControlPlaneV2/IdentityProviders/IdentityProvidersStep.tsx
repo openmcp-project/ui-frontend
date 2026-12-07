@@ -1,16 +1,11 @@
 import { Button, FlexBox, Link, MessageStrip, Text } from '@ui5/webcomponents-react';
-import { FC, useCallback, useMemo, useState } from 'react';
+import { FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { stringify } from 'yaml';
-import { useCopyToClipboard } from '../../../../hooks/useCopyToClipboard.ts';
 import { Member } from '../../../../lib/api/types/shared/members.ts';
 import { useLink } from '../../../../lib/shared/useLink.ts';
-import { buildRoleBindingsForProviderMembers } from '../../../../spaces/controlPlaneV2/helpers/buildRoleBindingsForProviderMembers.ts';
-import { buildMcpV2GraphQLInput } from '../../../../spaces/controlPlaneV2/helpers/controlPlaneV2GraphQLInput.ts';
 import { hasAssignedIamMember } from '../../../../spaces/controlPlaneV2/helpers/hasAssignedIamMember.ts';
 import { ExtraProviderMetadata } from '../../../../spaces/mcp/schemas/mcpV2Input.schema.ts';
 import { EditMembers } from '../../../Members/EditMembers.tsx';
-import { YamlViewer } from '../../../Yaml/YamlViewer.tsx';
 import { AddEditProviderDialog } from './AddEditProviderDialog.tsx';
 import { DeleteProviderConfirmationDialog } from './DeleteProviderConfirmationDialog.tsx';
 import styles from './IdentityProviders.module.css';
@@ -24,8 +19,8 @@ export interface IdentityProvidersStepProps {
   isValidationError?: boolean;
   workspaceName?: string;
   projectName?: string;
-  // The control plane's name, used to link to its roles in Headlamp. Present in edit mode only.
   controlPlaneName?: string;
+  yamlPreview?: ReactNode;
 }
 
 export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
@@ -37,10 +32,10 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
   workspaceName,
   projectName,
   controlPlaneName,
+  yamlPreview,
 }) => {
   const { t } = useTranslation();
   const { identityProviderGuide } = useLink();
-  const { copyToClipboard } = useCopyToClipboard();
 
   const [isProviderDialogOpen, setIsProviderDialogOpen] = useState(false);
   const [providerToEdit, setProviderToEdit] = useState<ExtraProviderMetadata | undefined>(undefined);
@@ -57,21 +52,6 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
 
   const defaultProviderMembers = useMemo(() => membersByProvider.get('') ?? [], [membersByProvider]);
   const hasNoAssignedMembers = useMemo(() => !hasAssignedIamMember(members, providers), [members, providers]);
-
-  const oidcYaml = useMemo(() => {
-    const roleBindings = buildRoleBindingsForProviderMembers(defaultProviderMembers);
-    const extraProvidersInput = providers.map((provider) => ({
-      ...provider,
-      roleBindings: buildRoleBindingsForProviderMembers(membersByProvider.get(provider.name) ?? []),
-    }));
-    const { spec } = buildMcpV2GraphQLInput({
-      name: '',
-      namespace: '',
-      roleBindings,
-      extraProviders: extraProvidersInput,
-    });
-    return stringify(spec?.iam?.oidc ?? {});
-  }, [defaultProviderMembers, membersByProvider, providers]);
 
   const handleDefaultMembersChange = useCallback(
     (updatedSlice: Member[]) => {
@@ -222,13 +202,7 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
         </FlexBox>
 
         <FlexBox direction="Column" gap={16} className={styles.yaml}>
-          <FlexBox direction="Row" justifyContent="SpaceBetween" alignItems="Center">
-            <Text className={styles.yamlPreviewTitle}>{t('IdentityProviders.yamlPreviewTitle')}</Text>
-            <Button icon="copy" design="Transparent" onClick={() => copyToClipboard(oidcYaml)}>
-              {t('buttons.copy')}
-            </Button>
-          </FlexBox>
-          <YamlViewer yamlString={oidcYaml} filename="identity-providers" />
+          {yamlPreview}
         </FlexBox>
       </div>
 

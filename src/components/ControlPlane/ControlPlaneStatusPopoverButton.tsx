@@ -82,11 +82,11 @@ const GROUP_LABEL_KEY: Record<HealthGroup['id'], string> = {
 };
 
 const TICKET_TITLE_KEY: Record<OverallHealthState, string> = {
-  ready: 'MCPHealthPopoverButton.supportTicketTitleReady',
+  ready: 'ControlPlaneStatus.supportTicketTitleReady',
   settingUp: 'ControlPlaneStatus.supportTicketTitleSettingUp',
   attention: 'ControlPlaneStatus.supportTicketTitleAttention',
   deleting: 'ControlPlaneStatus.supportTicketTitleDeleting',
-  unknown: 'MCPHealthPopoverButton.supportTicketTitleIssues',
+  unknown: 'ControlPlaneStatus.supportTicketTitleUnknown',
 };
 
 const isValidDate = (value?: string | null): value is string => !!value && !isNaN(new Date(value).getTime());
@@ -162,10 +162,8 @@ export function ControlPlaneStatusPopoverButton({
   const handleOpenerClick = (event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
     if (!popoverRef.current) return;
     (popoverRef.current as unknown as { opener: EventTarget | null }).opener = buttonRef.current ?? event.target;
-    setOpen((prev) => {
-      if (!prev) telemetry.track({ category: 'controlplane', action: 'status-viewed', source });
-      return !prev;
-    });
+    if (!open) telemetry.track({ category: 'controlplane', action: 'status-viewed', source });
+    setOpen((prev) => !prev);
   };
 
   return (
