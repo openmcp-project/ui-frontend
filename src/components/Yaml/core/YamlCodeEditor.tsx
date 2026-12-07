@@ -122,6 +122,11 @@ export const YamlCodeEditor = ({
     monaco.editor.setTheme(computedTheme);
   }, [computedTheme]);
 
+  // Update editor options when mode changes without recreating the editor.
+  useEffect(() => {
+    editorRef.current?.updateOptions(isEdit ? EDIT_OPTIONS : VIEW_OPTIONS);
+  }, [isEdit]);
+
   // Update value in view mode — apply as an edit to preserve scroll/folds.
   // Edit mode intentionally excludes this effect: the editor is the source of truth
   // while the user is typing. Callers that need to reset edit content must remount

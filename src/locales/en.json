@@ -253,6 +253,8 @@
     "supportTicketTitleAttention": "Control Plane needs attention",
     "supportTicketTitleSettingUp": "Control Plane stuck in setup",
     "supportTicketTitleDeleting": "Control Plane stuck in deletion",
+    "supportTicketTitleReady": "Control Plane ready",
+    "supportTicketTitleUnknown": "Control Plane status unknown",
     "summaryHeader": "Summary"
   },
   "CopyKubeconfigButton": {

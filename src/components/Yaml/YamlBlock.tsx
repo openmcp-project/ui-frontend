@@ -42,12 +42,15 @@ export function YamlBlock({
   const [editedValue, setEditedValue] = useState<string | null>(null);
   const [prevValue, setPrevValue] = useState(value);
 
-  // Reset editedValue when the canonical value is replaced by the parent (form reset,
-  // external update) so Copy/Download return the new canonical content until the user
-  // makes another change. Using setState-during-render avoids the effect cascade.
+  // In view mode: reset editedValue when the canonical value is replaced by the parent
+  // so Copy/Download return the new canonical content. In edit mode the editor is the
+  // source of truth — don't discard the user's edits on a parent re-render. Callers
+  // that need to reset the editor content in edit mode must remount via a React key.
   if (prevValue !== value) {
     setPrevValue(value);
-    setEditedValue(null);
+    if (mode !== 'edit') {
+      setEditedValue(null);
+    }
   }
 
   const liveValue = editedValue ?? value;
