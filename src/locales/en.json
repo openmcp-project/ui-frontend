@@ -949,6 +949,13 @@
     "inheritedFormHint": "Leave all fields empty to keep using these values.",
     "inheritedOverriddenHint": "Your values override the ones from {{kind}} <b>{{name}}</b>. Clear all fields to inherit again."
   },
+  "wizard": {
+    "stepError": {
+      "requiredFields": "Required fields missing",
+      "noMember": "No member assigned",
+      "missingVersion": "Component version missing"
+    }
+  },
   "StaticEgressIp": {
     "label": "Static Egress IP",
     "checkboxLabel": "Give static IP address",

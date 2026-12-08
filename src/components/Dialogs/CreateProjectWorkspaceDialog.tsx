@@ -1,4 +1,3 @@
-import type { WizardStepChangeEventDetail } from '@ui5/webcomponents-fiori/dist/Wizard.js';
 import {
   Bar,
   BusyIndicator,
@@ -7,8 +6,6 @@ import {
   FormGroup,
   SplitterElement,
   SplitterLayout,
-  Wizard,
-  WizardStep,
 } from '@ui5/webcomponents-react';
 
 import '@ui5/webcomponents-icons/dist/decline';
@@ -20,7 +17,7 @@ import '@ui5/webcomponents-icons/dist/add';
 import { Member } from '../../lib/api/types/shared/members';
 import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
 
-import { FormEvent, Suspense, lazy, useState } from 'react';
+import { FormEvent, Suspense, lazy, useCallback, useState } from 'react';
 
 import { EditMembers } from '../Members/EditMembers.tsx';
 
@@ -33,6 +30,8 @@ import { projectnameToNamespace } from '../../utils/index.ts';
 import { CreateDialogProps } from './CreateWorkspaceDialogContainer.tsx';
 import { MetadataForm } from './MetadataForm.tsx';
 import { SupportInfoForm } from './SupportInfoForm.tsx';
+import { CustomWizard } from '../Ui/CustomWizard/CustomWizard.tsx';
+import { CustomWizardStep } from '../Ui/CustomWizard/CustomWizardStep.tsx';
 
 const YamlViewer = lazy(() => import('../Yaml/YamlViewer.tsx').then((m) => ({ default: m.YamlViewer })));
 
@@ -64,6 +63,8 @@ export interface CreateProjectWorkspaceDialogProps {
 }
 
 export type Step = 'metadata' | 'members' | 'supportInfo';
+
+const stepOrder: Step[] = ['metadata', 'members', 'supportInfo'];
 
 export function CreateProjectWorkspaceDialog({
   isOpen,
@@ -125,9 +126,25 @@ export function CreateProjectWorkspaceDialog({
   );
   const resourceName = name || 'new';
 
-  const handleStepChange = (e: { detail: WizardStepChangeEventDetail }) => {
-    setStep((e.detail.step.dataset.step ?? 'metadata') as Step);
-  };
+  const handleBeforeStepChange = useCallback(
+    async (fromStep: string, toStep: string): Promise<boolean> => {
+      const fromIdx = stepOrder.indexOf(fromStep as Step);
+      const toIdx = stepOrder.indexOf(toStep as Step);
+      if (toIdx <= fromIdx) return true;
+      if (fromStep === 'metadata') {
+        if (!handleSubmit) return isMetadataValid;
+        return new Promise<boolean>((resolve) => {
+          handleSubmit(
+            () => resolve(true),
+            () => resolve(false),
+          )();
+        });
+      }
+      if (fromStep === 'members') return members.length > 0;
+      return true;
+    },
+    [handleSubmit, isMetadataValid, members],
+  );
 
   const onClose = () => {
     setStep(initialStep);
@@ -207,11 +224,14 @@ export function CreateProjectWorkspaceDialog({
       >
         <SplitterLayout style={{ height: '100%' }}>
           <SplitterElement size="50%">
-            <Wizard contentLayout="SingleStep" style={{ height: '100%' }} onStepChange={handleStepChange}>
-              <WizardStep
-                data-step="metadata"
+            <CustomWizard
+              selectedStep={step}
+              onBeforeStepChange={handleBeforeStepChange}
+              onStepChange={(s) => setStep(s as Step)}
+            >
+              <CustomWizardStep
+                stepKey="metadata"
                 icon="create-form"
-                selected={step === 'metadata'}
                 titleText={t('CreateProjectWorkspaceDialog.metadataHeader')}
               >
                 <MetadataForm
@@ -222,12 +242,11 @@ export function CreateProjectWorkspaceDialog({
                   watch={watch}
                   isEditMode={isEditMode}
                 />
-              </WizardStep>
-              <WizardStep
-                data-step="members"
+              </CustomWizardStep>
+              <CustomWizardStep
+                stepKey="members"
                 disabled={!isMetadataValid}
                 icon="user-edit"
-                selected={step === 'members'}
                 titleText={t('CreateProjectWorkspaceDialog.membersHeader')}
               >
                 <FormGroup>
@@ -239,12 +258,11 @@ export function CreateProjectWorkspaceDialog({
                     onMemberChanged={setMembers}
                   />
                 </FormGroup>
-              </WizardStep>
-              <WizardStep
-                data-step="supportInfo"
+              </CustomWizardStep>
+              <CustomWizardStep
+                stepKey="supportInfo"
                 disabled={!canSave}
                 icon="activities"
-                selected={step === 'supportInfo'}
                 titleText={t('SupportInfo.wizardStepTitle')}
               >
                 <SupportInfoForm
@@ -254,8 +272,8 @@ export function CreateProjectWorkspaceDialog({
                   parentProjectName={type === 'workspace' ? projectName : undefined}
                   useProjectMembers={useProjectMembers}
                 />
-              </WizardStep>
-            </Wizard>
+              </CustomWizardStep>
+            </CustomWizard>
           </SplitterElement>
 
           <SplitterElement size="50%" style={{ overflow: 'hidden' }}>
