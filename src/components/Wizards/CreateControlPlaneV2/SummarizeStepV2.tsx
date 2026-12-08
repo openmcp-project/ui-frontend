@@ -1,22 +1,13 @@
-import { Grid, Icon } from '@ui5/webcomponents-react';
+import { Icon } from '@ui5/webcomponents-react';
 import { FC, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { stringify } from 'yaml';
-import {
-  buildMcpV2GraphQLInput,
-  stripEmptyAnnotations,
-} from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2GraphQLInput.ts';
-import { ControlPlaneV2ServiceDef } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
 import { McpV2Input, ServiceSelection } from '../../../spaces/mcp/schemas/mcpV2Input.schema.ts';
 import {
   resolveServiceMutationAction,
   ServiceMutationAction,
 } from '../../../spaces/mcp/utils/resolveServiceMutationAction.ts';
 import { formatDecodedRoleRef } from '../../../lib/api/types/shared/clusterRoles.ts';
-import { parseResourceApiInfo } from '../../../utils/parseResourceApiInfo.ts';
-import { Resource } from '../../../utils/removeManagedFieldsAndFilterData.ts';
 import styles from '../CreateManagedControlPlane/SummarizeStep.module.css';
-import { SummarizeYamlPreview } from './SummarizeYamlPreview.tsx';
 
 interface InitialServiceState {
   crossplane: boolean;
@@ -36,9 +27,7 @@ interface CrossplaneProviderSnapshot {
 interface SummarizeStepProps {
   rawInput: McpV2Input;
   services?: ServiceSelection;
-  visibleServices: ControlPlaneV2ServiceDef[];
   isEditMode?: boolean;
-  originalYamlString?: string;
   initialServices?: InitialServiceState;
   initialCrossplaneProviders?: CrossplaneProviderSnapshot[];
 }
@@ -58,21 +47,11 @@ function actionToIcon(action: ServiceMutationAction): string {
 export const SummarizeStepV2: FC<SummarizeStepProps> = ({
   rawInput,
   services,
-  visibleServices,
   isEditMode = false,
-  originalYamlString = '',
   initialServices,
   initialCrossplaneProviders,
 }) => {
   const { t } = useTranslation();
-
-  const { yamlString, apiGroupName, apiVersion } = useMemo(() => {
-    const res = buildMcpV2GraphQLInput(rawInput);
-    return {
-      yamlString: stringify(stripEmptyAnnotations(res)),
-      ...parseResourceApiInfo(res as unknown as Resource),
-    };
-  }, [rawInput]);
 
   const serviceEntries = useMemo(() => {
     if (!services) return [];
@@ -123,34 +102,58 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
 
   return (
     <div className={styles.wrapper}>
-      <Grid defaultSpan="XL6 L6 M6 S6">
-        <div className={styles.sectionStack}>
+      <div className={styles.sectionStack}>
+        <div className={styles.coloredList}>
+          <div className={styles.coloredListHeader}>{t('common.metadata')}</div>
+          <div role="list" aria-label={t('common.metadata')}>
+            <div role="listitem" className={styles.coloredListItem}>
+              <span className={styles.coloredListItemText}>{t('common.name')}</span>
+              <span className={styles.coloredListItemValue}>{rawInput.name}</span>
+            </div>
+            <div role="listitem" className={styles.coloredListItem}>
+              <span className={styles.coloredListItemText}>{t('common.namespace')}</span>
+              <span className={styles.coloredListItemValue}>{rawInput.namespace}</span>
+            </div>
+            {rawInput.staticEgressIp && (
+              <div role="listitem" className={styles.coloredListItem}>
+                <span className={styles.coloredListItemText}>{t('StaticEgressIp.label')}</span>
+                <span className={styles.coloredListItemValue}>{t('StaticEgressIp.enabled')}</span>
+              </div>
+            )}
+          </div>
+        </div>
+        {members.length > 0 && (
           <div className={styles.coloredList}>
-            <div className={styles.coloredListHeader}>{t('common.metadata')}</div>
-            <div role="list" aria-label={t('common.metadata')}>
-              <div role="listitem" className={styles.coloredListItem}>
-                <span className={styles.coloredListItemText}>{t('common.name')}</span>
-                <span className={styles.coloredListItemValue}>{rawInput.name}</span>
-              </div>
-              <div role="listitem" className={styles.coloredListItem}>
-                <span className={styles.coloredListItemText}>{t('common.namespace')}</span>
-                <span className={styles.coloredListItemValue}>{rawInput.namespace}</span>
-              </div>
-              {rawInput.staticEgressIp && (
-                <div role="listitem" className={styles.coloredListItem}>
-                  <span className={styles.coloredListItemText}>{t('StaticEgressIp.label')}</span>
-                  <span className={styles.coloredListItemValue}>{t('StaticEgressIp.enabled')}</span>
+            <div className={styles.coloredListHeader}>{t('common.members')}</div>
+            <div role="list" aria-label={t('common.members')}>
+              {members.map((subject) => (
+                <div
+                  key={`${subject.kind}:${subject.name}:${subject.role}`}
+                  role="listitem"
+                  className={styles.coloredListItem}
+                >
+                  <span className={styles.coloredListItemText}>{subject.name}</span>
+                  <span className={styles.coloredListItemValue}>{`${subject.kind} · ${subject.role}`}</span>
                 </div>
-              )}
+              ))}
             </div>
           </div>
-          {members.length > 0 && (
-            <div className={styles.coloredList}>
-              <div className={styles.coloredListHeader}>{t('common.members')}</div>
-              <div role="list" aria-label={t('common.members')}>
-                {members.map((subject) => (
+        )}
+        {rawInput.extraProviders.map((provider) => {
+          const providerSubjects = provider.roleBindings.flatMap((rb) =>
+            rb.subjects.map((subject) => ({
+              ...subject,
+              role: rb.roleRefs.map(formatDecodedRoleRef).join(', '),
+            })),
+          );
+          if (providerSubjects.length === 0) return null;
+          return (
+            <div key={provider.name} className={styles.coloredList}>
+              <div className={styles.coloredListHeader}>{provider.name}</div>
+              <div role="list" aria-label={provider.name}>
+                {providerSubjects.map((subject) => (
                   <div
-                    key={`${subject.kind}:${subject.name}:${subject.role}`}
+                    key={`${provider.name}:${subject.kind}:${subject.name}:${subject.role}`}
                     role="listitem"
                     className={styles.coloredListItem}
                   >
@@ -160,108 +163,68 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
                 ))}
               </div>
             </div>
-          )}
-          {rawInput.extraProviders.map((provider) => {
-            const providerSubjects = provider.roleBindings.flatMap((rb) =>
-              rb.subjects.map((subject) => ({
-                ...subject,
-                role: rb.roleRefs.map(formatDecodedRoleRef).join(', '),
-              })),
-            );
-            if (providerSubjects.length === 0) return null;
-            return (
-              <div key={provider.name} className={styles.coloredList}>
-                <div className={styles.coloredListHeader}>{provider.name}</div>
-                <div role="list" aria-label={provider.name}>
-                  {providerSubjects.map((subject) => (
-                    <div
-                      key={`${provider.name}:${subject.kind}:${subject.name}:${subject.role}`}
-                      role="listitem"
-                      className={styles.coloredListItem}
-                    >
-                      <span className={styles.coloredListItemText}>{subject.name}</span>
-                      <span className={styles.coloredListItemValue}>{`${subject.kind} · ${subject.role}`}</span>
-                    </div>
-                  ))}
-                </div>
+          );
+        })}
+        {serviceEntries.length > 0 && (
+          <>
+            <div className={styles.coloredList}>
+              <div className={styles.coloredListHeader}>{t('ServiceSelectionStep.stepTitle')}</div>
+              <div role="list" aria-label={t('ServiceSelectionStep.stepTitle')}>
+                {serviceEntries.map(({ key, label, entry, action }) => (
+                  <div
+                    key={key}
+                    role="listitem"
+                    className={`${styles.coloredListItem} ${actionToClassName(action) ?? ''}`.trim()}
+                  >
+                    <Icon name={actionToIcon(action)} />
+                    <span className={styles.coloredListItemText}>{label}</span>
+                    <span className={styles.coloredListItemVersion}>
+                      {entry?.version || t('ServiceSelectionStep.versionPlaceholder')}
+                    </span>
+                  </div>
+                ))}
               </div>
-            );
-          })}
-          {serviceEntries.length > 0 && (
-            <>
+            </div>
+            {(showProviders || removedProviders.length > 0) && (
               <div className={styles.coloredList}>
-                <div className={styles.coloredListHeader}>{t('ServiceSelectionStep.stepTitle')}</div>
-                <div role="list" aria-label={t('ServiceSelectionStep.stepTitle')}>
-                  {serviceEntries.map(({ key, label, entry, action }) => (
+                <div className={styles.coloredListHeader}>{t('ComponentInstallDialog.providers')}</div>
+                <div role="list" aria-label={t('ComponentInstallDialog.providers')}>
+                  {(services?.crossplane?.providers ?? []).map((provider) => {
+                    const wasInstalled = initialCrossplaneProviders?.some((p) => p.name === provider.name) ?? false;
+                    const action = resolveServiceMutationAction(isEditMode, wasInstalled, true);
+                    return (
+                      <div
+                        key={provider.name}
+                        role="listitem"
+                        className={`${styles.coloredListItem} ${actionToClassName(action) ?? ''}`.trim()}
+                      >
+                        <Icon name={actionToIcon(action)} />
+                        <span className={styles.coloredListItemText}>{provider.name}</span>
+                        <span className={styles.coloredListItemVersion}>
+                          {provider.version || t('ServiceSelectionStep.versionPlaceholder')}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  {removedProviders.map((p) => (
                     <div
-                      key={key}
+                      key={`removed-${p.name}`}
                       role="listitem"
-                      className={`${styles.coloredListItem} ${actionToClassName(action) ?? ''}`.trim()}
+                      className={`${styles.coloredListItem} ${styles.removedItem}`}
                     >
-                      <Icon name={actionToIcon(action)} />
-                      <span className={styles.coloredListItemText}>{label}</span>
+                      <Icon name="decline" />
+                      <span className={styles.coloredListItemText}>{p.name}</span>
                       <span className={styles.coloredListItemVersion}>
-                        {entry?.version || t('ServiceSelectionStep.versionPlaceholder')}
+                        {p.version || t('ServiceSelectionStep.versionPlaceholder')}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
-              {(showProviders || removedProviders.length > 0) && (
-                <div className={styles.coloredList}>
-                  <div className={styles.coloredListHeader}>{t('ComponentInstallDialog.providers')}</div>
-                  <div role="list" aria-label={t('ComponentInstallDialog.providers')}>
-                    {(services?.crossplane?.providers ?? []).map((provider) => {
-                      const wasInstalled = initialCrossplaneProviders?.some((p) => p.name === provider.name) ?? false;
-                      const action = resolveServiceMutationAction(isEditMode, wasInstalled, true);
-                      return (
-                        <div
-                          key={provider.name}
-                          role="listitem"
-                          className={`${styles.coloredListItem} ${actionToClassName(action) ?? ''}`.trim()}
-                        >
-                          <Icon name={actionToIcon(action)} />
-                          <span className={styles.coloredListItemText}>{provider.name}</span>
-                          <span className={styles.coloredListItemVersion}>
-                            {provider.version || t('ServiceSelectionStep.versionPlaceholder')}
-                          </span>
-                        </div>
-                      );
-                    })}
-                    {removedProviders.map((p) => (
-                      <div
-                        key={`removed-${p.name}`}
-                        role="listitem"
-                        className={`${styles.coloredListItem} ${styles.removedItem}`}
-                      >
-                        <Icon name="decline" />
-                        <span className={styles.coloredListItemText}>{p.name}</span>
-                        <span className={styles.coloredListItemVersion}>
-                          {p.version || t('ServiceSelectionStep.versionPlaceholder')}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-        <div>
-          <SummarizeYamlPreview
-            cpYamlString={yamlString}
-            cpOriginalYamlString={originalYamlString}
-            cpApiVersion={apiVersion}
-            cpApiGroupName={apiGroupName}
-            cpFilename={`mcp_${rawInput.namespace}_${rawInput.name}`}
-            isEditMode={isEditMode}
-            services={services ?? {}}
-            visibleServices={visibleServices}
-            resourceName={rawInput.name}
-            resourceNamespace={rawInput.namespace}
-          />
-        </div>
-      </Grid>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 };

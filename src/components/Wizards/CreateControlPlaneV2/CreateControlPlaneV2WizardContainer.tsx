@@ -5,7 +5,16 @@ import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/Illustr
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { Bar, BusyIndicator, Button, Dialog, Grid, Icon, Text } from '@ui5/webcomponents-react';
+import {
+  Bar,
+  BusyIndicator,
+  Button,
+  Dialog,
+  Icon,
+  SplitterElement,
+  SplitterLayout,
+  Text,
+} from '@ui5/webcomponents-react';
 
 import { Trans, useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';
@@ -79,10 +88,8 @@ import {
   getVisibleControlPlaneV2Services,
   ServiceKey,
 } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
-import { useCustomResourceDefinitionQuery } from '../../../hooks/useCustomResourceDefinitionQuery.ts';
 import { Infobox } from '../../Ui/Infobox/Infobox.tsx';
 import styles from '../CreateManagedControlPlane/CreateManagedControlPlaneWizardContainer.module.css';
-import summarizeStyles from '../CreateManagedControlPlane/SummarizeStep.module.css';
 import { SummarizeYamlPreview } from './SummarizeYamlPreview.tsx';
 import { DiscardChangesConfirmationDialog } from '../DiscardChangesConfirmationDialog.tsx';
 import { CustomWizard } from '../../Ui/CustomWizard/CustomWizard.tsx';
@@ -556,12 +563,6 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
       ...parseResourceApiInfo(res as unknown as Resource),
     };
   }, [rawInput]);
-
-  const cpCrdQueryResult = useCustomResourceDefinitionQuery({
-    kind: 'managedcontrolplane',
-    apiGroupName,
-    apiVersion,
-  });
 
   const sharedYamlPreview = (
     <SummarizeYamlPreview
@@ -1087,20 +1088,20 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
             />
           </div>
         </Dialog>
-        <CustomWizard
-          selectedStep={selectedStep}
-          onBeforeStepChange={handleBeforeStepChange}
-          onStepChange={(s) => setSelectedStep(s as WizardStepType)}
-        >
-          <CustomWizardStep
-            icon={getStepIcon('metadata', 'create-form')}
-            subtitleText={getStepSubtitle('metadata')}
-            titleText={t('common.metadata')}
-            disabled={isStepDisabled('metadata')}
-            stepKey="metadata"
-          >
-            <div className={summarizeStyles.wrapper}>
-              <Grid defaultSpan="XL6 L6 M6 S6">
+        <SplitterLayout style={{ height: '100%' }}>
+          <SplitterElement size="50%" style={{ paddingRight: '2rem' }}>
+            <CustomWizard
+              selectedStep={selectedStep}
+              onBeforeStepChange={handleBeforeStepChange}
+              onStepChange={(s) => setSelectedStep(s as WizardStepType)}
+            >
+              <CustomWizardStep
+                icon={getStepIcon('metadata', 'create-form')}
+                subtitleText={getStepSubtitle('metadata')}
+                titleText={t('common.metadata')}
+                disabled={isStepDisabled('metadata')}
+                stepKey="metadata"
+              >
                 <div className={styles.metadataForm}>
                   <MetadataForm
                     key={metadataFormKey}
@@ -1132,79 +1133,64 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     </div>
                   )}
                 </div>
-                <div>{sharedYamlPreview}</div>
-              </Grid>
-            </div>
-          </CustomWizardStep>
-          <CustomWizardStep
-            icon={getStepIcon('members', 'user-edit')}
-            subtitleText={getStepSubtitle('members')}
-            titleText={t('common.members')}
-            stepKey="members"
-            disabled={isStepDisabled('members')}
-          >
-            <IdentityProvidersStep
-              members={members}
-              providers={extraProviders}
-              isValidationError={!!errors.members}
-              workspaceName={workspaceName}
-              projectName={projectName}
-              controlPlaneName={isEditMode ? name : undefined}
-              yamlPreview={sharedYamlPreview}
-              onMembersChange={setMembers}
-              onProvidersChange={setExtraProviders}
-            />
-          </CustomWizardStep>
+              </CustomWizardStep>
+              <CustomWizardStep
+                icon={getStepIcon('members', 'user-edit')}
+                subtitleText={getStepSubtitle('members')}
+                titleText={t('common.members')}
+                stepKey="members"
+                disabled={isStepDisabled('members')}
+              >
+                <IdentityProvidersStep
+                  members={members}
+                  providers={extraProviders}
+                  isValidationError={!!errors.members}
+                  workspaceName={workspaceName}
+                  projectName={projectName}
+                  controlPlaneName={isEditMode ? name : undefined}
+                  onMembersChange={setMembers}
+                  onProvidersChange={setExtraProviders}
+                />
+              </CustomWizardStep>
 
-          <CustomWizardStep
-            icon={getStepIcon('componentSelection', 'add-product')}
-            subtitleText={getStepSubtitle('componentSelection')}
-            titleText={t('ServiceSelectionStep.stepTitle')}
-            disabled={isStepDisabled('componentSelection')}
-            stepKey="componentSelection"
-          >
-            {isEditMode && !skipKpi && isKpiLoading ? (
-              <BusyIndicator active delay={0} text={t('editMCP.loadingServices')} />
-            ) : (
-              <ServiceSelectionStep
-                activeService={resolvedActiveService}
-                cpApiGroupName={apiGroupName}
-                cpApiVersion={apiVersion}
-                cpCrdQueryResult={cpCrdQueryResult}
-                cpFilename={`mcp_${rawInput.namespace}_${rawInput.name}`}
-                cpOriginalYamlString={originalYamlString}
-                cpYamlString={yamlString}
-                isEditMode={isEditMode}
-                resourceName={isEditMode ? editName : rawInput.name}
-                resourceNamespace={isEditMode ? editNs : rawInput.namespace}
-                services={services}
-                showLandscaper={showLandscaper}
-                useManagedServicesQuery={useManagedServicesQuery}
-                footer={
-                  <StaticEgressIpCheckBox
-                    checked={!!staticEgressIp}
-                    locked={isStaticEgressIpLocked}
-                    onChange={(checked) =>
-                      setValue('staticEgressIp', checked, { shouldValidate: true, shouldDirty: true })
+              <CustomWizardStep
+                icon={getStepIcon('componentSelection', 'add-product')}
+                subtitleText={getStepSubtitle('componentSelection')}
+                titleText={t('ServiceSelectionStep.stepTitle')}
+                disabled={isStepDisabled('componentSelection')}
+                stepKey="componentSelection"
+              >
+                {isEditMode && !skipKpi && isKpiLoading ? (
+                  <BusyIndicator active delay={0} text={t('editMCP.loadingServices')} />
+                ) : (
+                  <ServiceSelectionStep
+                    activeService={resolvedActiveService}
+                    services={services}
+                    showLandscaper={showLandscaper}
+                    useManagedServicesQuery={useManagedServicesQuery}
+                    footer={
+                      <StaticEgressIpCheckBox
+                        checked={!!staticEgressIp}
+                        locked={isStaticEgressIpLocked}
+                        onChange={(checked) =>
+                          setValue('staticEgressIp', checked, { shouldValidate: true, shouldDirty: true })
+                        }
+                      />
                     }
+                    onActiveServiceChange={setActiveService}
+                    onServicesChange={setServices}
                   />
-                }
-                onActiveServiceChange={setActiveService}
-                onServicesChange={setServices}
-              />
-            )}
-          </CustomWizardStep>
+                )}
+              </CustomWizardStep>
 
-          <CustomWizardStep
-            stepKey="supportInfo"
-            disabled={isStepDisabled('supportInfo')}
-            icon={getStepIcon('supportInfo', 'vehicle-repair')}
-            subtitleText={getStepSubtitle('supportInfo')}
-            titleText={t('SupportInfo.wizardStepTitle')}
-          >
-            <div className={summarizeStyles.wrapper}>
-              <Grid defaultSpan="XL6 L6 M6 S6">
-                <div>
+              <CustomWizardStep
+                stepKey="supportInfo"
+                disabled={isStepDisabled('supportInfo')}
+                icon={getStepIcon('supportInfo', 'vehicle-repair')}
+                subtitleText={getStepSubtitle('supportInfo')}
+                titleText={t('SupportInfo.wizardStepTitle')}
+              >
+                <div className={styles.metadataForm}>
                   <SupportInfoForm
                     register={register}
                     watch={watch}
@@ -1213,49 +1199,49 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     parentWorkspaceName={workspaceName}
                   />
                 </div>
-                <div>{sharedYamlPreview}</div>
-              </Grid>
-            </div>
-          </CustomWizardStep>
+              </CustomWizardStep>
 
-          <CustomWizardStep
-            icon={getStepIcon('summarize', 'activities')}
-            subtitleText={getStepSubtitle('summarize')}
-            titleText={t('common.summarize')}
-            disabled={isStepDisabled('summarize')}
-            stepKey="summarize"
-          >
-            <SummarizeStepV2
-              rawInput={rawInput}
-              services={services}
-              visibleServices={visibleServices}
-              isEditMode={isEditMode}
-              originalYamlString={originalYamlString}
-              initialServices={isEditMode ? initialServices : undefined}
-              initialCrossplaneProviders={isEditMode ? initialCrossplaneProviders : undefined}
-            />
-          </CustomWizardStep>
-          <CustomWizardStep
-            icon="message-success"
-            titleText={t('common.success')}
-            disabled={isStepDisabled('success')}
-            stepKey="success"
-          >
-            {isEditMode ? (
-              <IllustratedBanner
-                illustrationName={IllustrationMessageType.SuccessScreen}
-                title={t('editMCP.titleText')}
-                subtitle={t('editMCP.subtitleText')}
-              />
-            ) : (
-              <IllustratedBanner
-                illustrationName={IllustrationMessageType.SuccessScreen}
-                title={t('createMCP.titleText')}
-                subtitle={t('createMCP.subtitleText')}
-              />
-            )}
-          </CustomWizardStep>
-        </CustomWizard>
+              <CustomWizardStep
+                icon={getStepIcon('summarize', 'activities')}
+                subtitleText={getStepSubtitle('summarize')}
+                titleText={t('common.summarize')}
+                disabled={isStepDisabled('summarize')}
+                stepKey="summarize"
+              >
+                <SummarizeStepV2
+                  rawInput={rawInput}
+                  services={services}
+                  isEditMode={isEditMode}
+                  initialServices={isEditMode ? initialServices : undefined}
+                  initialCrossplaneProviders={isEditMode ? initialCrossplaneProviders : undefined}
+                />
+              </CustomWizardStep>
+              <CustomWizardStep
+                icon="message-success"
+                titleText={t('common.success')}
+                disabled={isStepDisabled('success')}
+                stepKey="success"
+              >
+                {isEditMode ? (
+                  <IllustratedBanner
+                    illustrationName={IllustrationMessageType.SuccessScreen}
+                    title={t('editMCP.titleText')}
+                    subtitle={t('editMCP.subtitleText')}
+                  />
+                ) : (
+                  <IllustratedBanner
+                    illustrationName={IllustrationMessageType.SuccessScreen}
+                    title={t('createMCP.titleText')}
+                    subtitle={t('createMCP.subtitleText')}
+                  />
+                )}
+              </CustomWizardStep>
+            </CustomWizard>
+          </SplitterElement>
+          <SplitterElement size="50%" style={{ overflow: 'hidden', paddingLeft: '2rem' }}>
+            {sharedYamlPreview}
+          </SplitterElement>
+        </SplitterLayout>
       </Dialog>
     </>
   );
