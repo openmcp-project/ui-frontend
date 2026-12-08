@@ -11,15 +11,19 @@
 
 .tabs {
   flex: none;
+  /* CSS vars cascade through shadow DOM — makes the "Więcej" overflow button look like a flat tab */
+  --sapButton_Background: transparent;
+  --sapButton_Active_Background: var(--sapList_Hover_Background);
+  --sapButton_Hover_Background: var(--sapList_Hover_Background);
+  --sapButton_BorderColor: transparent;
+  --sapButton_TextColor: var(--sapContent_LabelColor);
 }
 
 .actions {
-  flex: none;
   padding: 0.25rem 0.5rem 0;
 }
 
 .editor {
   flex: 1;
   min-height: 0;
-  padding: 0.5rem 0;
 }

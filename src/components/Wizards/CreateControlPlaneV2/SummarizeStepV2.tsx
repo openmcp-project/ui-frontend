@@ -6,6 +6,7 @@ import {
   buildMcpV2GraphQLInput,
   stripEmptyAnnotations,
 } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2GraphQLInput.ts';
+import { ControlPlaneV2ServiceDef } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
 import { McpV2Input, ServiceSelection } from '../../../spaces/mcp/schemas/mcpV2Input.schema.ts';
 import {
   resolveServiceMutationAction,
@@ -15,8 +16,7 @@ import { formatDecodedRoleRef } from '../../../lib/api/types/shared/clusterRoles
 import { parseResourceApiInfo } from '../../../utils/parseResourceApiInfo.ts';
 import { Resource } from '../../../utils/removeManagedFieldsAndFilterData.ts';
 import styles from '../CreateManagedControlPlane/SummarizeStep.module.css';
-import { YamlDiff } from '../CreateManagedControlPlane/YamlDiff.tsx';
-import YamlSummarize from '../CreateManagedControlPlane/YamlSummarize.tsx';
+import { SummarizeYamlPreview } from './SummarizeYamlPreview.tsx';
 
 interface InitialServiceState {
   crossplane: boolean;
@@ -36,6 +36,7 @@ interface CrossplaneProviderSnapshot {
 interface SummarizeStepProps {
   rawInput: McpV2Input;
   services?: ServiceSelection;
+  visibleServices: ControlPlaneV2ServiceDef[];
   isEditMode?: boolean;
   originalYamlString?: string;
   initialServices?: InitialServiceState;
@@ -57,6 +58,7 @@ function actionToIcon(action: ServiceMutationAction): string {
 export const SummarizeStepV2: FC<SummarizeStepProps> = ({
   rawInput,
   services,
+  visibleServices,
   isEditMode = false,
   originalYamlString = '',
   initialServices,
@@ -246,16 +248,18 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
           )}
         </div>
         <div>
-          {isEditMode ? (
-            <YamlDiff originalYaml={originalYamlString} modifiedYaml={yamlString} absolutePosition />
-          ) : (
-            <YamlSummarize
-              yamlString={yamlString}
-              filename={`mcp_${rawInput.namespace}_${rawInput.name}`}
-              apiVersion={apiVersion}
-              apiGroupName={apiGroupName}
-            />
-          )}
+          <SummarizeYamlPreview
+            cpYamlString={yamlString}
+            cpOriginalYamlString={originalYamlString}
+            cpApiVersion={apiVersion}
+            cpApiGroupName={apiGroupName}
+            cpFilename={`mcp_${rawInput.namespace}_${rawInput.name}`}
+            isEditMode={isEditMode}
+            services={services ?? {}}
+            visibleServices={visibleServices}
+            resourceName={rawInput.name}
+            resourceNamespace={rawInput.namespace}
+          />
         </div>
       </Grid>
     </div>

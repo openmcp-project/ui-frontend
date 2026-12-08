@@ -5,7 +5,7 @@ import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/Illustr
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { Bar, BusyIndicator, Button, Dialog, FlexBox, Grid, Icon, Text } from '@ui5/webcomponents-react';
+import { Bar, BusyIndicator, Button, Dialog, Grid, Icon, Text } from '@ui5/webcomponents-react';
 
 import { Trans, useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';
@@ -79,11 +79,11 @@ import {
   getVisibleControlPlaneV2Services,
   ServiceKey,
 } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
+import { useCustomResourceDefinitionQuery } from '../../../hooks/useCustomResourceDefinitionQuery.ts';
 import { Infobox } from '../../Ui/Infobox/Infobox.tsx';
 import styles from '../CreateManagedControlPlane/CreateManagedControlPlaneWizardContainer.module.css';
 import summarizeStyles from '../CreateManagedControlPlane/SummarizeStep.module.css';
-import { YamlDiff } from '../CreateManagedControlPlane/YamlDiff.tsx';
-import YamlSummarize from '../CreateManagedControlPlane/YamlSummarize.tsx';
+import { SummarizeYamlPreview } from './SummarizeYamlPreview.tsx';
 import { DiscardChangesConfirmationDialog } from '../DiscardChangesConfirmationDialog.tsx';
 import { CustomWizard } from '../../Ui/CustomWizard/CustomWizard.tsx';
 import { CustomWizardStep } from '../../Ui/CustomWizard/CustomWizardStep.tsx';
@@ -556,6 +556,27 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
       ...parseResourceApiInfo(res as unknown as Resource),
     };
   }, [rawInput]);
+
+  const cpCrdQueryResult = useCustomResourceDefinitionQuery({
+    kind: 'managedcontrolplane',
+    apiGroupName,
+    apiVersion,
+  });
+
+  const sharedYamlPreview = (
+    <SummarizeYamlPreview
+      cpYamlString={yamlString}
+      cpOriginalYamlString={originalYamlString}
+      cpApiVersion={apiVersion}
+      cpApiGroupName={apiGroupName}
+      cpFilename={`mcp_${rawInput.namespace}_${rawInput.name}`}
+      isEditMode={isEditMode}
+      services={services}
+      visibleServices={visibleServices}
+      resourceName={rawInput.name}
+      resourceNamespace={rawInput.namespace}
+    />
+  );
 
   const initialServices = useMemo(
     () => ({
@@ -1078,39 +1099,42 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
             disabled={isStepDisabled('metadata')}
             stepKey="metadata"
           >
-            <FlexBox direction={'Row'} justifyContent={'SpaceBetween'} gap={16}>
-              <div className={styles.metadataForm}>
-                <MetadataForm
-                  key={metadataFormKey}
-                  watch={watch}
-                  setValue={setValue}
-                  register={register}
-                  errors={errors}
-                  isEditMode={isEditMode}
-                  disableChargingFields={!!selectedTemplate}
-                  namePrefix={templateAffixes.namePrefix}
-                  displayNamePrefix={templateAffixes.displayNamePrefix}
-                  nameSuffix={templateAffixes.nameSuffix}
-                  displayNameSuffix={templateAffixes.displayNameSuffix}
-                  isV2
-                />
-              </div>
-              {isDuplicateMode && (
-                <div className={styles.infoboxContainer}>
-                  <Infobox size={'sm'}>
-                    <Text>
-                      <Trans
-                        i18nKey="editMCP.duplicatingMCPInfo1"
-                        components={{ span: <span className="mono-font" /> }}
-                      />
-                    </Text>
-                    <Text>
-                      <Trans i18nKey="editMCP.duplicatingMCPInfo2" components={{ b: <b /> }} />
-                    </Text>
-                  </Infobox>
+            <div className={summarizeStyles.wrapper}>
+              <Grid defaultSpan="XL6 L6 M6 S6">
+                <div className={styles.metadataForm}>
+                  <MetadataForm
+                    key={metadataFormKey}
+                    watch={watch}
+                    setValue={setValue}
+                    register={register}
+                    errors={errors}
+                    isEditMode={isEditMode}
+                    disableChargingFields={!!selectedTemplate}
+                    namePrefix={templateAffixes.namePrefix}
+                    displayNamePrefix={templateAffixes.displayNamePrefix}
+                    nameSuffix={templateAffixes.nameSuffix}
+                    displayNameSuffix={templateAffixes.displayNameSuffix}
+                    isV2
+                  />
+                  {isDuplicateMode && (
+                    <div className={styles.infoboxContainer}>
+                      <Infobox size={'sm'}>
+                        <Text>
+                          <Trans
+                            i18nKey="editMCP.duplicatingMCPInfo1"
+                            components={{ span: <span className="mono-font" /> }}
+                          />
+                        </Text>
+                        <Text>
+                          <Trans i18nKey="editMCP.duplicatingMCPInfo2" components={{ b: <b /> }} />
+                        </Text>
+                      </Infobox>
+                    </div>
+                  )}
                 </div>
-              )}
-            </FlexBox>
+                <div>{sharedYamlPreview}</div>
+              </Grid>
+            </div>
           </CustomWizardStep>
           <CustomWizardStep
             icon={getStepIcon('members', 'user-edit')}
@@ -1126,6 +1150,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
               workspaceName={workspaceName}
               projectName={projectName}
               controlPlaneName={isEditMode ? name : undefined}
+              yamlPreview={sharedYamlPreview}
               onMembersChange={setMembers}
               onProvidersChange={setExtraProviders}
             />
@@ -1142,11 +1167,18 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
               <BusyIndicator active delay={0} text={t('editMCP.loadingServices')} />
             ) : (
               <ServiceSelectionStep
-                services={services}
-                showLandscaper={showLandscaper}
                 activeService={resolvedActiveService}
+                cpApiGroupName={apiGroupName}
+                cpApiVersion={apiVersion}
+                cpCrdQueryResult={cpCrdQueryResult}
+                cpFilename={`mcp_${rawInput.namespace}_${rawInput.name}`}
+                cpOriginalYamlString={originalYamlString}
+                cpYamlString={yamlString}
+                isEditMode={isEditMode}
                 resourceName={isEditMode ? editName : rawInput.name}
                 resourceNamespace={isEditMode ? editNs : rawInput.namespace}
+                services={services}
+                showLandscaper={showLandscaper}
                 useManagedServicesQuery={useManagedServicesQuery}
                 footer={
                   <StaticEgressIpCheckBox
@@ -1157,8 +1189,8 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     }
                   />
                 }
-                onServicesChange={setServices}
                 onActiveServiceChange={setActiveService}
+                onServicesChange={setServices}
               />
             )}
           </CustomWizardStep>
@@ -1181,18 +1213,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     parentWorkspaceName={workspaceName}
                   />
                 </div>
-                <div>
-                  {isEditMode ? (
-                    <YamlDiff originalYaml={originalYamlString} modifiedYaml={yamlString} absolutePosition />
-                  ) : (
-                    <YamlSummarize
-                      yamlString={yamlString}
-                      filename={`mcp_${rawInput.namespace}_${rawInput.name}`}
-                      apiVersion={apiVersion}
-                      apiGroupName={apiGroupName}
-                    />
-                  )}
-                </div>
+                <div>{sharedYamlPreview}</div>
               </Grid>
             </div>
           </CustomWizardStep>
@@ -1207,6 +1228,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
             <SummarizeStepV2
               rawInput={rawInput}
               services={services}
+              visibleServices={visibleServices}
               isEditMode={isEditMode}
               originalYamlString={originalYamlString}
               initialServices={isEditMode ? initialServices : undefined}
