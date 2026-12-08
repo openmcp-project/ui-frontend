@@ -1,47 +1,24 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "docker:pinDigests",
-    "helpers:pinGitHubActionDigests",
-    "group:allNonMajor",
-    "npm:unpublishSafe",
-    ":disableDependencyDashboard"
-  ],
-  "prCreation": "immediate",
-  "lockFileMaintenance": {
-    "enabled": true
-  },
+  "extends": ["github>openmcp-project/.github:renovate-config", "group:allNonMajor"],
+  "ignorePresets": [":automergeStableNonMajor"],
   "packageRules": [
     {
       "groupName": "vite",
-      "matchPackageNames": [
-        "vite",
-        "@vitejs/{/,}**"
-      ]
+      "matchPackageNames": ["vite", "@vitejs/{/,}**"]
     },
     {
       "groupName": "@ui5/webcomponents packages",
-      "matchPackageNames": [
-        "@ui5/webcomponents{/,}**"
-      ]
+      "matchPackageNames": ["@ui5/webcomponents{/,}**"]
     },
     {
       "groupName": "opentelemetry-js packages",
-      "matchPackageNames": [
-        "@opentelemetry/{/,}**"
-      ],
+      "matchPackageNames": ["@opentelemetry/{/,}**"],
       "separateMajorMinor": false
     },
     {
       "groupName": "graphql packages",
-      "matchPackageNames": [
-        "graphql",
-        "graphql-config",
-        "graphql-sse",
-        "@apollo/client",
-        "@graphql-codegen/{/,}**"
-      ]
+      "matchPackageNames": ["graphql", "graphql-config", "graphql-sse", "@apollo/client", "@graphql-codegen/{/,}**"]
     }
   ]
 }

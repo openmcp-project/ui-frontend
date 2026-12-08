@@ -249,66 +249,70 @@ async function authPlugin(fastify) {
     return reply.send({ isAuthenticated, tokenExpiresAt: tokenExpiresAt ?? null });
   });
 
-  // @ts-expect-error - Fastify plugin route handler typing needs refinement
-  fastify.post('/auth/mcp/refresh', { config: authRateLimit }, async function (req, reply) {
-    const { namespace, mcp, idp, version } = req.query;
+  fastify.post(
+    '/auth/mcp/refresh',
+    { onRequest: fastify.validateCsrfOrigin, config: authRateLimit },
+    // @ts-expect-error - Fastify plugin route handler typing needs refinement
+    async function (req, reply) {
+      const { namespace, mcp, idp, version } = req.query;
 
-    const refreshToken = req.encryptedSession.get('mcp_refreshToken');
-    if (!refreshToken) {
-      await req.encryptedSession.clear();
-      return reply.unauthorized('Session expired without token refresh capability.');
-    }
-
-    const isSystemIdp = isSystemIdpRequest(idp);
-    if (!isSystemIdp && (!namespace || !mcp)) {
-      return reply.badRequest('Missing required query parameters for custom IdP');
-    }
-
-    req.log.info({ namespace, mcp, idp }, 'Attempting MCP token refresh');
-
-    const { clientId, issuerConfiguration, scopes } = await resolveIdpConfig(req, {
-      namespace,
-      mcpName: mcp,
-      idpName: idp,
-      version,
-    });
-
-    let refreshedTokenData;
-    try {
-      refreshedTokenData = await fastify.refreshAuthTokens(
-        refreshToken,
-        {
-          clientId,
-          scopes,
-        },
-        issuerConfiguration.tokenEndpoint,
-      );
-    } catch (error) {
-      if (isExpiredSessionError(error)) {
+      const refreshToken = req.encryptedSession.get('mcp_refreshToken');
+      if (!refreshToken) {
         await req.encryptedSession.clear();
+        return reply.unauthorized('Session expired without token refresh capability.');
       }
-      throw error;
-    }
 
-    req.log.info('Token refresh successful; updating the session.');
+      const isSystemIdp = isSystemIdpRequest(idp);
+      if (!isSystemIdp && (!namespace || !mcp)) {
+        return reply.badRequest('Missing required query parameters for custom IdP');
+      }
 
-    await req.encryptedSession.set('mcp_accessToken', refreshedTokenData.accessToken);
-    if (refreshedTokenData.refreshToken) {
-      await req.encryptedSession.set('mcp_refreshToken', refreshedTokenData.refreshToken);
-    } else {
-      await req.encryptedSession.delete('mcp_refreshToken');
-    }
-    if (refreshedTokenData.expiresIn) {
-      const newExpiresAt = Date.now() + refreshedTokenData.expiresIn * 1000;
-      await req.encryptedSession.set('mcp_tokenExpiresAt', newExpiresAt);
-    } else {
-      await req.encryptedSession.delete('mcp_tokenExpiresAt');
-    }
+      req.log.info({ namespace, mcp, idp }, 'Attempting MCP token refresh');
 
-    req.log.info('Token refresh successful and session updated; continuing with the HTTP request.');
+      const { clientId, issuerConfiguration, scopes } = await resolveIdpConfig(req, {
+        namespace,
+        mcpName: mcp,
+        idpName: idp,
+        version,
+      });
 
-    return reply.send({ success: true });
-  });
+      let refreshedTokenData;
+      try {
+        refreshedTokenData = await fastify.refreshAuthTokens(
+          refreshToken,
+          {
+            clientId,
+            scopes,
+          },
+          issuerConfiguration.tokenEndpoint,
+        );
+      } catch (error) {
+        if (isExpiredSessionError(error)) {
+          await req.encryptedSession.clear();
+        }
+        throw error;
+      }
+
+      req.log.info('Token refresh successful; updating the session.');
+
+      await req.encryptedSession.set('mcp_accessToken', refreshedTokenData.accessToken);
+      if (refreshedTokenData.refreshToken) {
+        await req.encryptedSession.set('mcp_refreshToken', refreshedTokenData.refreshToken);
+      } else {
+        await req.encryptedSession.delete('mcp_refreshToken');
+      }
+      if (refreshedTokenData.expiresIn) {
+        const newExpiresAt = Date.now() + refreshedTokenData.expiresIn * 1000;
+        await req.encryptedSession.set('mcp_tokenExpiresAt', newExpiresAt);
+      } else {
+        await req.encryptedSession.delete('mcp_tokenExpiresAt');
+      }
+
+      req.log.info('Token refresh successful and session updated; continuing with the HTTP request.');
+
+      return reply.send({ success: true });
+    },
+  );
 }
 
 export default fp(authPlugin);
