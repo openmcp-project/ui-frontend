@@ -17,7 +17,7 @@ import '@ui5/webcomponents-icons/dist/add';
 import { Member } from '../../lib/api/types/shared/members';
 import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
 
-import { FormEvent, Suspense, lazy, useCallback, useState } from 'react';
+import { FormEvent, useCallback, useState } from 'react';
 
 import { EditMembers } from '../Members/EditMembers.tsx';
 
@@ -32,8 +32,7 @@ import { MetadataForm } from './MetadataForm.tsx';
 import { SupportInfoForm } from './SupportInfoForm.tsx';
 import { CustomWizard } from '../Ui/CustomWizard/CustomWizard.tsx';
 import { CustomWizardStep } from '../Ui/CustomWizard/CustomWizardStep.tsx';
-
-const YamlBlock = lazy(() => import('../Yaml/YamlBlock.tsx').then((m) => ({ default: m.YamlBlock })));
+import { ProjectWorkspaceYamlPreview } from './ProjectWorkspaceYamlPreview.tsx';
 
 export type OnCreatePayload = Omit<CreateDialogProps, 'componentsList'>;
 
@@ -277,9 +276,7 @@ export function CreateProjectWorkspaceDialog({
           </SplitterElement>
 
           <SplitterElement size="50%" style={{ overflow: 'hidden' }}>
-            <Suspense fallback={<BusyIndicator active size="M" style={{ margin: 'auto' }} />}>
-              <YamlBlock filename={`${type}-${resourceName}`} value={yamlString} size="fill" actions={[]} />
-            </Suspense>
+            <ProjectWorkspaceYamlPreview filename={`${type}-${resourceName}`} type={type} yamlString={yamlString} />
           </SplitterElement>
         </SplitterLayout>
       </Dialog>
