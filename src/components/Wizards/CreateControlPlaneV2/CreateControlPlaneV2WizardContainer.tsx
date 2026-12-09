@@ -369,7 +369,9 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   // Services state — selected + optional version per service
   const [services, setServices] = useState<ServiceSelection>({});
   const [activeService, setActiveService] = useState<ServiceKey | undefined>(initialService);
-  const [activeYamlTab, setActiveYamlTab] = useState<ServicesActiveTab>('controlplane');
+  const [activeYamlTab, setActiveYamlTab] = useState<ServicesActiveTab>(
+    (initialService as ServicesActiveTab | undefined) ?? 'controlplane',
+  );
 
   // Edit-mode: query existing service state to pre-populate the step.
   // Hooks are always called (rules of hooks) but skipped when not relevant.

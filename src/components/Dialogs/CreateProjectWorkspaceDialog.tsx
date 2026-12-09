@@ -194,23 +194,51 @@ export function CreateProjectWorkspaceDialog({
                   </Button>
                 )}
                 {step === 'metadata' ? (
-                  <Button
-                    design="Emphasized"
-                    endIcon="navigation-right-arrow"
-                    disabled={!isMetadataValid}
-                    onClick={goToMembers}
-                  >
-                    {t('buttons.next')}
-                  </Button>
+                  <>
+                    {isEditMode && (
+                      <BusyIndicator active={isLoading} size="S">
+                        <Button
+                          design="Emphasized"
+                          icon="save"
+                          disabled={isLoading || !canSave}
+                          onClick={() => onCreate()}
+                        >
+                          {t('CreateProjectWorkspaceDialog.saveButton')}
+                        </Button>
+                      </BusyIndicator>
+                    )}
+                    <Button
+                      design={isEditMode ? 'Default' : 'Emphasized'}
+                      endIcon="navigation-right-arrow"
+                      disabled={!isMetadataValid}
+                      onClick={goToMembers}
+                    >
+                      {t('buttons.next')}
+                    </Button>
+                  </>
                 ) : step === 'members' ? (
-                  <Button
-                    design="Emphasized"
-                    endIcon="navigation-right-arrow"
-                    disabled={members.length === 0}
-                    onClick={() => setStep('supportInfo')}
-                  >
-                    {t('buttons.next')}
-                  </Button>
+                  <>
+                    {isEditMode && (
+                      <BusyIndicator active={isLoading} size="S">
+                        <Button
+                          design="Emphasized"
+                          icon="save"
+                          disabled={isLoading || !canSave}
+                          onClick={() => onCreate()}
+                        >
+                          {t('CreateProjectWorkspaceDialog.saveButton')}
+                        </Button>
+                      </BusyIndicator>
+                    )}
+                    <Button
+                      design={isEditMode ? 'Default' : 'Emphasized'}
+                      endIcon="navigation-right-arrow"
+                      disabled={members.length === 0}
+                      onClick={() => setStep('supportInfo')}
+                    >
+                      {t('buttons.next')}
+                    </Button>
+                  </>
                 ) : (
                   <BusyIndicator active={isLoading} size="S">
                     <Button
