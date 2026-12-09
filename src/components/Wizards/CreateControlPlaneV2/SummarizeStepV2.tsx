@@ -1,4 +1,4 @@
-import { Icon } from '@ui5/webcomponents-react';
+import { Button, Icon } from '@ui5/webcomponents-react';
 import { FC, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { McpV2Input, ServiceSelection } from '../../../spaces/mcp/schemas/mcpV2Input.schema.ts';
@@ -30,6 +30,7 @@ interface SummarizeStepProps {
   isEditMode?: boolean;
   initialServices?: InitialServiceState;
   initialCrossplaneProviders?: CrossplaneProviderSnapshot[];
+  onEditStep?: (step: 'metadata' | 'members' | 'componentSelection') => void;
 }
 
 function actionToClassName(action: ServiceMutationAction): string | undefined {
@@ -50,6 +51,7 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
   isEditMode = false,
   initialServices,
   initialCrossplaneProviders,
+  onEditStep,
 }) => {
   const { t } = useTranslation();
 
@@ -104,7 +106,17 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
     <div className={styles.wrapper}>
       <div className={styles.sectionStack}>
         <div className={styles.coloredList}>
-          <div className={styles.coloredListHeader}>{t('common.metadata')}</div>
+          <div className={styles.coloredListHeader}>
+            <span>{t('common.metadata')}</span>
+            {onEditStep && (
+              <Button
+                icon="edit"
+                design="Transparent"
+                accessibleName={t('buttons.edit')}
+                onClick={() => onEditStep('metadata')}
+              />
+            )}
+          </div>
           <div role="list" aria-label={t('common.metadata')}>
             <div role="listitem" className={styles.coloredListItem}>
               <span className={styles.coloredListItemText}>{t('common.name')}</span>
@@ -124,7 +136,17 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
         </div>
         {members.length > 0 && (
           <div className={styles.coloredList}>
-            <div className={styles.coloredListHeader}>{t('common.members')}</div>
+            <div className={styles.coloredListHeader}>
+              <span>{t('common.members')}</span>
+              {onEditStep && (
+                <Button
+                  icon="edit"
+                  design="Transparent"
+                  accessibleName={t('buttons.edit')}
+                  onClick={() => onEditStep('members')}
+                />
+              )}
+            </div>
             <div role="list" aria-label={t('common.members')}>
               {members.map((subject) => (
                 <div
@@ -149,7 +171,17 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
           if (providerSubjects.length === 0) return null;
           return (
             <div key={provider.name} className={styles.coloredList}>
-              <div className={styles.coloredListHeader}>{provider.name}</div>
+              <div className={styles.coloredListHeader}>
+                <span>{provider.name}</span>
+                {onEditStep && (
+                  <Button
+                    icon="edit"
+                    design="Transparent"
+                    accessibleName={t('buttons.edit')}
+                    onClick={() => onEditStep('members')}
+                  />
+                )}
+              </div>
               <div role="list" aria-label={provider.name}>
                 {providerSubjects.map((subject) => (
                   <div
@@ -168,7 +200,17 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
         {serviceEntries.length > 0 && (
           <>
             <div className={styles.coloredList}>
-              <div className={styles.coloredListHeader}>{t('ServiceSelectionStep.stepTitle')}</div>
+              <div className={styles.coloredListHeader}>
+                <span>{t('ServiceSelectionStep.stepTitle')}</span>
+                {onEditStep && (
+                  <Button
+                    icon="edit"
+                    design="Transparent"
+                    accessibleName={t('buttons.edit')}
+                    onClick={() => onEditStep('componentSelection')}
+                  />
+                )}
+              </div>
               <div role="list" aria-label={t('ServiceSelectionStep.stepTitle')}>
                 {serviceEntries.map(({ key, label, entry, action }) => (
                   <div

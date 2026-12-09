@@ -47,8 +47,12 @@
 }
 
 .stepActive > .connector,
-.stepWrapper:has(+ .stepActive) .connector {
-  /* steps before or immediately before active get a coloured connector */
+.stepCompleted > .connector {
+  background: var(--sapBrandColor, #0070f2);
+}
+
+.stepHasError > .connector {
+  background: var(--sapNegativeColor, #bb0000);
 }
 
 /* ── Step button (the clickable circle + label) ─────────────────────── */

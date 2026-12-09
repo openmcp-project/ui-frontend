@@ -42,6 +42,7 @@ export const CustomWizard: FC<CustomWizardProps> = ({ selectedStep, onBeforeStep
           const { stepKey, icon, titleText, subtitleText, disabled } = step.props;
           const isActive = stepKey === selectedStep;
           const hasError = !!subtitleText;
+          const isCompleted = !isActive && !disabled && icon === 'accept';
 
           return (
             <div
@@ -50,6 +51,7 @@ export const CustomWizard: FC<CustomWizardProps> = ({ selectedStep, onBeforeStep
                 [styles.stepActive]: isActive,
                 [styles.stepDisabled]: disabled,
                 [styles.stepHasError]: hasError && !isActive,
+                [styles.stepCompleted]: isCompleted,
               })}
             >
               {i > 0 && <div className={styles.connector} aria-hidden />}

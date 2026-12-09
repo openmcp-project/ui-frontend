@@ -933,15 +933,11 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   );
 
   const onBackClick = useCallback(() => {
-    if (selectedStep === 'members' && hasNoAssignedMembers) {
-      void trigger(stepFields.members);
-      return;
-    }
     const currentIndex = wizardStepOrder.indexOf(selectedStep);
     if (currentIndex > 0) {
       setSelectedStep(wizardStepOrder[currentIndex - 1]);
     }
-  }, [selectedStep, hasNoAssignedMembers, trigger]);
+  }, [selectedStep]);
 
   // Prefill form when editing. Keyed off the resource's identity rather than its object
   // reference, and reset when closed, so: (a) a background refetch of the *same* resource
@@ -1223,6 +1219,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                   isEditMode={isEditMode}
                   initialServices={isEditMode ? initialServices : undefined}
                   initialCrossplaneProviders={isEditMode ? initialCrossplaneProviders : undefined}
+                  onEditStep={(step) => setSelectedStep(step)}
                 />
               </CustomWizardStep>
               <CustomWizardStep
