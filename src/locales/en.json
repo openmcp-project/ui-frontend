@@ -396,7 +396,8 @@
     "displayNameLabel": "Display Name",
     "nameLabel": "Name",
     "metadataHeader": "Metadata",
-    "membersHeader": "Members"
+    "membersHeader": "Members",
+    "membersRequired": "At least one member is required"
   },
   "EditMembers": {
     "addButton": "Add User or ServiceAccount",

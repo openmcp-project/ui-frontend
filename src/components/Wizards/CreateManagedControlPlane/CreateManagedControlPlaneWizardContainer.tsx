@@ -2,6 +2,12 @@ import { FC, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState }
 
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
 
+import '@ui5/webcomponents-icons/dist/decline';
+import '@ui5/webcomponents-icons/dist/navigation-left-arrow';
+import '@ui5/webcomponents-icons/dist/navigation-right-arrow';
+import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/save';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -10,8 +16,6 @@ import {
   BusyIndicator,
   Button,
   Dialog,
-  Form,
-  FormGroup,
   Icon,
   SplitterElement,
   SplitterLayout,
@@ -703,22 +707,25 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
             design="Footer"
             endContent={
               <div className={styles.footer}>
-                {selectedStep !== 'metadata' && isEditMode && (
-                  <Button design="Transparent" disabled={isSubmitting} onClick={requestClose}>
-                    {t('buttons.cancel')}
-                  </Button>
-                )}
                 {selectedStep !== 'success' &&
                   (selectedStep === 'metadata' ? (
-                    <Button design="Transparent" disabled={isSubmitting} onClick={requestClose}>
+                    <Button design="Transparent" disabled={isSubmitting} icon="decline" onClick={requestClose}>
                       {t('buttons.cancel')}
                     </Button>
                   ) : (
-                    <Button disabled={isSubmitting} onClick={onBackClick}>
+                    <Button disabled={isSubmitting} icon="navigation-left-arrow" onClick={onBackClick}>
                       {t('buttons.back')}
                     </Button>
                   ))}
-                <Button design="Emphasized" disabled={isSubmitting} onClick={onNextClick}>
+                <Button
+                  design="Emphasized"
+                  disabled={isSubmitting}
+                  icon={selectedStep === 'summarize' ? (isEditMode ? 'save' : 'add') : undefined}
+                  endIcon={
+                    selectedStep !== 'summarize' && selectedStep !== 'success' ? 'navigation-right-arrow' : undefined
+                  }
+                  onClick={onNextClick}
+                >
                   {nextButtonText[selectedStep]}
                 </Button>
               </div>
@@ -792,19 +799,15 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
                 stepKey="members"
                 disabled={isStepDisabled('members')}
               >
-                <Form>
-                  <FormGroup>
-                    <EditMembers
-                      members={watchedMembers}
-                      isValidationError={!!errors.members}
-                      requireAtLeastOneMember={false}
-                      workspaceName={workspaceName}
-                      projectName={projectName}
-                      type={'mcp'}
-                      onMemberChanged={setMembers}
-                    />
-                  </FormGroup>
-                </Form>
+                <EditMembers
+                  members={watchedMembers}
+                  isValidationError={!!errors.members}
+                  requireAtLeastOneMember={false}
+                  workspaceName={workspaceName}
+                  projectName={projectName}
+                  type={'mcp'}
+                  onMemberChanged={setMembers}
+                />
               </CustomWizardStep>
               <CustomWizardStep
                 icon={getStepIcon('componentSelection', 'add-product')}

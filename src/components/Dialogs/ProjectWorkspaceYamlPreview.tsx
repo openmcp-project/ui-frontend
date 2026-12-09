@@ -5,15 +5,24 @@ import { useTranslation } from 'react-i18next';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { downloadYamlFile } from '../Yaml/downloadYamlFile.ts';
 import { YamlBlock } from '../Yaml/YamlBlock.tsx';
+import { YamlDiff } from '../Yaml/YamlDiff.tsx';
 import styles from './ProjectWorkspaceYamlPreview.module.css';
 
 interface ProjectWorkspaceYamlPreviewProps {
   yamlString: string;
   filename: string;
   type: 'project' | 'workspace';
+  isEditMode?: boolean;
+  initialYaml?: string;
 }
 
-export const ProjectWorkspaceYamlPreview: FC<ProjectWorkspaceYamlPreviewProps> = ({ yamlString, filename, type }) => {
+export const ProjectWorkspaceYamlPreview: FC<ProjectWorkspaceYamlPreviewProps> = ({
+  yamlString,
+  filename,
+  type,
+  isEditMode,
+  initialYaml,
+}) => {
   const { t } = useTranslation();
   const { copyToClipboard } = useCopyToClipboard();
 
@@ -43,7 +52,11 @@ export const ProjectWorkspaceYamlPreview: FC<ProjectWorkspaceYamlPreviewProps> =
         <Tab selected text={tabLabel} />
       </TabContainer>
       <div className={styles.content}>
-        <YamlBlock actions={[]} filename={filename} size="fill" value={yamlString} />
+        {isEditMode && initialYaml !== undefined ? (
+          <YamlDiff originalYaml={initialYaml} modifiedYaml={yamlString} />
+        ) : (
+          <YamlBlock actions={[]} filename={filename} size="fill" value={yamlString} />
+        )}
       </div>
     </div>
   );

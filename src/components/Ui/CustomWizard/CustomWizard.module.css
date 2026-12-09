@@ -186,7 +186,7 @@
 .content {
   flex: 1;
   overflow: auto;
-  padding-top: 1.5rem;
+  padding: 1.5rem 1.25rem 1.25rem;
 }
 
 /* Dark mode support */

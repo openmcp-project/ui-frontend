@@ -23,6 +23,8 @@ interface ServiceSelectionStepProps {
   /** Service whose card is highlighted and scrolled into view. */
   activeService: ServiceKey;
   onActiveServiceChange: (key: ServiceKey) => void;
+  /** Called when an interaction should switch the YAML preview tab. */
+  onActiveTabChange?: (tab: 'controlplane' | ServiceKey) => void;
   useManagedServicesQuery?: typeof _useManagedServicesQuery;
   /** Rendered as the last item of the service list (e.g. control-plane-level options). */
   footer?: ReactNode;
@@ -34,6 +36,7 @@ export function ServiceSelectionStep({
   showLandscaper,
   activeService,
   onActiveServiceChange,
+  onActiveTabChange,
   useManagedServicesQuery = _useManagedServicesQuery,
   footer,
 }: ServiceSelectionStepProps) {
@@ -58,6 +61,7 @@ export function ServiceSelectionStep({
       version = getHighestVersion(versions.map((v) => v.version)) ?? '';
     }
     onActiveServiceChange(key);
+    onActiveTabChange?.(checked ? key : 'controlplane');
     onServicesChange({
       ...services,
       [key]: { ...entry, selected: checked, version },
@@ -66,6 +70,7 @@ export function ServiceSelectionStep({
 
   const setVersion = (key: ServiceKey, version: string) => {
     onActiveServiceChange(key);
+    onActiveTabChange?.(key);
     onServicesChange({
       ...services,
       [key]: { ...services[key], selected: services[key]?.selected ?? false, version },
@@ -91,6 +96,7 @@ export function ServiceSelectionStep({
       ? currentProviders.filter((p) => p.name !== name)
       : [...currentProviders, { name, version: providerVersionMemory.current.get(name) ?? '' }];
     onActiveServiceChange('crossplane');
+    onActiveTabChange?.('crossplane');
     onServicesChange({
       ...services,
       crossplane: {
@@ -105,6 +111,7 @@ export function ServiceSelectionStep({
     providerVersionMemory.current.set(name, version);
     const nextProviders = (services.crossplane?.providers ?? []).map((p) => (p.name === name ? { ...p, version } : p));
     onActiveServiceChange('crossplane');
+    onActiveTabChange?.('crossplane');
     onServicesChange({
       ...services,
       crossplane: {

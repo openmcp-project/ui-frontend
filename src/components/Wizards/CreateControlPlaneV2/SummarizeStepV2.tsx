@@ -33,13 +33,15 @@ interface SummarizeStepProps {
   onEditStep?: (step: 'metadata' | 'members' | 'componentSelection') => void;
 }
 
-function actionToClassName(action: ServiceMutationAction): string | undefined {
+function actionToClassName(action: ServiceMutationAction, isEditMode: boolean): string | undefined {
+  if (!isEditMode) return undefined;
   if (action === 'create') return styles.addedItem;
   if (action === 'delete') return styles.removedItem;
   return undefined;
 }
 
-function actionToIcon(action: ServiceMutationAction): string {
+function actionToIcon(action: ServiceMutationAction, isEditMode: boolean): string {
+  if (!isEditMode) return 'feeder-arrow';
   if (action === 'create') return 'add';
   if (action === 'delete') return 'decline';
   return 'feeder-arrow';
@@ -216,9 +218,9 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
                   <div
                     key={key}
                     role="listitem"
-                    className={`${styles.coloredListItem} ${actionToClassName(action) ?? ''}`.trim()}
+                    className={`${styles.coloredListItem} ${actionToClassName(action, isEditMode) ?? ''}`.trim()}
                   >
-                    <Icon name={actionToIcon(action)} />
+                    <Icon name={actionToIcon(action, isEditMode)} />
                     <span className={styles.coloredListItemText}>{label}</span>
                     <span className={styles.coloredListItemVersion}>
                       {entry?.version || t('ServiceSelectionStep.versionPlaceholder')}
@@ -238,9 +240,9 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
                       <div
                         key={provider.name}
                         role="listitem"
-                        className={`${styles.coloredListItem} ${actionToClassName(action) ?? ''}`.trim()}
+                        className={`${styles.coloredListItem} ${actionToClassName(action, isEditMode) ?? ''}`.trim()}
                       >
-                        <Icon name={actionToIcon(action)} />
+                        <Icon name={actionToIcon(action, isEditMode)} />
                         <span className={styles.coloredListItemText}>{provider.name}</span>
                         <span className={styles.coloredListItemVersion}>
                           {provider.version || t('ServiceSelectionStep.versionPlaceholder')}

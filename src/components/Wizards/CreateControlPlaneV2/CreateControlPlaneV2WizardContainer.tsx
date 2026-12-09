@@ -2,6 +2,12 @@ import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
 
+import '@ui5/webcomponents-icons/dist/decline';
+import '@ui5/webcomponents-icons/dist/navigation-left-arrow';
+import '@ui5/webcomponents-icons/dist/navigation-right-arrow';
+import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/save';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -91,6 +97,7 @@ import {
 import { Infobox } from '../../Ui/Infobox/Infobox.tsx';
 import styles from '../CreateManagedControlPlane/CreateManagedControlPlaneWizardContainer.module.css';
 import { SummarizeYamlPreview } from './SummarizeYamlPreview.tsx';
+import { type ServicesActiveTab } from './ServicesYamlPreview.tsx';
 import { DiscardChangesConfirmationDialog } from '../DiscardChangesConfirmationDialog.tsx';
 import { CustomWizard } from '../../Ui/CustomWizard/CustomWizard.tsx';
 import { CustomWizardStep } from '../../Ui/CustomWizard/CustomWizardStep.tsx';
@@ -362,6 +369,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   // Services state — selected + optional version per service
   const [services, setServices] = useState<ServiceSelection>({});
   const [activeService, setActiveService] = useState<ServiceKey | undefined>(initialService);
+  const [activeYamlTab, setActiveYamlTab] = useState<ServicesActiveTab>('controlplane');
 
   // Edit-mode: query existing service state to pre-populate the step.
   // Hooks are always called (rules of hooks) but skipped when not relevant.
@@ -564,6 +572,13 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
     };
   }, [rawInput]);
 
+  const handleYamlTabChange = useCallback((tab: ServicesActiveTab) => {
+    setActiveYamlTab(tab);
+    if (tab !== 'controlplane') {
+      setActiveService(tab);
+    }
+  }, []);
+
   const sharedYamlPreview = (
     <SummarizeYamlPreview
       cpYamlString={yamlString}
@@ -576,6 +591,8 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
       visibleServices={visibleServices}
       resourceName={rawInput.name}
       resourceNamespace={rawInput.namespace}
+      activeTab={activeYamlTab}
+      onActiveTabChange={handleYamlTabChange}
     />
   );
 
@@ -1045,18 +1062,13 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
             design="Footer"
             endContent={
               <div className={styles.footer}>
-                {selectedStep !== 'metadata' && selectedStep !== 'success' && isEditMode && (
-                  <Button design="Transparent" disabled={isSubmitting} onClick={requestClose}>
-                    {t('buttons.cancel')}
-                  </Button>
-                )}
                 {selectedStep !== 'success' &&
                   (selectedStep === 'metadata' ? (
-                    <Button design="Transparent" disabled={isSubmitting} onClick={requestClose}>
+                    <Button design="Transparent" disabled={isSubmitting} icon="decline" onClick={requestClose}>
                       {t('buttons.cancel')}
                     </Button>
                   ) : (
-                    <Button disabled={isSubmitting} onClick={onBackClick}>
+                    <Button disabled={isSubmitting} icon="navigation-left-arrow" onClick={onBackClick}>
                       {t('buttons.back')}
                     </Button>
                   ))}
@@ -1066,6 +1078,10 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     isSubmitting ||
                     (isEditMode && selectedStep === 'componentSelection' && !skipKpi && !hasPrefilledServices) ||
                     (selectedStep !== 'metadata' && selectedStep !== 'success' && hasNoAssignedMembers)
+                  }
+                  icon={selectedStep === 'summarize' ? (isEditMode ? 'save' : 'add') : undefined}
+                  endIcon={
+                    selectedStep !== 'summarize' && selectedStep !== 'success' ? 'navigation-right-arrow' : undefined
                   }
                   onClick={onNextClick}
                 >
@@ -1183,6 +1199,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                       />
                     }
                     onActiveServiceChange={setActiveService}
+                    onActiveTabChange={setActiveYamlTab}
                     onServicesChange={setServices}
                   />
                 )}
@@ -1191,7 +1208,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
               <CustomWizardStep
                 stepKey="supportInfo"
                 disabled={isStepDisabled('supportInfo')}
-                icon={getStepIcon('supportInfo', 'vehicle-repair')}
+                icon={getStepIcon('supportInfo', 'activities')}
                 subtitleText={getStepSubtitle('supportInfo')}
                 titleText={t('SupportInfo.wizardStepTitle')}
               >
