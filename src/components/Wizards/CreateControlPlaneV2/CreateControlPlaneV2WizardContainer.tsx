@@ -817,6 +817,11 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
       const fromIdx = wizardStepOrder.indexOf(fromStep as WizardStepType);
       const toIdx = wizardStepOrder.indexOf(toStep as WizardStepType);
 
+      if (fromStep === 'members' && hasNoAssignedMembers) {
+        await trigger(stepFields.members);
+        return false;
+      }
+
       if (toIdx <= fromIdx) {
         setVisitedSteps((prev) => new Set([...prev, fromStep as WizardStepType]));
         return true;
@@ -928,11 +933,15 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   );
 
   const onBackClick = useCallback(() => {
+    if (selectedStep === 'members' && hasNoAssignedMembers) {
+      void trigger(stepFields.members);
+      return;
+    }
     const currentIndex = wizardStepOrder.indexOf(selectedStep);
     if (currentIndex > 0) {
       setSelectedStep(wizardStepOrder[currentIndex - 1]);
     }
-  }, [selectedStep]);
+  }, [selectedStep, hasNoAssignedMembers, trigger]);
 
   // Prefill form when editing. Keyed off the resource's identity rather than its object
   // reference, and reset when closed, so: (a) a background refetch of the *same* resource
