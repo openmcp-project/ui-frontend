@@ -343,13 +343,13 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       // Switch to the control-plane tab first (via tab-select, so we can then switch back to KRO)
       cy.get('[data-testid="summarize-yaml-tabs"]').then(($el) => {
         const cpTab = $el[0].querySelector('[data-tab-key="controlplane"]');
-        $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: cpTab, tabIndex: 0 } }));
+        $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: cpTab, tabIndex: 0 }, bubbles: true }));
       });
 
       // Now switch to the KRO tab via tab-select to verify tab switching works
       cy.get('[data-testid="summarize-yaml-tabs"]').then(($el) => {
         const kroTab = $el[0].querySelector('[data-tab-key="kro"]');
-        $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: kroTab, tabIndex: 0 } }));
+        $el[0].dispatchEvent(new CustomEvent('tab-select', { detail: { tab: kroTab, tabIndex: 0 }, bubbles: true }));
       });
 
       cy.get('[data-testid="summarize-yaml-content-kro"]').should('exist');
@@ -912,7 +912,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       mountWizard({ isEditMode: true, initialData: existingMcp }, mocks);
       cy.get('ui5-button').contains('Next').click(); // metadata → members
       cy.get('ui5-button').contains('Next').click(); // members → componentSelection
-      cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
+      // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
+      cy.get('ui5-button').contains('Next').should('not.have.attr', 'disabled').click(); // componentSelection → supportInfo
       cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
     };
 
