@@ -630,7 +630,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
 
     cy.get('ui5-button').contains('Next').click(); // metadata → members
     cy.get('ui5-button').contains('Next').click(); // members → componentSelection
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
+    // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
+    cy.get('ui5-button').contains('Next').should('not.have.attr', 'disabled').click(); // componentSelection → supportInfo
     cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
     cy.get('ui5-button').contains('Update').click();
 
@@ -659,10 +660,11 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       notInstalledMetricsOperatorMock,
     ]);
 
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
+    cy.get('ui5-button').contains('Next').click(); // metadata → members
+    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
+    cy.get('ui5-button').contains('Next').should('not.have.attr', 'disabled').click(); // componentSelection → supportInfo
+    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
     cy.get('ui5-button').contains('Update').click();
 
     cy.get('ui5-button').contains('Close').should('exist');
@@ -690,10 +692,11 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       ],
     );
 
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
+    cy.get('ui5-button').contains('Next').click(); // metadata → members
+    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
+    cy.get('ui5-button').contains('Next').should('not.have.attr', 'disabled').click(); // componentSelection → supportInfo
+    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
     cy.get('ui5-button').contains('Update').click();
 
     // wizard should stay on summarize step and surface the backend error
@@ -846,7 +849,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
 
     cy.get('ui5-button').contains('Next').click(); // metadata → members
     cy.get('ui5-button').contains('Next').click(); // members → componentSelection
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
+    // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
+    cy.get('ui5-button').contains('Next').should('not.have.attr', 'disabled').click(); // componentSelection → supportInfo
     cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
     cy.get('ui5-button').contains('Update').click();
 
