@@ -887,7 +887,10 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
         break;
       case 'supportInfo': {
         const fields = stepFields.supportInfo;
-        if (fields.length > 0) await trigger(fields);
+        if (fields.length > 0) {
+          const isValid = await trigger(fields);
+          if (!isValid) return;
+        }
         setSelectedStep('summarize');
         break;
       }
@@ -952,11 +955,12 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   );
 
   const onBackClick = useCallback(() => {
+    if (selectedStep === 'members' && hasNoAssignedMembers) return;
     const currentIndex = wizardStepOrder.indexOf(selectedStep);
     if (currentIndex > 0) {
       setSelectedStep(wizardStepOrder[currentIndex - 1]);
     }
-  }, [selectedStep]);
+  }, [selectedStep, hasNoAssignedMembers]);
 
   // Prefill form when editing. Keyed off the resource's identity rather than its object
   // reference, and reset when closed, so: (a) a background refetch of the *same* resource
@@ -1070,7 +1074,11 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                       {t('buttons.cancel')}
                     </Button>
                   ) : (
-                    <Button disabled={isSubmitting} icon="navigation-left-arrow" onClick={onBackClick}>
+                    <Button
+                      disabled={isSubmitting || (selectedStep === 'members' && hasNoAssignedMembers)}
+                      icon="navigation-left-arrow"
+                      onClick={onBackClick}
+                    >
                       {t('buttons.back')}
                     </Button>
                   ))}
