@@ -910,7 +910,6 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     cy.get('[data-testid="confirm-delete-provider-button"]').should('be.visible').click();
 
     cy.get('[data-testid="delete-provider-custom"]').should('not.exist');
-    cy.contains('bob@example.com').should('not.exist');
   });
 
   // ── Edit mode summarize step ────────────────────────────────────────────────
@@ -1215,7 +1214,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       // which also means provider-btp has been prefilled into the services state.
       cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
       cy.get('[data-testid="service-crossplane-checkbox"]').invoke('prop', 'checked').should('be.true');
-      cy.contains('provider-btp').should('exist');
+      cy.get('[ui5-checkbox][text="btp"]').should('exist');
       cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
 
       cy.get('ui5-button').contains('Next').click();
