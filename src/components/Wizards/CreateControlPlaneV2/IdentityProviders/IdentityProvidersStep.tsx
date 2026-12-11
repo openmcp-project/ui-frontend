@@ -128,7 +128,7 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
           {t('IdentityProviders.noMembersError')}
         </MessageStrip>
       )}
-      <div className={styles.layout}>
+      <div className={yamlPreview ? styles.layout : undefined}>
         <FlexBox direction="Column" gap={16} className={styles.providerGroupsColumn}>
           <ProviderGroup headerText={t('IdentityProviders.defaultProviderGroupTitle')}>
             <EditMembers
@@ -201,9 +201,11 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
           </Button>
         </FlexBox>
 
-        <FlexBox direction="Column" gap={16} className={styles.yaml}>
-          {yamlPreview}
-        </FlexBox>
+        {yamlPreview ? (
+          <FlexBox direction="Column" gap={16} className={styles.yaml}>
+            {yamlPreview}
+          </FlexBox>
+        ) : null}
       </div>
 
       <AddEditProviderDialog

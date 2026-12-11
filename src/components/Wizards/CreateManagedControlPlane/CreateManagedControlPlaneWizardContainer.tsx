@@ -1,8 +1,13 @@
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
 
-import type { WizardStepChangeEventDetail } from '@ui5/webcomponents-fiori/dist/Wizard.js';
+import '@ui5/webcomponents-icons/dist/decline';
+import '@ui5/webcomponents-icons/dist/navigation-left-arrow';
+import '@ui5/webcomponents-icons/dist/navigation-right-arrow';
+import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/save';
+
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -12,13 +17,8 @@ import {
   Button,
   Dialog,
   Icon,
-  FlexBox,
-  Form,
-  FormGroup,
-  Ui5CustomEvent,
-  Wizard,
-  WizardDomRef,
-  WizardStep,
+  SplitterElement,
+  SplitterLayout,
   Text,
 } from '@ui5/webcomponents-react';
 
@@ -65,6 +65,11 @@ import { useCreateManagedControlPlane as _useCreateManagedControlPlane } from '.
 import { useUpdateManagedControlPlane as _useUpdateManagedControlPlane } from '../../../hooks/useUpdateManagedControlPlane.ts';
 import { useComponentsQuery as _useComponentsQuery } from '../../../hooks/useComponentsQuery.ts';
 import { useTelemetry } from '../../../lib/telemetry/telemetry.ts';
+import { CustomWizard } from '../../Ui/CustomWizard/CustomWizard.tsx';
+import { CustomWizardStep } from '../../Ui/CustomWizard/CustomWizardStep.tsx';
+
+const YamlBlock = lazy(() => import('../../Yaml/YamlBlock.tsx').then((m) => ({ default: m.YamlBlock })));
+const YamlDiff = lazy(() => import('../../Yaml/YamlDiff.tsx').then((m) => ({ default: m.YamlDiff })));
 
 // Remap MCP components keys from internal replaceName back to originalName using replaceComponentsName mapping
 const remapComponentsKeysToOriginalNames = (components: MCPComponentsSpec = {}): MCPComponentsSpec => {
@@ -96,6 +101,14 @@ export type WizardStepType = 'metadata' | 'members' | 'componentSelection' | 'su
 
 const wizardStepOrder: WizardStepType[] = ['metadata', 'members', 'componentSelection', 'summarize', 'success'];
 
+const stepFields: Record<WizardStepType, (keyof CreateDialogProps)[]> = {
+  metadata: ['name', 'displayName', 'chargingTarget', 'chargingTargetType'],
+  members: ['members'],
+  componentSelection: ['componentsList'],
+  summarize: [],
+  success: [],
+};
+
 export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPlaneWizardContainerProps> = ({
   isOpen,
   setIsOpen,
@@ -116,6 +129,9 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
   const { user } = useAuthOnboarding();
   const errorDialogRef = useRef<ErrorDialogHandle>(null);
   const [selectedStep, setSelectedStep] = useState<WizardStepType>(initialSection ?? 'metadata');
+  const [visitedSteps, setVisitedSteps] = useState<Set<WizardStepType>>(
+    () => new Set(isEditMode ? (wizardStepOrder.filter((s) => s !== 'success') as WizardStepType[]) : ['metadata']),
+  );
   const [metadataFormKey, setMetadataFormKey] = useState(0);
 
   const normalizeChargingTargetType = useCallback((val?: string | null) => (val ?? '').trim().toLowerCase(), []);
@@ -172,8 +188,9 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
     watch,
     getValues,
     control,
+    trigger,
 
-    formState: { errors, isValid, isDirty },
+    formState: { errors, isDirty },
   } = useForm<CreateDialogProps>({
     resolver: zodResolver(validationSchemaCreateManagedControlPlane),
     defaultValues: {
@@ -262,7 +279,11 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
   useEffect(() => {
     if (isOpen) return;
     clearFormFields();
-  }, [isOpen, clearFormFields]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setVisitedSteps(
+      new Set(isEditMode ? (wizardStepOrder.filter((s) => s !== 'success') as WizardStepType[]) : ['metadata']),
+    );
+  }, [isOpen, isEditMode, clearFormFields]);
 
   const { mutate: createManagedControlPlane, loading: isCreatingMcp } = useCreateManagedControlPlane(
     projectName,
@@ -276,6 +297,67 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
   const isSubmitting = isEditMode ? isUpdatingMcp : isCreatingMcp;
   const componentsList = useWatch({ control, name: 'componentsList' });
   const watchedMembers = useWatch({ control, name: 'members' });
+  const watchedName = useWatch({ control, name: 'name' });
+  const watchedDisplayName = useWatch({ control, name: 'displayName' });
+  const watchedChargingTarget = useWatch({ control, name: 'chargingTarget' });
+  const watchedChargingTargetType = useWatch({ control, name: 'chargingTargetType' });
+
+  const yamlNamespace = `${projectName}--ws-${workspaceName}`;
+  const { finalName: yamlFinalName } = buildNameWithPrefixesAndSuffixes(
+    watchedName ?? '',
+    watchedDisplayName ?? '',
+    templateAffixes,
+  );
+
+  const yamlString = useMemo(
+    () =>
+      stringify(
+        CreateManagedControlPlane(
+          yamlFinalName,
+          yamlNamespace,
+          {
+            displayName: watchedDisplayName ?? '',
+            chargingTarget: watchedChargingTarget ?? '',
+            chargingTargetType: watchedChargingTargetType ?? '',
+            members: watchedMembers ?? [],
+            componentsList: componentsList ?? [],
+          },
+          idpPrefix,
+          isEditMode ? initialData : undefined,
+        ),
+      ),
+
+    [
+      yamlFinalName,
+      yamlNamespace,
+      watchedDisplayName,
+      watchedChargingTarget,
+      watchedChargingTargetType,
+      watchedMembers,
+      componentsList,
+      isEditMode,
+      initialData,
+    ],
+  );
+
+  const originalYamlString = useMemo(() => {
+    if (!isEditMode) return '';
+    return stringify(
+      CreateManagedControlPlane(
+        initialMcpDataWhenInEditMode.name,
+        yamlNamespace,
+        {
+          displayName: initialMcpDataWhenInEditMode.displayName,
+          chargingTarget: initialMcpDataWhenInEditMode.chargingTarget,
+          chargingTargetType: initialMcpDataWhenInEditMode.chargingTargetType,
+          members: initialMcpDataWhenInEditMode.members,
+          componentsList: initialMcpDataWhenInEditMode.componentsList,
+        },
+        idpPrefix,
+        initialData,
+      ),
+    );
+  }, [isEditMode, initialMcpDataWhenInEditMode, yamlNamespace, initialData]);
   const hasMissingComponentVersions = useMemo(() => {
     const list = (componentsList ?? []) as ComponentsListItem[];
     return list.some(({ isSelected, selectedVersion }) => isSelected && !selectedVersion);
@@ -334,25 +416,57 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
     [projectName, workspaceName, componentsList, templateAffixes],
   );
 
-  const handleStepChange = useCallback((e: Ui5CustomEvent<WizardDomRef, WizardStepChangeEventDetail>) => {
-    const step = (e.detail.step.dataset.step ?? '') as WizardStepType;
-    setSelectedStep(step);
-  }, []);
+  const handleBeforeStepChange = useCallback(
+    async (fromStep: string, toStep: string): Promise<boolean> => {
+      const fromIdx = wizardStepOrder.indexOf(fromStep as WizardStepType);
+      const toIdx = wizardStepOrder.indexOf(toStep as WizardStepType);
 
-  const onNextClick = useCallback(() => {
+      if (toIdx <= fromIdx) {
+        setVisitedSteps((prev) => new Set([...prev, fromStep as WizardStepType]));
+        return true;
+      }
+
+      let valid: boolean;
+
+      if (fromStep === 'metadata') {
+        valid = await new Promise<boolean>((resolve) => {
+          handleSubmit(
+            () => resolve(true),
+            () => resolve(false),
+          )();
+        });
+      } else if (fromStep === 'componentSelection') {
+        valid = (await trigger(stepFields.componentSelection)) && !hasMissingComponentVersions;
+      } else {
+        const fields = stepFields[fromStep as WizardStepType];
+        valid = fields.length > 0 ? await trigger(fields) : true;
+      }
+
+      setVisitedSteps((prev) => new Set([...prev, fromStep as WizardStepType]));
+      return valid;
+    },
+    [handleSubmit, trigger, hasMissingComponentVersions],
+  );
+
+  const onNextClick = useCallback(async () => {
+    setVisitedSteps((prev) => new Set([...prev, selectedStep]));
+
     switch (selectedStep) {
       case 'metadata':
         handleSubmit(() => setSelectedStep('members'))();
         break;
-      case 'members':
+      case 'members': {
+        const membersValid = await trigger(stepFields.members);
+        if (!membersValid) return;
         setSelectedStep('componentSelection');
         break;
-      case 'componentSelection':
-        if (hasMissingComponentVersions) {
-          return;
-        }
+      }
+      case 'componentSelection': {
+        const componentsValid = await trigger(stepFields.componentSelection);
+        if (!componentsValid || hasMissingComponentVersions) return;
         setSelectedStep('summarize');
         break;
+      }
       case 'summarize':
         if (isSubmitting) return;
         void handleCreateManagedControlPlane(getValues());
@@ -366,6 +480,7 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
   }, [
     selectedStep,
     handleSubmit,
+    trigger,
     setSelectedStep,
     handleCreateManagedControlPlane,
     getValues,
@@ -397,31 +512,36 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
     [setValue],
   );
 
-  const isStepDisabled = useCallback(
-    (step: WizardStepType) => {
-      switch (step) {
-        case 'metadata':
-          return false;
-        case 'members':
-          return (selectedStep === 'metadata' && !isEditMode) || !isValid;
-        case 'componentSelection':
-          return ((selectedStep === 'metadata' || selectedStep === 'members') && !isEditMode) || !isValid;
-        case 'summarize':
-          return (
-            ((selectedStep === 'metadata' ||
-              selectedStep === 'members' ||
-              selectedStep === 'componentSelection' ||
-              hasMissingComponentVersions) &&
-              !isEditMode) ||
-            !isValid
-          );
-        case 'success':
-          return selectedStep !== 'success';
-        default:
-          return false;
-      }
+  const stepHasError = useCallback(
+    (step: WizardStepType): boolean => {
+      if (step === 'componentSelection') return hasMissingComponentVersions;
+      return stepFields[step].some((field) => !!errors[field as keyof typeof errors]);
     },
-    [selectedStep, isValid, hasMissingComponentVersions, isEditMode],
+    [errors, hasMissingComponentVersions],
+  );
+
+  const getStepIcon = useCallback(
+    (step: WizardStepType, defaultIcon: string): string => {
+      if (step === selectedStep) return defaultIcon;
+      if (!visitedSteps.has(step)) return defaultIcon;
+      return stepHasError(step) ? 'error' : 'accept';
+    },
+    [selectedStep, visitedSteps, stepHasError],
+  );
+
+  const getStepSubtitle = useCallback(
+    (step: WizardStepType): string | undefined => {
+      if (!visitedSteps.has(step) || step === selectedStep) return undefined;
+      if (step === 'componentSelection' && hasMissingComponentVersions) return t('wizard.stepError.missingVersion');
+      if (stepFields[step].some((f) => !!errors[f as keyof typeof errors])) return t('wizard.stepError.requiredFields');
+      return undefined;
+    },
+    [visitedSteps, selectedStep, errors, hasMissingComponentVersions, t],
+  );
+
+  const isStepDisabled = useCallback(
+    (step: WizardStepType): boolean => step === 'success' && selectedStep !== 'success',
+    [selectedStep],
   );
 
   const onBackClick = useCallback(() => {
@@ -587,22 +707,25 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
             design="Footer"
             endContent={
               <div className={styles.footer}>
-                {selectedStep !== 'metadata' && isEditMode && (
-                  <Button design="Transparent" disabled={isSubmitting} onClick={requestClose}>
-                    {t('buttons.cancel')}
-                  </Button>
-                )}
                 {selectedStep !== 'success' &&
                   (selectedStep === 'metadata' ? (
-                    <Button design="Transparent" disabled={isSubmitting} onClick={requestClose}>
+                    <Button design="Transparent" disabled={isSubmitting} icon="decline" onClick={requestClose}>
                       {t('buttons.cancel')}
                     </Button>
                   ) : (
-                    <Button disabled={isSubmitting} onClick={onBackClick}>
+                    <Button disabled={isSubmitting} icon="navigation-left-arrow" onClick={onBackClick}>
                       {t('buttons.back')}
                     </Button>
                   ))}
-                <Button design="Emphasized" disabled={isSubmitting} onClick={onNextClick}>
+                <Button
+                  design="Emphasized"
+                  disabled={isSubmitting}
+                  icon={selectedStep === 'summarize' ? (isEditMode ? 'save' : 'add') : undefined}
+                  endIcon={
+                    selectedStep !== 'summarize' && selectedStep !== 'success' ? 'navigation-right-arrow' : undefined
+                  }
+                  onClick={onNextClick}
+                >
                   {nextButtonText[selectedStep]}
                 </Button>
               </div>
@@ -624,56 +747,58 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
             <BusyIndicator active text={t(isEditMode ? 'editMCP.updating' : 'createMCP.creating')} />
           </div>
         </Dialog>
-        <Wizard contentLayout="SingleStep" onStepChange={handleStepChange}>
-          <WizardStep
-            icon="create-form"
-            titleText={t('common.metadata')}
-            disabled={isStepDisabled('metadata')}
-            selected={selectedStep === 'metadata'}
-            data-step="metadata"
-          >
-            <FlexBox direction={'Row'} justifyContent={'SpaceBetween'} gap={16}>
-              <div className={styles.metadataForm}>
-                <MetadataForm
-                  key={metadataFormKey}
-                  watch={watch}
-                  setValue={setValue}
-                  register={register}
-                  errors={errors}
-                  isEditMode={isEditMode}
-                  disableChargingFields={!!selectedTemplate}
-                  namePrefix={templateAffixes.namePrefix}
-                  displayNamePrefix={templateAffixes.displayNamePrefix}
-                  nameSuffix={templateAffixes.nameSuffix}
-                  displayNameSuffix={templateAffixes.displayNameSuffix}
-                />
-              </div>
-              {isDuplicateMode && (
-                <div className={styles.infoboxContainer}>
-                  <Infobox size={'sm'}>
-                    <Text>
-                      <Trans
-                        i18nKey="editMCP.duplicatingMCPInfo1"
-                        components={{ span: <span className="mono-font" /> }}
-                      />
-                    </Text>
-                    <Text>
-                      <Trans i18nKey="editMCP.duplicatingMCPInfo2" components={{ b: <b /> }} />
-                    </Text>
-                  </Infobox>
+        <SplitterLayout style={{ height: '100%' }}>
+          <SplitterElement size="50%" style={{ paddingRight: '2rem' }}>
+            <CustomWizard
+              selectedStep={selectedStep}
+              onBeforeStepChange={handleBeforeStepChange}
+              onStepChange={(s) => setSelectedStep(s as WizardStepType)}
+            >
+              <CustomWizardStep
+                icon={getStepIcon('metadata', 'create-form')}
+                subtitleText={getStepSubtitle('metadata')}
+                titleText={t('common.metadata')}
+                disabled={isStepDisabled('metadata')}
+                stepKey="metadata"
+              >
+                <div className={styles.metadataForm}>
+                  <MetadataForm
+                    key={metadataFormKey}
+                    watch={watch}
+                    setValue={setValue}
+                    register={register}
+                    errors={errors}
+                    isEditMode={isEditMode}
+                    disableChargingFields={!!selectedTemplate}
+                    namePrefix={templateAffixes.namePrefix}
+                    displayNamePrefix={templateAffixes.displayNamePrefix}
+                    nameSuffix={templateAffixes.nameSuffix}
+                    displayNameSuffix={templateAffixes.displayNameSuffix}
+                  />
+                  {isDuplicateMode && (
+                    <div className={styles.infoboxContainer}>
+                      <Infobox size={'sm'}>
+                        <Text>
+                          <Trans
+                            i18nKey="editMCP.duplicatingMCPInfo1"
+                            components={{ span: <span className="mono-font" /> }}
+                          />
+                        </Text>
+                        <Text>
+                          <Trans i18nKey="editMCP.duplicatingMCPInfo2" components={{ b: <b /> }} />
+                        </Text>
+                      </Infobox>
+                    </div>
+                  )}
                 </div>
-              )}
-            </FlexBox>
-          </WizardStep>
-          <WizardStep
-            icon="user-edit"
-            titleText={t('common.members')}
-            selected={selectedStep === 'members'}
-            data-step="members"
-            disabled={isStepDisabled('members')}
-          >
-            <Form>
-              <FormGroup>
+              </CustomWizardStep>
+              <CustomWizardStep
+                icon={getStepIcon('members', 'user-edit')}
+                subtitleText={getStepSubtitle('members')}
+                titleText={t('common.members')}
+                stepKey="members"
+                disabled={isStepDisabled('members')}
+              >
                 <EditMembers
                   members={watchedMembers}
                   isValidationError={!!errors.members}
@@ -683,80 +808,76 @@ export const CreateManagedControlPlaneWizardContainer: FC<CreateManagedControlPl
                   type={'mcp'}
                   onMemberChanged={setMembers}
                 />
-              </FormGroup>
-            </Form>
-          </WizardStep>
-          <WizardStep
-            icon="add-product"
-            titleText={t('common.componentSelection')}
-            selected={selectedStep === 'componentSelection'}
-            data-step="componentSelection"
-            disabled={isStepDisabled('componentSelection')}
-          >
-            {/* this condition is to remount the component from scratch to fix a bug with data loading */}
-            {selectedStep === 'componentSelection' && (
-              <ComponentsSelectionContainer
-                componentsList={componentsList ?? []}
-                setComponentsList={setComponentsList}
-                isLoading={componentsLoading}
-                error={componentsError}
-                templateDefaultsError={templateDefaultsError || undefined}
-              />
-            )}
-          </WizardStep>
-          <WizardStep
-            icon="activities"
-            titleText={t('common.summarize')}
-            disabled={isStepDisabled('summarize')}
-            selected={selectedStep === 'summarize'}
-            data-step="summarize"
-          >
-            <SummarizeStep
-              originalYamlString={stringify(
-                CreateManagedControlPlane(
-                  initialMcpDataWhenInEditMode.name,
-                  `${projectName}--ws-${workspaceName}`,
-                  {
-                    displayName: initialMcpDataWhenInEditMode.displayName,
-                    chargingTarget: initialMcpDataWhenInEditMode.chargingTarget,
-                    members: initialMcpDataWhenInEditMode.members,
-                    componentsList: initialMcpDataWhenInEditMode.componentsList,
-                    chargingTargetType: initialMcpDataWhenInEditMode.chargingTargetType,
-                  },
-                  idpPrefix,
-                  initialData,
-                ),
+              </CustomWizardStep>
+              <CustomWizardStep
+                icon={getStepIcon('componentSelection', 'add-product')}
+                subtitleText={getStepSubtitle('componentSelection')}
+                titleText={t('common.componentSelection')}
+                stepKey="componentSelection"
+                disabled={isStepDisabled('componentSelection')}
+              >
+                {/* this condition is to remount the component from scratch to fix a bug with data loading */}
+                {selectedStep === 'componentSelection' && (
+                  <ComponentsSelectionContainer
+                    componentsList={componentsList ?? []}
+                    setComponentsList={setComponentsList}
+                    isLoading={componentsLoading}
+                    error={componentsError}
+                    templateDefaultsError={templateDefaultsError || undefined}
+                  />
+                )}
+              </CustomWizardStep>
+              <CustomWizardStep
+                icon={getStepIcon('summarize', 'activities')}
+                subtitleText={getStepSubtitle('summarize')}
+                titleText={t('common.summarize')}
+                disabled={isStepDisabled('summarize')}
+                stepKey="summarize"
+              >
+                <SummarizeStep
+                  watch={watch}
+                  workspaceName={workspaceName}
+                  projectName={projectName}
+                  componentsList={componentsList}
+                />
+              </CustomWizardStep>
+              <CustomWizardStep
+                icon="accept"
+                titleText={t('common.success')}
+                disabled={isStepDisabled('success')}
+                stepKey="success"
+              >
+                {isEditMode ? (
+                  <IllustratedBanner
+                    illustrationName={IllustrationMessageType.SuccessScreen}
+                    title={t('editMCP.titleText')}
+                    subtitle={t('editMCP.subtitleText')}
+                  />
+                ) : (
+                  <IllustratedBanner
+                    illustrationName={IllustrationMessageType.SuccessScreen}
+                    title={t('createMCP.titleText')}
+                    subtitle={t('createMCP.subtitleText')}
+                  />
+                )}
+              </CustomWizardStep>
+            </CustomWizard>
+          </SplitterElement>
+          <SplitterElement size="50%" style={{ overflow: 'hidden', paddingLeft: '2rem' }}>
+            <Suspense>
+              {isEditMode ? (
+                <YamlDiff originalYaml={originalYamlString} modifiedYaml={yamlString} absolutePosition />
+              ) : (
+                <YamlBlock
+                  filename={`mcp_${yamlNamespace}_${yamlFinalName}`}
+                  value={yamlString}
+                  size="fill"
+                  actions={[]}
+                />
               )}
-              watch={watch}
-              workspaceName={workspaceName}
-              projectName={projectName}
-              componentsList={componentsList}
-              isEditMode={isEditMode}
-              initialData={initialData}
-            />
-          </WizardStep>
-          <WizardStep
-            icon="accept"
-            titleText={t('common.success')}
-            disabled={isStepDisabled('success')}
-            selected={selectedStep === 'success'}
-            data-step="success"
-          >
-            {isEditMode ? (
-              <IllustratedBanner
-                illustrationName={IllustrationMessageType.SuccessScreen}
-                title={t('editMCP.titleText')}
-                subtitle={t('editMCP.subtitleText')}
-              />
-            ) : (
-              <IllustratedBanner
-                illustrationName={IllustrationMessageType.SuccessScreen}
-                title={t('createMCP.titleText')}
-                subtitle={t('createMCP.subtitleText')}
-              />
-            )}
-          </WizardStep>
-        </Wizard>
+            </Suspense>
+          </SplitterElement>
+        </SplitterLayout>
       </Dialog>
     </>
   );

@@ -1,14 +1,11 @@
-import type { WizardStepChangeEventDetail } from '@ui5/webcomponents-fiori/dist/Wizard.js';
 import {
   Bar,
   BusyIndicator,
   Button,
   Dialog,
-  FormGroup,
+  MessageStrip,
   SplitterElement,
   SplitterLayout,
-  Wizard,
-  WizardStep,
 } from '@ui5/webcomponents-react';
 
 import '@ui5/webcomponents-icons/dist/decline';
@@ -20,7 +17,7 @@ import '@ui5/webcomponents-icons/dist/add';
 import { Member } from '../../lib/api/types/shared/members';
 import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
 
-import { FormEvent, Suspense, lazy, useState } from 'react';
+import { FormEvent, useCallback, useState } from 'react';
 
 import { EditMembers } from '../Members/EditMembers.tsx';
 
@@ -33,8 +30,10 @@ import { projectnameToNamespace } from '../../utils/index.ts';
 import { CreateDialogProps } from './CreateWorkspaceDialogContainer.tsx';
 import { MetadataForm } from './MetadataForm.tsx';
 import { SupportInfoForm } from './SupportInfoForm.tsx';
-
-const YamlBlock = lazy(() => import('../Yaml/YamlBlock.tsx').then((m) => ({ default: m.YamlBlock })));
+import { CustomWizard } from '../Ui/CustomWizard/CustomWizard.tsx';
+import { CustomWizardStep } from '../Ui/CustomWizard/CustomWizardStep.tsx';
+import { ProjectWorkspaceYamlPreview } from './ProjectWorkspaceYamlPreview.tsx';
+import { DiscardChangesConfirmationDialog } from '../Wizards/DiscardChangesConfirmationDialog.tsx';
 
 export type OnCreatePayload = Omit<CreateDialogProps, 'componentsList'>;
 
@@ -59,11 +58,14 @@ export interface CreateProjectWorkspaceDialogProps {
   isMetadataValid?: boolean;
   isLoading?: boolean;
   isEditMode?: boolean;
+  isDirty?: boolean;
   initialStep?: Step;
   useProjectMembers?: typeof _useProjectMembers;
 }
 
 export type Step = 'metadata' | 'members' | 'supportInfo';
+
+const stepOrder: Step[] = ['metadata', 'members', 'supportInfo'];
 
 export function CreateProjectWorkspaceDialog({
   isOpen,
@@ -78,11 +80,13 @@ export function CreateProjectWorkspaceDialog({
   isMetadataValid = true,
   isLoading = false,
   isEditMode = false,
+  isDirty = false,
   initialStep = 'metadata',
   useProjectMembers,
 }: CreateProjectWorkspaceDialogProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>(initialStep);
+  const [isDiscardConfirmOpen, setIsDiscardConfirmOpen] = useState(false);
 
   const canSave = isMetadataValid && members.length > 0;
 
@@ -125,14 +129,43 @@ export function CreateProjectWorkspaceDialog({
   );
   const resourceName = name || 'new';
 
-  const handleStepChange = (e: { detail: WizardStepChangeEventDetail }) => {
-    setStep((e.detail.step.dataset.step ?? 'metadata') as Step);
-  };
+  const [initialYaml] = useState<string | null>(() => (isEditMode ? yamlString : null));
 
-  const onClose = () => {
+  const handleBeforeStepChange = useCallback(
+    async (fromStep: string, toStep: string): Promise<boolean> => {
+      const fromIdx = stepOrder.indexOf(fromStep as Step);
+      const toIdx = stepOrder.indexOf(toStep as Step);
+      if (fromStep === 'members' && members.length === 0) return false;
+      if (toIdx <= fromIdx) return true;
+      if (fromStep === 'metadata') {
+        if (!handleSubmit) return isMetadataValid;
+        return new Promise<boolean>((resolve) => {
+          handleSubmit(
+            () => resolve(true),
+            () => resolve(false),
+          )();
+        });
+      }
+      if (fromStep === 'members') return members.length > 0;
+      return true;
+    },
+    [handleSubmit, isMetadataValid, members],
+  );
+
+  const requestClose = useCallback(() => {
+    if (isDirty) {
+      setIsDiscardConfirmOpen(true);
+    } else {
+      setStep(initialStep);
+      setIsOpen(false);
+    }
+  }, [isDirty, initialStep, setIsOpen]);
+
+  const confirmDiscardAndClose = useCallback(() => {
+    setIsDiscardConfirmOpen(false);
     setStep(initialStep);
     setIsOpen(false);
-  };
+  }, [initialStep, setIsOpen]);
 
   const goToMembers = () => handleSubmit?.(() => setStep('members'))?.();
 
@@ -148,38 +181,57 @@ export function CreateProjectWorkspaceDialog({
             design="Footer"
             endContent={
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Button design="Transparent" icon="decline" onClick={onClose}>
+                <Button design="Transparent" icon="decline" onClick={requestClose}>
                   {t('CreateProjectWorkspaceDialog.cancelButton')}
                 </Button>
-                {isEditMode ? (
-                  <>
-                    <BusyIndicator active={isLoading} size="S">
-                      <Button
-                        design="Emphasized"
-                        icon="save"
-                        disabled={isLoading || !canSave}
-                        onClick={() => onCreate()}
-                      >
-                        {t('CreateProjectWorkspaceDialog.saveButton')}
-                      </Button>
-                    </BusyIndicator>
-                  </>
-                ) : step === 'metadata' ? (
+                {step !== 'metadata' && (
                   <Button
-                    design="Emphasized"
-                    endIcon="navigation-right-arrow"
-                    disabled={!isMetadataValid}
-                    onClick={goToMembers}
+                    disabled={step === 'members' && members.length === 0}
+                    icon="navigation-left-arrow"
+                    onClick={() => setStep(step === 'supportInfo' ? 'members' : 'metadata')}
                   >
-                    {t('buttons.next')}
+                    {t('buttons.back')}
                   </Button>
+                )}
+                {step === 'metadata' ? (
+                  <>
+                    {isEditMode && (
+                      <BusyIndicator active={isLoading} size="S">
+                        <Button
+                          design="Emphasized"
+                          icon="save"
+                          disabled={isLoading || !canSave}
+                          onClick={() => onCreate()}
+                        >
+                          {t('CreateProjectWorkspaceDialog.saveButton')}
+                        </Button>
+                      </BusyIndicator>
+                    )}
+                    <Button
+                      design={isEditMode ? 'Default' : 'Emphasized'}
+                      endIcon="navigation-right-arrow"
+                      disabled={!isMetadataValid}
+                      onClick={goToMembers}
+                    >
+                      {t('buttons.next')}
+                    </Button>
+                  </>
                 ) : step === 'members' ? (
                   <>
-                    <Button icon="navigation-left-arrow" onClick={() => setStep('metadata')}>
-                      {t('buttons.back')}
-                    </Button>
+                    {isEditMode && (
+                      <BusyIndicator active={isLoading} size="S">
+                        <Button
+                          design="Emphasized"
+                          icon="save"
+                          disabled={isLoading || !canSave}
+                          onClick={() => onCreate()}
+                        >
+                          {t('CreateProjectWorkspaceDialog.saveButton')}
+                        </Button>
+                      </BusyIndicator>
+                    )}
                     <Button
-                      design="Emphasized"
+                      design={isEditMode ? 'Default' : 'Emphasized'}
                       endIcon="navigation-right-arrow"
                       disabled={members.length === 0}
                       onClick={() => setStep('supportInfo')}
@@ -188,30 +240,35 @@ export function CreateProjectWorkspaceDialog({
                     </Button>
                   </>
                 ) : (
-                  <>
-                    <Button icon="navigation-left-arrow" onClick={() => setStep('members')}>
-                      {t('buttons.back')}
+                  <BusyIndicator active={isLoading} size="S">
+                    <Button
+                      design="Emphasized"
+                      icon={isEditMode ? 'save' : 'add'}
+                      disabled={isLoading || (isEditMode ? !canSave : false)}
+                      onClick={() => onCreate()}
+                    >
+                      {isEditMode
+                        ? t('CreateProjectWorkspaceDialog.saveButton')
+                        : t('CreateProjectWorkspaceDialog.createButton')}
                     </Button>
-                    <BusyIndicator active={isLoading} size="S">
-                      <Button design="Emphasized" icon="add" disabled={isLoading} onClick={() => onCreate()}>
-                        {t('CreateProjectWorkspaceDialog.createButton')}
-                      </Button>
-                    </BusyIndicator>
-                  </>
+                  </BusyIndicator>
                 )}
               </div>
             }
           />
         }
-        onClose={onClose}
+        onClose={requestClose}
       >
         <SplitterLayout style={{ height: '100%' }}>
           <SplitterElement size="50%">
-            <Wizard contentLayout="SingleStep" style={{ height: '100%' }} onStepChange={handleStepChange}>
-              <WizardStep
-                data-step="metadata"
+            <CustomWizard
+              selectedStep={step}
+              onBeforeStepChange={handleBeforeStepChange}
+              onStepChange={(s) => setStep(s as Step)}
+            >
+              <CustomWizardStep
+                stepKey="metadata"
                 icon="create-form"
-                selected={step === 'metadata'}
                 titleText={t('CreateProjectWorkspaceDialog.metadataHeader')}
               >
                 <MetadataForm
@@ -222,29 +279,30 @@ export function CreateProjectWorkspaceDialog({
                   watch={watch}
                   isEditMode={isEditMode}
                 />
-              </WizardStep>
-              <WizardStep
-                data-step="members"
+              </CustomWizardStep>
+              <CustomWizardStep
+                stepKey="members"
                 disabled={!isMetadataValid}
                 icon="user-edit"
-                selected={step === 'members'}
                 titleText={t('CreateProjectWorkspaceDialog.membersHeader')}
               >
-                <FormGroup>
-                  <EditMembers
-                    isValidationError={!!errors.members}
-                    members={members}
-                    projectName={projectName}
-                    type={type}
-                    onMemberChanged={setMembers}
-                  />
-                </FormGroup>
-              </WizardStep>
-              <WizardStep
-                data-step="supportInfo"
+                {members.length === 0 && (
+                  <MessageStrip design="Negative" hideCloseButton style={{ marginBottom: '1rem' }}>
+                    {t('CreateProjectWorkspaceDialog.membersRequired')}
+                  </MessageStrip>
+                )}
+                <EditMembers
+                  isValidationError={!!errors.members}
+                  members={members}
+                  projectName={projectName}
+                  type={type}
+                  onMemberChanged={setMembers}
+                />
+              </CustomWizardStep>
+              <CustomWizardStep
+                stepKey="supportInfo"
                 disabled={!canSave}
                 icon="activities"
-                selected={step === 'supportInfo'}
                 titleText={t('SupportInfo.wizardStepTitle')}
               >
                 <SupportInfoForm
@@ -254,17 +312,26 @@ export function CreateProjectWorkspaceDialog({
                   parentProjectName={type === 'workspace' ? projectName : undefined}
                   useProjectMembers={useProjectMembers}
                 />
-              </WizardStep>
-            </Wizard>
+              </CustomWizardStep>
+            </CustomWizard>
           </SplitterElement>
 
           <SplitterElement size="50%" style={{ overflow: 'hidden' }}>
-            <Suspense fallback={<BusyIndicator active size="M" style={{ margin: 'auto' }} />}>
-              <YamlBlock filename={`${type}-${resourceName}`} value={yamlString} size="fill" actions={[]} />
-            </Suspense>
+            <ProjectWorkspaceYamlPreview
+              filename={`${type}-${resourceName}`}
+              type={type}
+              yamlString={yamlString}
+              isEditMode={isEditMode}
+              initialYaml={initialYaml ?? undefined}
+            />
           </SplitterElement>
         </SplitterLayout>
       </Dialog>
+      <DiscardChangesConfirmationDialog
+        open={isDiscardConfirmOpen}
+        onCancel={() => setIsDiscardConfirmOpen(false)}
+        onConfirm={confirmDiscardAndClose}
+      />
       <ErrorDialog ref={errorDialogRef} />
     </>
   );

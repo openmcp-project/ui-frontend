@@ -396,7 +396,8 @@
     "displayNameLabel": "Display Name",
     "nameLabel": "Name",
     "metadataHeader": "Metadata",
-    "membersHeader": "Members"
+    "membersHeader": "Members",
+    "membersRequired": "At least one member is required"
   },
   "EditMembers": {
     "addButton": "Add User or ServiceAccount",
@@ -1013,6 +1014,13 @@
     "inheritedTooltip": "Inherited from {{kind}} {{name}}",
     "inheritedFormHint": "Leave all fields empty to keep using these values.",
     "inheritedOverriddenHint": "Your values override the ones from {{kind}} <b>{{name}}</b>. Clear all fields to inherit again."
+  },
+  "wizard": {
+    "stepError": {
+      "requiredFields": "Required fields missing",
+      "noMember": "No member assigned",
+      "missingVersion": "Component version missing"
+    }
   },
   "StaticEgressIp": {
     "label": "Static Egress IP",

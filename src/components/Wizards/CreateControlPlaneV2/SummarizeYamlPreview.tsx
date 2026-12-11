@@ -29,6 +29,9 @@ interface SummarizeYamlPreviewProps {
   visibleServices: ControlPlaneV2ServiceDef[];
   resourceName: string;
   resourceNamespace: string;
+  /** When provided, the tab is controlled externally (bidirectional sync with the services step). */
+  activeTab?: ActiveTab;
+  onActiveTabChange?: (tab: ActiveTab) => void;
 }
 
 export const SummarizeYamlPreview: FC<SummarizeYamlPreviewProps> = ({
@@ -42,10 +45,18 @@ export const SummarizeYamlPreview: FC<SummarizeYamlPreviewProps> = ({
   visibleServices,
   resourceName,
   resourceNamespace,
+  activeTab: controlledActiveTab,
+  onActiveTabChange,
 }) => {
   const { t } = useTranslation();
   const { copyToClipboard } = useCopyToClipboard();
-  const [activeTab, setActiveTab] = useState<ActiveTab>('controlplane');
+  const [internalActiveTab, setInternalActiveTab] = useState<ActiveTab>('controlplane');
+
+  const activeTab = controlledActiveTab ?? internalActiveTab;
+  const setActiveTab = (tab: ActiveTab) => {
+    setInternalActiveTab(tab);
+    onActiveTabChange?.(tab);
+  };
 
   const selectedServices = useMemo(
     () => visibleServices.filter((s) => !!services[s.key]?.selected),
