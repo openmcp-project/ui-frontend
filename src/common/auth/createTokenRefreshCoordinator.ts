@@ -13,16 +13,24 @@
 
 import { useSyncExternalStore } from 'react';
 
-interface TokenRefreshCoordinator {
-  registerRefreshFn: (fn: (force?: boolean) => Promise<boolean>) => void;
-  refreshToken: (force?: boolean) => Promise<boolean>;
+interface TokenRefreshCoordinator<Result> {
+  registerRefreshFn: (fn: (force?: boolean) => Promise<Result>) => void;
+  refreshToken: (force?: boolean) => Promise<Result>;
   useIsRefreshInProgress: () => boolean;
 }
 
-export function createTokenRefreshCoordinator(lockName: string): TokenRefreshCoordinator {
+export function createTokenRefreshCoordinator(lockName: string): TokenRefreshCoordinator<boolean>;
+export function createTokenRefreshCoordinator<Result>(
+  lockName: string,
+  noRefreshResult: Result,
+): TokenRefreshCoordinator<Result>;
+export function createTokenRefreshCoordinator<Result>(
+  lockName: string,
+  noRefreshResult: Result = true as Result,
+): TokenRefreshCoordinator<Result> {
   let isRefreshInProgress = false;
-  let pendingRefresh: Promise<boolean> | null = null;
-  let registeredRefreshFn: ((force?: boolean) => Promise<boolean>) | null = null;
+  let pendingRefresh: Promise<Result> | null = null;
+  let registeredRefreshFn: ((force?: boolean) => Promise<Result>) | null = null;
 
   const listeners = new Set<() => void>();
 
@@ -35,8 +43,8 @@ export function createTokenRefreshCoordinator(lockName: string): TokenRefreshCoo
     return () => listeners.delete(listener);
   }
 
-  async function performRefresh(force: boolean): Promise<boolean> {
-    if (!registeredRefreshFn) return false;
+  async function performRefresh(force: boolean): Promise<Result> {
+    if (!registeredRefreshFn) return noRefreshResult;
 
     isRefreshInProgress = true;
     notifyListeners();
@@ -49,8 +57,8 @@ export function createTokenRefreshCoordinator(lockName: string): TokenRefreshCoo
     }
   }
 
-  async function acquireLockAndRefresh(force: boolean): Promise<boolean> {
-    if (!registeredRefreshFn) return false;
+  async function acquireLockAndRefresh(force: boolean): Promise<Result> {
+    if (!registeredRefreshFn) return noRefreshResult;
 
     // Fallback for browsers without Web Locks API
     if (!navigator.locks) {
@@ -60,12 +68,12 @@ export function createTokenRefreshCoordinator(lockName: string): TokenRefreshCoo
     return await navigator.locks.request(lockName, () => performRefresh(force));
   }
 
-  function registerRefreshFn(fn: (force?: boolean) => Promise<boolean>): void {
+  function registerRefreshFn(fn: (force?: boolean) => Promise<Result>): void {
     registeredRefreshFn = fn;
   }
 
-  async function refreshToken(force = false): Promise<boolean> {
-    if (!registeredRefreshFn) return true;
+  async function refreshToken(force = false): Promise<Result> {
+    if (!registeredRefreshFn) return noRefreshResult;
 
     if (!pendingRefresh) {
       pendingRefresh = acquireLockAndRefresh(force).finally(() => {

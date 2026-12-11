@@ -20,6 +20,7 @@ beforeEach(() => {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
     if (String(url).endsWith('/.well-known/openid-configuration')) {
       return Response.json({
+        issuer: 'https://issuer.example.com',
         authorization_endpoint: 'https://issuer.example.com/authorize',
         token_endpoint: 'https://issuer.example.com/token',
       });
@@ -103,7 +104,7 @@ async function signIn(app: FastifyInstance, scope = 'onboarding', query = '') {
   expect(login.statusCode).toBe(302);
   const state = new URL(login.headers.location!).searchParams.get('state');
   const callback = await app.inject({
-    url: `/api/auth/${scope}/callback?code=test-code&state=${state}&${query}`,
+    url: `/api/auth/${scope}/callback?code=test-code&state=${state}&iss=https%3A%2F%2Fissuer.example.com&${query}`,
     headers: {
       ...proxyHeaders,
       cookie: cookieHeader(login.cookies),

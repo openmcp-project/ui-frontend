@@ -1,5 +1,7 @@
 import fp from 'fastify-plugin';
 import crypto from 'node:crypto';
+import type { EncryptedSessionData } from '../encrypted-session.js';
+import type { OidcConfiguration } from '../auth/credential-context.js';
 import {
   AuthConfigurationError,
   AuthUpstreamError,
@@ -16,21 +18,39 @@ interface OAuthTokenResponse {
   id_token?: string;
 }
 
-async function getRemoteOpenIdConfiguration(issuerBaseUrl: string) {
-  let url: string;
+type AuthFlow = 'onboarding' | 'mcp';
+
+interface PendingOidcTransaction extends OidcConfiguration {
+  flow: AuthFlow;
+  state: string;
+  codeVerifier: string;
+  expiresAt: number;
+  postLoginRedirectRoute: string;
+}
+
+function validateOidcUrl(value: unknown, kind: 'issuer' | 'authorization_endpoint' | 'token_endpoint'): string {
   try {
-    url = new URL('/.well-known/openid-configuration', issuerBaseUrl).toString();
-  } catch (cause) {
-    throw new AuthConfigurationError('OIDC issuer URL is invalid.', {
-      code: 'invalid_oidc_issuer',
-      context: { issuer: issuerBaseUrl },
-      cause,
+    if (typeof value !== 'string' || /[\s\\]/.test(value)) throw new Error();
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.hash || (kind === 'issuer' && url.search)) {
+      throw new Error();
+    }
+    return value;
+  } catch {
+    throw new AuthConfigurationError('OIDC provider URL is invalid.', {
+      code: `invalid_oidc_${kind}`,
+      context: { endpoint: kind },
     });
   }
+}
+
+async function getRemoteOpenIdConfiguration(issuerBaseUrl: string) {
+  const issuer = validateOidcUrl(issuerBaseUrl, 'issuer');
+  const url = `${issuer.replace(/\/$/, '')}/.well-known/openid-configuration`;
 
   let res: Response;
   try {
-    res = await fetch(url);
+    res = await fetch(url, { redirect: 'error' });
   } catch (cause) {
     throw new AuthUpstreamError('OIDC discovery endpoint is unavailable.', {
       code: 'oidc_discovery_unavailable',
@@ -80,9 +100,17 @@ async function getRemoteOpenIdConfiguration(issuerBaseUrl: string) {
     });
   }
 
+  if (!('issuer' in remoteConfiguration) || remoteConfiguration.issuer !== issuer) {
+    throw new AuthConfigurationError('OIDC discovery issuer did not match the requested issuer.', {
+      code: 'oidc_discovery_issuer_mismatch',
+      context: { issuer },
+    });
+  }
+
   return {
-    authorizationEndpoint: remoteConfiguration.authorization_endpoint,
-    tokenEndpoint: remoteConfiguration.token_endpoint,
+    issuer,
+    authorizationEndpoint: validateOidcUrl(remoteConfiguration.authorization_endpoint, 'authorization_endpoint'),
+    tokenEndpoint: validateOidcUrl(remoteConfiguration.token_endpoint, 'token_endpoint'),
   };
 }
 
@@ -106,11 +134,10 @@ const parseOAuthTokenResponse = (
   let parsed: unknown;
   try {
     parsed = JSON.parse(responseBody);
-  } catch (cause) {
+  } catch {
     throw new AuthUpstreamError(`OAuth ${operation} returned invalid JSON.`, {
       code: 'invalid_oauth_response',
       context: { operation, upstreamStatus },
-      cause,
     });
   }
 
@@ -130,11 +157,9 @@ const parseOAuthTokenResponse = (
   return parsed as unknown as OAuthTokenResponse;
 };
 
-// @ts-ignore
-function isAllowedRedirectTo(value) {
-  if (!value) return true;
-  const first = value.charAt(0);
-  return first === '/' || first === '#';
+function isAllowedRedirectTo(value: unknown): boolean {
+  if (value === undefined || value === '') return true;
+  return typeof value === 'string' && /^(?:\/(?!\/)|#)/.test(value) && !/[\u0000-\u001f\u007f\\]/.test(value);
 }
 
 // @ts-ignore
@@ -145,8 +170,11 @@ async function authUtilsPlugin(fastify) {
 
   fastify.decorate(
     'refreshAuthTokens',
-    async (currentRefreshToken: string, oidcConfig: { clientId: string; scopes: string }, tokenEndpoint: string) => {
-      const { clientId, scopes } = oidcConfig;
+    async (
+      currentRefreshToken: string,
+      oidcConfig: Pick<OidcConfiguration, 'tokenEndpoint' | 'clientId' | 'scopes'>,
+    ) => {
+      const { tokenEndpoint, clientId, scopes } = oidcConfig;
 
       const body = new URLSearchParams({
         grant_type: 'refresh_token',
@@ -159,6 +187,7 @@ async function authUtilsPlugin(fastify) {
       try {
         response = await fetch(tokenEndpoint, {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Accept: 'application/json',
@@ -190,10 +219,7 @@ async function authUtilsPlugin(fastify) {
   );
 
   // @ts-ignore
-  fastify.decorate('prepareOidcLoginRedirect', async (request, oidcConfig, authorizationEndpoint, stateKey) => {
-    if (stateKey === undefined) {
-      stateKey = 'oauthState';
-    }
+  fastify.decorate('prepareOidcLoginRedirect', async (request, oidcConfig: OidcConfiguration, flow: AuthFlow) => {
     request.log.info('Preparing OIDC login redirect.');
 
     const { redirectTo } = request.query;
@@ -204,23 +230,22 @@ async function authUtilsPlugin(fastify) {
         publicMessage: 'Invalid redirect target.',
       });
     }
-    await request.encryptedSession.set('postLoginRedirectRoute', redirectTo);
-
-    const { clientId, redirectUri, scopes } = oidcConfig;
+    const { clientId, redirectUri, scopes, authorizationEndpoint } = oidcConfig;
 
     const state = crypto.randomBytes(16).toString('hex');
     const codeVerifier = crypto.randomBytes(32).toString('base64url');
     const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
 
-    await request.encryptedSession.set(stateKey, state);
-    await request.encryptedSession.set('codeVerifier', codeVerifier);
-    request.log.info(
-      {
-        stateSet: Boolean(state),
-        verifierSet: Boolean(codeVerifier),
-      },
-      'OAuth state and code verifier set in encryptedSession.',
-    );
+    const transaction: PendingOidcTransaction = {
+      ...oidcConfig,
+      flow,
+      state,
+      codeVerifier,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+      postLoginRedirectRoute: redirectTo ?? '',
+    };
+    // Each flow has one pending login; starting another replaces it.
+    await request.encryptedSession.set(`oidc_pending_${flow}`, transaction);
 
     const url = new URL(authorizationEndpoint);
     url.searchParams.set('response_type', 'code');
@@ -237,21 +262,35 @@ async function authUtilsPlugin(fastify) {
   });
 
   // @ts-ignore
-  fastify.decorate('handleOidcCallback', async (request, oidcConfig, tokenEndpoint, stateKey) => {
-    if (stateKey === undefined) {
-      stateKey = 'oauthState';
-    }
+  fastify.decorate('handleOidcCallback', async (request, flow: AuthFlow) => {
     request.log.info('Handling OIDC callback to retrieve the tokens.');
 
-    const { clientId, redirectUri } = oidcConfig;
-
-    const { code, state, error: callbackError } = request.query;
-    const expectedState = request.encryptedSession.get(stateKey);
-    if (typeof state !== 'string' || typeof expectedState !== 'string' || state !== expectedState) {
-      throw new ExpectedAuthError('OIDC callback state did not match the session.', {
-        code: 'invalid_oauth_state',
+    const { code, state, iss, error: callbackError } = request.query;
+    const transaction = await request.encryptedSession.mutate((session: EncryptedSessionData) => {
+      const pending = session.get(`oidc_pending_${flow}`) as PendingOidcTransaction | undefined;
+      if (
+        !pending ||
+        pending.flow !== flow ||
+        pending.expiresAt <= Date.now() ||
+        typeof state !== 'string' ||
+        state !== pending.state
+      ) {
+        throw new ExpectedAuthError('OIDC callback state did not match the session.', {
+          code: 'invalid_oauth_state',
+          statusCode: 400,
+          publicMessage: 'Invalid OAuth state.',
+          logLevel: 'warn',
+        });
+      }
+      // Even rejected authorization responses consume a matching transaction.
+      session.delete(`oidc_pending_${flow}`);
+      return pending;
+    });
+    if (typeof iss !== 'string' || iss !== transaction.issuer) {
+      throw new ExpectedAuthError('OIDC authorization-response issuer did not match the transaction.', {
+        code: 'invalid_oauth_issuer',
         statusCode: 400,
-        publicMessage: 'Invalid OAuth state.',
+        publicMessage: 'Invalid OAuth issuer.',
         logLevel: 'warn',
       });
     }
@@ -266,7 +305,7 @@ async function authUtilsPlugin(fastify) {
       });
     }
 
-    const codeVerifier = request.encryptedSession.get('codeVerifier');
+    const { clientId, redirectUri, tokenEndpoint, codeVerifier } = transaction;
     if (typeof codeVerifier !== 'string' || codeVerifier.length === 0) {
       throw new ExpectedAuthError('PKCE code verifier is missing from the session.', {
         code: 'missing_code_verifier',
@@ -288,6 +327,7 @@ async function authUtilsPlugin(fastify) {
     try {
       response = await fetch(tokenEndpoint, {
         method: 'POST',
+        redirect: 'error',
         headers: {
           'content-type': 'application/x-www-form-urlencoded',
           accept: 'application/json',
@@ -315,7 +355,16 @@ async function authUtilsPlugin(fastify) {
       refreshToken: tokens.refresh_token,
       expiresAt: null,
       userInfo: extractUserInfoFromIdToken(request, tokens.id_token),
-      postLoginRedirectRoute: request.encryptedSession.get('postLoginRedirectRoute') || '',
+      postLoginRedirectRoute: transaction.postLoginRedirectRoute,
+      credentialContext: {
+        issuer: transaction.issuer,
+        authorizationEndpoint: transaction.authorizationEndpoint,
+        tokenEndpoint: transaction.tokenEndpoint,
+        clientId,
+        redirectUri,
+        scopes: transaction.scopes,
+        mcpContext: transaction.mcpContext,
+      } satisfies OidcConfiguration,
     };
 
     if (tokens.expires_in && typeof tokens.expires_in === 'number') {
@@ -351,11 +400,10 @@ function extractUserInfoFromIdToken(request, idToken) {
   let decodedPayload;
   try {
     decodedPayload = JSON.parse(Buffer.from(payloadBase64, 'base64').toString('utf8'));
-  } catch (cause) {
+  } catch {
     throw new AuthUpstreamError('ID token payload could not be decoded.', {
       code: 'malformed_id_token',
       context: { operation: 'token_exchange' },
-      cause,
     });
   }
 
