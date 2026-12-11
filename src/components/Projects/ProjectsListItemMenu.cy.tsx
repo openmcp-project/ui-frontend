@@ -143,6 +143,9 @@ describe('ProjectsListItemMenu', () => {
     cy.get('ui5-menu[open]').should('exist');
     cy.contains('Edit project').click({ force: true });
 
+    // CustomWizard only renders the active step; navigate to the members step first
+    cy.get('ui5-button').contains('Next').click();
+
     cy.get('[data-testid="add-member-button"]').click({ force: true });
     cy.get('[data-testid="member-email-input"]').typeIntoUi5Input('new-user@example.com');
     cy.get('[data-testid="add-member-submit-button"]').click({ force: true });

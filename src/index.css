@@ -1,3 +1,12 @@
+:root {
+  /* Height reserved for the wizard chrome above a full-height Monaco editor
+     (page header + step bar + step padding). Components inside the wizard that
+     need a viewport-relative Monaco height subtract this variable so all three
+     surfaces (ServiceSelection, IdentityProviders, SummarizeYamlPreview) stay
+     in sync when the chrome changes. */
+  --wizard-chrome-height: 14rem;
+}
+
 .component-card-container {
   height: 144px;
 }
