@@ -20,6 +20,7 @@ import {
   SplitterElement,
   SplitterLayout,
   Text,
+  Title,
 } from '@ui5/webcomponents-react';
 
 import { Trans, useTranslation } from 'react-i18next';
@@ -1060,9 +1061,24 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
     <>
       <Dialog
         stretch
-        headerText={isEditMode ? t('editMCP.dialogTitle') : t('createMCP.dialogTitleControlPlane')}
+        header={
+          <Bar
+            startContent={
+              <Title level="H5">{isEditMode ? t('editMCP.dialogTitle') : t('createMCP.dialogTitleControlPlane')}</Title>
+            }
+            endContent={
+              <Button
+                design="Transparent"
+                icon="decline"
+                tabIndex={-1}
+                data-testid="dialog-header-close-button"
+                tooltip={t('buttons.close')}
+                onClick={selectedStep === 'success' ? resetFormAndClose : requestClose}
+              />
+            }
+          />
+        }
         open={isOpen}
-        initialFocus="project-name-input"
         footer={
           <Bar
             design="Footer"
@@ -1103,6 +1119,13 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
         }
         data-testid="create-mcp-dialog"
         onClose={requestClose}
+        onOpen={() => {
+          setTimeout(() => {
+            const host = document.querySelector('[data-testid="create-mcp-dialog"] #name');
+            const target = (host?.shadowRoot?.querySelector('input') ?? host) as HTMLElement | null;
+            target?.focus();
+          }, 200);
+        }}
       >
         <ErrorDialog ref={errorDialogRef} />
         <DiscardChangesConfirmationDialog
