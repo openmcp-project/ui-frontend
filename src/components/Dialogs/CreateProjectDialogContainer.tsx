@@ -41,7 +41,7 @@ export function CreateProjectDialogContainer({
     handleSubmit,
     reset,
     setValue,
-    formState: { errors, isValid },
+    formState: { errors, isValid, isDirty },
   } = useProjectForm(DEFAULT_VALUES);
   const members = useWatch({ control, name: 'members' });
   const { user } = useAuthOnboarding();
@@ -86,6 +86,7 @@ export function CreateProjectDialogContainer({
       isMetadataValid={isValid}
       isLoading={isLoading}
       type={'project'}
+      isDirty={isDirty}
       // eslint-disable-next-line react-hooks/refs
       onCreate={handleSubmit(handleProjectCreate)}
     />

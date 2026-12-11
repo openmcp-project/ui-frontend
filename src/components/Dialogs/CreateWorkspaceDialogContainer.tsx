@@ -57,7 +57,7 @@ export function CreateWorkspaceDialogContainer({
     handleSubmit,
     reset,
     setValue,
-    formState: { errors, isValid },
+    formState: { errors, isValid, isDirty },
     watch,
     control,
   } = useProjectForm(DEFAULT_VALUES);
@@ -105,6 +105,7 @@ export function CreateWorkspaceDialogContainer({
       isMetadataValid={isValid}
       isLoading={isLoading}
       type={'workspace'}
+      isDirty={isDirty}
       projectName={project}
       useProjectMembers={useProjectMembers}
       // eslint-disable-next-line react-hooks/refs
