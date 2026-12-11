@@ -16,68 +16,42 @@ function isAuthFlow(value: unknown): value is AuthFlow {
 }
 
 export const STORAGE_KEY_AUTH_FLOW = 'auth:post-callback-flow';
-export const STORAGE_KEY_AUTH_NAMESPACE = 'auth:post-callback-namespace';
-export const STORAGE_KEY_AUTH_MCP = 'auth:post-callback-mcp';
-export const STORAGE_KEY_AUTH_IDP = 'auth:post-callback-idp';
-export const STORAGE_KEY_AUTH_VERSION = 'auth:post-callback-version';
 
 function useAuthCallback() {
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
+  const error = params.get('error');
   const state = params.get('state');
   const iss = params.get('iss');
 
-  const namespace = sessionStorage.getItem(STORAGE_KEY_AUTH_NAMESPACE);
-  const mcp = sessionStorage.getItem(STORAGE_KEY_AUTH_MCP);
-  const idp = sessionStorage.getItem(STORAGE_KEY_AUTH_IDP);
-  const version = sessionStorage.getItem(STORAGE_KEY_AUTH_VERSION);
-
   const potentialAuthFlow = sessionStorage.getItem(STORAGE_KEY_AUTH_FLOW);
+  const authFlow = isAuthFlow(potentialAuthFlow) ? potentialAuthFlow : null;
 
-  const isCallbackInProgress = !!(code && state && potentialAuthFlow);
+  const isCallbackInProgress = !!((code || error) && state && authFlow);
 
   useEffect(() => {
-    if (!isCallbackInProgress) {
+    if (!isCallbackInProgress || !authFlow || !state) {
       return;
     }
 
-    if (!isAuthFlow(potentialAuthFlow)) {
-      throw new Error(
-        `Unknown authFlow '${potentialAuthFlow}'. Should be typeof '${Object.keys(REDIRECT_TARGETS).join(' | ')}'`,
-      );
-    }
-    const redirectTarget = REDIRECT_TARGETS[potentialAuthFlow];
+    const redirectTarget = REDIRECT_TARGETS[authFlow];
 
     const forwardUrl = new URL(redirectTarget, window.location.origin);
-    forwardUrl.searchParams.append('code', code);
-    forwardUrl.searchParams.append('state', state);
-
-    if (potentialAuthFlow === 'mcp') {
-      if (namespace) {
-        forwardUrl.searchParams.append('namespace', namespace);
-      }
-      if (mcp) {
-        forwardUrl.searchParams.append('mcp', mcp);
-      }
-      if (idp) {
-        forwardUrl.searchParams.append('idp', idp);
-      }
-      if (version) {
-        forwardUrl.searchParams.append('version', version);
-      }
+    if (code) {
+      forwardUrl.searchParams.append('code', code);
     }
+    if (error) {
+      forwardUrl.searchParams.append('error', error);
+    }
+    forwardUrl.searchParams.append('state', state);
 
     if (iss) {
       forwardUrl.searchParams.append('iss', iss);
     }
 
     sessionStorage.removeItem(STORAGE_KEY_AUTH_FLOW);
-    sessionStorage.removeItem(STORAGE_KEY_AUTH_NAMESPACE);
-    sessionStorage.removeItem(STORAGE_KEY_AUTH_MCP);
-    sessionStorage.removeItem(STORAGE_KEY_AUTH_IDP);
-    sessionStorage.removeItem(STORAGE_KEY_AUTH_VERSION);
     window.location.replace(forwardUrl.toString());
-  }, [isCallbackInProgress, potentialAuthFlow, code, state, iss, namespace, mcp, idp, version]);
+  }, [isCallbackInProgress, authFlow, code, error, state, iss]);
 
   return {
     isLoading: isCallbackInProgress,
@@ -88,11 +62,7 @@ export interface AuthCallbackHandlerProps {
   children?: ReactNode;
 }
 
-/**
- * This component centrally handles client-side redirects from external identity providers after user authentication.
- * It forwards temporary credentials (e.g.,`code`,`state`) to the backend API endpoint,
- * whose URL was previously and temporarily stored in `sessionStorage`.
- */
+/** Forwards identity-provider responses to the BFF callback selected by the stored auth flow. */
 export function AuthCallbackHandler({ children }: AuthCallbackHandlerProps) {
   const { isLoading } = useAuthCallback();
 
