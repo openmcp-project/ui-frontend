@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/node';
 import { ApplicationError } from '../../errors.js';
+import { sanitizeHttpBreadcrumb, sanitizeHttpSpan, sanitizeSentryEvent } from '../auth-secrets.js';
 
 export function initSentry(): void {
   if (!process.env.BFF_SENTRY_DSN || process.env.BFF_SENTRY_DSN.trim() === '') {
@@ -10,9 +11,23 @@ export function initSentry(): void {
   Sentry.init({
     dsn: process.env.BFF_SENTRY_DSN,
     environment: process.env.FRONTEND_SENTRY_ENVIRONMENT,
+    // Supplying dataCollection changes Sentry 10.76's defaults; preserve its sendDefaultPii:false behavior.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: true, variables: true },
+      genAI: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      stackFrameVariables: true,
+      frameContextLines: 7,
+    },
     integrations(defaultIntegrations) {
       return [
-        ...defaultIntegrations.filter((integration) => integration.name !== 'Fastify'),
+        ...defaultIntegrations.filter((integration) => !['Fastify', 'Http'].includes(integration.name)),
+        Sentry.httpIntegration({ maxIncomingRequestBodySize: 'none' }),
         Sentry.fastifyIntegration({
           shouldHandleError(error, _request, reply) {
             if (error instanceof ApplicationError) {
@@ -25,14 +40,9 @@ export function initSentry(): void {
         }),
       ];
     },
-    beforeSend(event) {
-      if (event.request && event.request.cookies) {
-        event.request.cookies = Object.keys(event.request.cookies).reduce<Record<string, string>>((acc, key) => {
-          acc[key] = '';
-          return acc;
-        }, {});
-      }
-      return event;
-    },
+    beforeBreadcrumb: sanitizeHttpBreadcrumb,
+    beforeSend: sanitizeSentryEvent,
+    beforeSendTransaction: sanitizeSentryEvent,
+    beforeSendSpan: sanitizeHttpSpan,
   });
 }
