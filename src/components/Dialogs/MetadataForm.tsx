@@ -58,6 +58,11 @@ export function MetadataForm({
     }
   };
 
+  const onChargingTargetInput = (e: Ui5CustomEvent<InputDomRef, { value: string }>) => {
+    const value = typeof e.detail?.value === 'string' ? e.detail.value : (e.target.value ?? '');
+    setValue('chargingTarget', value, { shouldValidate: true, shouldDirty: true });
+  };
+
   const chargingTypes: SelectOption[] = [
     ...(!requireChargingTarget ? [{ label: t('common.notSelected'), value: '' }] : []),
     { label: t('common.btp'), value: 'btp' },
@@ -220,12 +225,14 @@ export function MetadataForm({
       >
         <Input
           id="chargingTarget"
-          {...register('chargingTarget')}
           className={styles.input}
           valueState={errors.chargingTarget ? 'Negative' : 'None'}
           valueStateMessage={<span>{errors.chargingTarget?.message}</span>}
           disabled={disableChargingFields || !watch?.('chargingTargetType')}
+          value={watch?.('chargingTarget') ?? ''}
+          onInput={onChargingTargetInput}
         />
+        <input type="hidden" {...register('chargingTarget')} value={watch?.('chargingTarget') ?? ''} readOnly />
       </FormItem>
     </Form>
   );
