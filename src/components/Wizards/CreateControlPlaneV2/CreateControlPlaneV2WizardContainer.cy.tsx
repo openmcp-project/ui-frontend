@@ -188,7 +188,31 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     cy.then(() => {
       cy.wrap(createPayload).should('not.be.null');
       cy.wrap(createPayload!.name).should('eq', 'my-new-mcp');
+      cy.wrap(createPayload!.displayName).should('eq', '');
       cy.wrap(createPayload!.namespace).should('eq', 'my-project--ws-my-workspace');
+    });
+  });
+
+  it('creates a control plane with an optional display name shown in the summary', () => {
+    mountWizard();
+
+    cy.get('#chargingTargetType').should('not.exist');
+    cy.get('#chargingTarget').should('not.exist');
+    cy.get('#name').typeIntoUi5Input('my-new-mcp');
+    cy.get('[data-testid="display-name-input"]').typeIntoUi5Input('My Control Plane');
+    cy.get('ui5-button').contains('Next').click();
+    cy.get('ui5-button').contains('Back').click();
+    cy.get('[data-testid="display-name-input"]').should('have.value', 'My Control Plane');
+    cy.get('ui5-button').contains('Next').click();
+    cy.get('ui5-button').contains('Next').click();
+    cy.get('ui5-button').contains('Next').click();
+    cy.get('ui5-button').contains('Next').click();
+    cy.get('[data-testid="display-name-summary"]').should('contain.text', 'My Control Plane');
+    cy.get('ui5-button').contains('Create').click();
+
+    cy.then(() => {
+      cy.wrap(createPayload!.name).should('eq', 'my-new-mcp');
+      cy.wrap(createPayload!.displayName).should('eq', 'My Control Plane');
     });
   });
 
@@ -385,6 +409,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       annotations: {
         'openmcp.cloud/display-name': 'Existing MCP',
       },
+      labels: {},
     },
     spec: {
       iam: {
@@ -565,6 +590,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     ]);
 
     cy.get('#name').should('have.value', 'existing-mcp');
+    cy.get('[data-testid="display-name-input"]').should('have.value', 'Existing MCP');
   });
 
   it('shows the static egress IP checkbox checked and locked when already enabled', () => {
@@ -639,6 +665,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     cy.then(() => {
       cy.wrap(updatePayload).should('not.be.null');
       cy.wrap(updatePayload!.name).should('eq', 'existing-mcp');
+      cy.wrap(updatePayload!.displayName).should('eq', 'Existing MCP');
       cy.wrap(updatePayload!.namespace).should('eq', 'project-my-project--ws-my-workspace');
       // two role bindings — the ClusterRoles of the existing bindings are written back unchanged
       cy.wrap(updatePayload!.roleBindings).should('have.length', 2);
@@ -648,6 +675,99 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       ]);
     });
     cy.then(() => cy.wrap(createPayload).should('be.null'));
+  });
+
+  ['Renamed Control Plane', ''].forEach((displayName) => {
+    it(`saves an edited display name (${displayName || 'cleared'}) without changing the resource name`, () => {
+      mountWizard({ isEditMode: true, initialData: existingMcp }, [
+        notInstalledCrossplaneMock,
+        notInstalledFluxMock,
+        notInstalledLandscaperMock,
+        notInstalledEsoMock,
+        notInstalledOcmMock,
+        notInstalledKroMock,
+        notInstalledMetricsOperatorMock,
+      ]);
+
+      cy.get('[data-testid="display-name-input"]').then(($el) => {
+        $el[0].dispatchEvent(new CustomEvent('input', { detail: { value: displayName }, bubbles: true }));
+      });
+      cy.get('ui5-button').contains('Next').click();
+      cy.get('ui5-button').contains('Next').click();
+      cy.get('ui5-button').contains('Next').click();
+      cy.get('ui5-button').contains('Next').click();
+      if (displayName) {
+        cy.get('[data-testid="display-name-summary"]').should('contain.text', displayName);
+      } else {
+        cy.get('[data-testid="display-name-summary"]').should('not.exist');
+      }
+      cy.get('ui5-button').contains('Update').click();
+
+      cy.then(() => {
+        cy.wrap(updatePayload!.name).should('eq', 'existing-mcp');
+        cy.wrap(updatePayload!.displayName).should('eq', displayName);
+      });
+    });
+  });
+
+  it('pre-fills charging target fields from initialData labels in edit mode', () => {
+    mountWizard(
+      {
+        isEditMode: true,
+        initialData: {
+          ...existingMcp,
+          metadata: {
+            ...existingMcp.metadata,
+            labels: {
+              'openmcp.cloud.sap/charging-target': 'global-account-id-123',
+              'openmcp.cloud.sap/charging-target-type': 'btp',
+            },
+          },
+        },
+      },
+      [
+        notInstalledCrossplaneMock,
+        notInstalledFluxMock,
+        notInstalledLandscaperMock,
+        notInstalledEsoMock,
+        notInstalledOcmMock,
+        notInstalledKroMock,
+        notInstalledMetricsOperatorMock,
+      ],
+    );
+
+    cy.get('#chargingTargetType').invoke('prop', 'value').should('eq', 'btp');
+    cy.get('#chargingTarget').should('have.value', 'global-account-id-123');
+  });
+
+  it('saves an edited charging target to the updateMcp payload on submit', () => {
+    mountWizard({ isEditMode: true, initialData: existingMcp }, [
+      notInstalledCrossplaneMock,
+      notInstalledFluxMock,
+      notInstalledLandscaperMock,
+      notInstalledEsoMock,
+      notInstalledOcmMock,
+      notInstalledKroMock,
+      notInstalledMetricsOperatorMock,
+    ]);
+
+    cy.get('#chargingTargetType').then(($el) => {
+      const fakeOption = document.createElement('div');
+      fakeOption.dataset.value = 'btp';
+      $el[0].dispatchEvent(new CustomEvent('change', { detail: { selectedOption: fakeOption }, bubbles: true }));
+    });
+    cy.get('#chargingTarget').typeIntoUi5Input('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
+    cy.get('ui5-button').contains('Next').click(); // metadata → members
+    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
+    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
+    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
+    cy.get('ui5-button').contains('Update').click();
+
+    cy.then(() => {
+      cy.wrap(updatePayload!.chargingTargetType).should('eq', 'btp');
+      cy.wrap(updatePayload!.chargingTarget).should('eq', 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
+    });
   });
 
   it('shows the success step after a successful update in edit mode', () => {
@@ -761,6 +881,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       annotations: {
         'openmcp.cloud/display-name': 'Existing MCP with custom IdP',
       },
+      labels: {},
     },
     spec: {
       iam: {

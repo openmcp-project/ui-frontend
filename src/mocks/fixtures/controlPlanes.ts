@@ -114,6 +114,7 @@ export function createMcpV2Detail(name: string, namespace: string): GetMcPv2Quer
             name,
             namespace,
             annotations: {},
+            labels: {},
             creationTimestamp: '2026-01-01T00:00:00Z',
             deletionTimestamp: null,
           },

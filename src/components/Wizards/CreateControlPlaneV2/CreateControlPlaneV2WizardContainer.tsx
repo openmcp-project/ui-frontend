@@ -27,7 +27,11 @@ import { Trans, useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';
 import { useFeatureToggle } from '../../../context/FeatureToggleContext.tsx';
 import { APIError } from '../../../lib/api/error.ts';
-import { DISPLAY_NAME_ANNOTATION } from '../../../lib/api/types/shared/keyNames.ts';
+import {
+  CHARGING_TARGET_LABEL,
+  CHARGING_TARGET_TYPE_LABEL,
+  DISPLAY_NAME_ANNOTATION,
+} from '../../../lib/api/types/shared/keyNames.ts';
 import { mapMemberRoleToClusterRole } from '../../../lib/api/types/shared/clusterRoles.ts';
 import { MCP_V2_DEFAULT_ROLE, Member } from '../../../lib/api/types/shared/members.ts';
 import { createManagedControlPlaneSchema } from '../../../lib/api/validations/schemas.ts';
@@ -496,6 +500,8 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   const { deleteMetricsOperator } = useDeleteMetricsOperator();
   const name = useWatch({ control, name: 'name' });
   const displayName = useWatch({ control, name: 'displayName' });
+  const chargingTarget = useWatch({ control, name: 'chargingTarget' });
+  const chargingTargetType = useWatch({ control, name: 'chargingTargetType' });
   const members = useWatch({ control, name: 'members' });
   const supportLandscape = useWatch({ control, name: 'supportLandscape' });
   const supportServiceIds = useWatch({ control, name: 'supportServiceIds' });
@@ -512,7 +518,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   );
 
   const rawInput = useMemo<McpV2Input>(() => {
-    const { finalName } = buildNameWithPrefixesAndSuffixes(name, displayName, templateAffixes);
+    const { finalName, finalDisplayName } = buildNameWithPrefixesAndSuffixes(name, displayName, templateAffixes);
     const defaultProviderMembers = (members ?? []).filter((m) => !m.provider);
     const roleBindings = buildRoleBindingsForProviderMembers(defaultProviderMembers);
     const extraProvidersInput = extraProviders.map((p) => ({
@@ -521,6 +527,9 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
     }));
     return {
       name: finalName,
+      displayName: finalDisplayName,
+      chargingTarget: chargingTarget ?? '',
+      chargingTargetType: chargingTargetType ?? '',
       namespace: `${projectName}--ws-${workspaceName}`,
       roleBindings,
       extraProviders: extraProvidersInput,
@@ -533,6 +542,8 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
   }, [
     name,
     displayName,
+    chargingTarget,
+    chargingTargetType,
     templateAffixes,
     projectName,
     workspaceName,
@@ -553,6 +564,9 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
     const originalInput: McpV2Input = {
       name: initialData.metadata.name,
       namespace: initialData.metadata.namespace,
+      displayName: initialData.metadata.annotations[DISPLAY_NAME_ANNOTATION] ?? '',
+      chargingTarget: initialData.metadata.labels[CHARGING_TARGET_LABEL] ?? '',
+      chargingTargetType: initialData.metadata.labels[CHARGING_TARGET_TYPE_LABEL] ?? '',
       roleBindings: buildRoleBindingsForProviderMembers(initDefaultMembers),
       extraProviders: initExtraProviders.map((p) => ({
         ...p,
@@ -629,6 +643,9 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
         await updateMcp({
           name: cpName,
           namespace: cpNamespace,
+          displayName: rawInput.displayName,
+          chargingTarget: rawInput.chargingTarget,
+          chargingTargetType: rawInput.chargingTargetType,
           roleBindings: rawInput.roleBindings,
           extraProviders: rawInput.extraProviders,
           supportLandscape: rawInput.supportLandscape,
@@ -980,12 +997,13 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
     const { members, extraProviders: prefilledProviders } = extractMcpV2FormState(initialData);
     const name = initialData.metadata.name;
     const annotations = initialData.metadata.annotations;
+    const labels = initialData.metadata.labels;
     const support = extractSupportInfo(annotations);
     reset({
       name,
       displayName: annotations[DISPLAY_NAME_ANNOTATION] ?? '',
-      chargingTarget: '',
-      chargingTargetType: '',
+      chargingTarget: labels[CHARGING_TARGET_LABEL] ?? '',
+      chargingTargetType: labels[CHARGING_TARGET_TYPE_LABEL] ?? '',
       members,
       componentsList: [],
       supportLandscape: support.supportLandscape ?? '',
@@ -1169,7 +1187,6 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     displayNamePrefix={templateAffixes.displayNamePrefix}
                     nameSuffix={templateAffixes.nameSuffix}
                     displayNameSuffix={templateAffixes.displayNameSuffix}
-                    isV2
                   />
                   {isDuplicateMode && (
                     <div className={styles.infoboxContainer}>

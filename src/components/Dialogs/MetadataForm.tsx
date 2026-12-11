@@ -1,4 +1,14 @@
-import { Input, InputDomRef, Label, Option, Select, SelectDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import {
+  Form,
+  FormItem,
+  Input,
+  InputDomRef,
+  Label,
+  Option,
+  Select,
+  SelectDomRef,
+  Ui5CustomEvent,
+} from '@ui5/webcomponents-react';
 import { FieldErrors, UseFormRegister, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { CreateDialogProps } from './CreateWorkspaceDialogContainer.tsx';
@@ -17,7 +27,6 @@ export interface MetadataFormProps {
   nameSuffix?: string;
   displayNameSuffix?: string;
   isEditMode?: boolean;
-  isV2?: boolean;
 }
 
 interface SelectOption {
@@ -37,7 +46,6 @@ export function MetadataForm({
   displayNamePrefix = '',
   nameSuffix: propNameSuffix = '',
   displayNameSuffix: propDisplayNameSuffix = '',
-  isV2 = false,
 }: MetadataFormProps) {
   const { t } = useTranslation();
 
@@ -48,6 +56,11 @@ export function MetadataForm({
     if (value === '') {
       setValue('chargingTarget', '', { shouldValidate: true, shouldDirty: true });
     }
+  };
+
+  const onChargingTargetInput = (e: Ui5CustomEvent<InputDomRef, { value: string }>) => {
+    const value = typeof e.detail?.value === 'string' ? e.detail.value : (e.target.value ?? '');
+    setValue('chargingTarget', value, { shouldValidate: true, shouldDirty: true });
   };
 
   const chargingTypes: SelectOption[] = [
@@ -92,15 +105,13 @@ export function MetadataForm({
   const affixWidth = (val?: string) => (val && val.length ? `${val.length + 1}ch` : 'auto');
 
   return (
-    <div className={styles.fields}>
-      <div className={styles.field}>
-        <Label for="name" required>
-          {t('CreateProjectWorkspaceDialog.nameLabel')}
-        </Label>
+    <Form labelSpan="S12 M12 L12 XL12" layout="S1 M1 L1 XL1">
+      <FormItem labelContent={<Label required>{t('CreateProjectWorkspaceDialog.nameLabel')}</Label>}>
         {resolvedNamePrefix || resolvedNameSuffix ? (
           <div className={styles.affixRow}>
             {resolvedNamePrefix ? (
               <Input
+                className={styles.input}
                 id="namePrefix"
                 value={resolvedNamePrefix}
                 disabled
@@ -120,6 +131,7 @@ export function MetadataForm({
             />
             {resolvedNameSuffix ? (
               <Input
+                className={styles.input}
                 id="nameSuffix"
                 value={resolvedNameSuffix}
                 disabled
@@ -128,10 +140,10 @@ export function MetadataForm({
             ) : null}
           </div>
         ) : isEditMode ? (
-          <>
+          <div>
             <input type="hidden" {...register('name')} />
             <Input className={styles.input} id="name" value={currentName} required disabled />
-          </>
+          </div>
         ) : (
           <Input
             className={styles.input}
@@ -142,75 +154,86 @@ export function MetadataForm({
             required
           />
         )}
-      </div>
+      </FormItem>
 
-      {!isV2 && (
-        <>
-          <div className={styles.field}>
-            <Label for="displayName">{t('CreateProjectWorkspaceDialog.displayNameLabel')}</Label>
-            {resolvedDisplayNamePrefix || resolvedDisplayNameSuffix ? (
-              <div className={styles.affixRow}>
-                {resolvedDisplayNamePrefix ? (
-                  <Input
-                    id="displayNamePrefix"
-                    value={resolvedDisplayNamePrefix}
-                    disabled
-                    style={{ width: affixWidth(resolvedDisplayNamePrefix) }}
-                  />
-                ) : null}
-                <input type="hidden" {...register('displayName')} value={currentDisplayName} readOnly />
-                <Input
-                  className={styles.input}
-                  id="displayName"
-                  value={displayNameCore}
-                  onInput={onDisplayNameCoreInput}
-                />
-                {resolvedDisplayNameSuffix ? (
-                  <Input
-                    id="displayNameSuffix"
-                    value={resolvedDisplayNameSuffix}
-                    disabled
-                    style={{ width: affixWidth(resolvedDisplayNameSuffix) }}
-                  />
-                ) : null}
-              </div>
-            ) : (
-              <Input id="displayName" {...register('displayName')} className={styles.input} />
-            )}
-          </div>
-
-          <div className={styles.field}>
-            <Label for="chargingTargetType">{t('CreateProjectWorkspaceDialog.chargingTargetTypeLabel')}</Label>
-            <Select
-              value={watch?.('chargingTargetType') ?? ''}
-              id="chargingTargetType"
-              className={styles.input}
-              disabled={disableChargingFields}
-              onChange={handleChargingTargetTypeChange}
-            >
-              {chargingTypes.map((option) => (
-                <Option key={option.value} value={option.value} data-value={option.value}>
-                  {option.label}
-                </Option>
-              ))}
-            </Select>
-          </div>
-
-          <div className={styles.field}>
-            <Label for="chargingTarget" required={!!watch?.('chargingTargetType')}>
-              {t('CreateProjectWorkspaceDialog.chargingTargetLabel')}
-            </Label>
+      <FormItem labelContent={<Label>{t('CreateProjectWorkspaceDialog.displayNameLabel')}</Label>}>
+        {resolvedDisplayNamePrefix || resolvedDisplayNameSuffix ? (
+          <div className={styles.affixRow}>
+            {resolvedDisplayNamePrefix ? (
+              <Input
+                className={styles.input}
+                id="displayNamePrefix"
+                value={resolvedDisplayNamePrefix}
+                disabled
+                style={{ width: affixWidth(resolvedDisplayNamePrefix) }}
+              />
+            ) : null}
+            <input type="hidden" {...register('displayName')} value={currentDisplayName} readOnly />
             <Input
-              id="chargingTarget"
-              {...register('chargingTarget')}
               className={styles.input}
-              valueState={errors.chargingTarget ? 'Negative' : 'None'}
-              valueStateMessage={<span>{errors.chargingTarget?.message}</span>}
-              disabled={disableChargingFields || !watch?.('chargingTargetType')}
+              data-testid="display-name-input"
+              id="displayName"
+              value={displayNameCore}
+              onInput={onDisplayNameCoreInput}
+            />
+            {resolvedDisplayNameSuffix ? (
+              <Input
+                className={styles.input}
+                id="displayNameSuffix"
+                value={resolvedDisplayNameSuffix}
+                disabled
+                style={{ width: affixWidth(resolvedDisplayNameSuffix) }}
+              />
+            ) : null}
+          </div>
+        ) : (
+          <div>
+            <input type="hidden" {...register('displayName')} value={currentDisplayName} readOnly />
+            <Input
+              id="displayName"
+              className={styles.input}
+              value={currentDisplayName}
+              data-testid="display-name-input"
+              onInput={onDisplayNameCoreInput}
             />
           </div>
-        </>
-      )}
-    </div>
+        )}
+      </FormItem>
+
+      <FormItem labelContent={<Label>{t('CreateProjectWorkspaceDialog.chargingTargetTypeLabel')}</Label>}>
+        <Select
+          value={watch?.('chargingTargetType') ?? ''}
+          id="chargingTargetType"
+          className={styles.input}
+          disabled={disableChargingFields}
+          onChange={handleChargingTargetTypeChange}
+        >
+          {chargingTypes.map((option) => (
+            <Option key={option.value} value={option.value} data-value={option.value}>
+              {option.label}
+            </Option>
+          ))}
+        </Select>
+      </FormItem>
+
+      <FormItem
+        labelContent={
+          <Label required={!!watch?.('chargingTargetType')}>
+            {t('CreateProjectWorkspaceDialog.chargingTargetLabel')}
+          </Label>
+        }
+      >
+        <Input
+          id="chargingTarget"
+          className={styles.input}
+          valueState={errors.chargingTarget ? 'Negative' : 'None'}
+          valueStateMessage={<span>{errors.chargingTarget?.message}</span>}
+          disabled={disableChargingFields || !watch?.('chargingTargetType')}
+          value={watch?.('chargingTarget') ?? ''}
+          onInput={onChargingTargetInput}
+        />
+        <input type="hidden" {...register('chargingTarget')} value={watch?.('chargingTarget') ?? ''} readOnly />
+      </FormItem>
+    </Form>
   );
 }
