@@ -6,6 +6,7 @@ import {
   MessageStrip,
   SplitterElement,
   SplitterLayout,
+  Title,
 } from '@ui5/webcomponents-react';
 
 import '@ui5/webcomponents-icons/dist/decline';
@@ -173,9 +174,23 @@ export function CreateProjectWorkspaceDialog({
     <>
       <Dialog
         stretch
-        headerText={titleText}
+        header={
+          <Bar
+            startContent={<Title level="H5">{titleText}</Title>}
+            endContent={
+              <Button
+                design="Transparent"
+                icon="decline"
+                tabIndex={-1}
+                data-testid="dialog-header-close-button"
+                tooltip={t('buttons.close')}
+                onClick={requestClose}
+              />
+            }
+          />
+        }
         open={isOpen}
-        initialFocus="name"
+        data-testid={`create-${type}-dialog`}
         footer={
           <Bar
             design="Footer"
@@ -258,6 +273,14 @@ export function CreateProjectWorkspaceDialog({
           />
         }
         onClose={requestClose}
+        onOpen={() => {
+          if (step !== 'metadata') return;
+          setTimeout(() => {
+            const host = document.querySelector(`[data-testid="create-${type}-dialog"] #name`);
+            const target = (host?.shadowRoot?.querySelector('input') ?? host) as HTMLElement | null;
+            target?.focus();
+          }, 200);
+        }}
       >
         <SplitterLayout style={{ height: '100%' }}>
           <SplitterElement size="50%">
