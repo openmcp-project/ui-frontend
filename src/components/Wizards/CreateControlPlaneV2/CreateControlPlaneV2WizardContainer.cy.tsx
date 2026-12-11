@@ -756,7 +756,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       fakeOption.dataset.value = 'btp';
       $el[0].dispatchEvent(new CustomEvent('change', { detail: { selectedOption: fakeOption }, bubbles: true }));
     });
-    cy.get('#chargingTarget').typeIntoUi5Input('ga-id-456');
+    cy.get('#chargingTarget').typeIntoUi5Input('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
     cy.get('ui5-button').contains('Next').click(); // metadata → members
     cy.get('ui5-button').contains('Next').click(); // members → componentSelection
     cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
@@ -766,7 +766,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
 
     cy.then(() => {
       cy.wrap(updatePayload!.chargingTargetType).should('eq', 'btp');
-      cy.wrap(updatePayload!.chargingTarget).should('eq', 'ga-id-456');
+      cy.wrap(updatePayload!.chargingTarget).should('eq', 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
     });
   });
 
