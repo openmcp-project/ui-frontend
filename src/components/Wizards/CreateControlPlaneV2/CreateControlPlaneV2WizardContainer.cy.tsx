@@ -409,6 +409,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       annotations: {
         'openmcp.cloud/display-name': 'Existing MCP',
       },
+      labels: {},
     },
     spec: {
       iam: {
@@ -695,13 +696,77 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       cy.get('ui5-button').contains('Next').click();
       cy.get('ui5-button').contains('Next').click();
       cy.get('ui5-button').contains('Next').click();
-      cy.get('[data-testid="display-name-summary"]').should('contain.text', displayName);
+      if (displayName) {
+        cy.get('[data-testid="display-name-summary"]').should('contain.text', displayName);
+      } else {
+        cy.get('[data-testid="display-name-summary"]').should('not.exist');
+      }
       cy.get('ui5-button').contains('Update').click();
 
       cy.then(() => {
         cy.wrap(updatePayload!.name).should('eq', 'existing-mcp');
         cy.wrap(updatePayload!.displayName).should('eq', displayName);
       });
+    });
+  });
+
+  it('pre-fills charging target fields from initialData labels in edit mode', () => {
+    mountWizard(
+      {
+        isEditMode: true,
+        initialData: {
+          ...existingMcp,
+          metadata: {
+            ...existingMcp.metadata,
+            labels: {
+              'openmcp.cloud.sap/charging-target': 'global-account-id-123',
+              'openmcp.cloud.sap/charging-target-type': 'btp',
+            },
+          },
+        },
+      },
+      [
+        notInstalledCrossplaneMock,
+        notInstalledFluxMock,
+        notInstalledLandscaperMock,
+        notInstalledEsoMock,
+        notInstalledOcmMock,
+        notInstalledKroMock,
+        notInstalledMetricsOperatorMock,
+      ],
+    );
+
+    cy.get('#chargingTargetType').invoke('prop', 'value').should('eq', 'btp');
+    cy.get('#chargingTarget').should('have.value', 'global-account-id-123');
+  });
+
+  it('saves an edited charging target to the updateMcp payload on submit', () => {
+    mountWizard({ isEditMode: true, initialData: existingMcp }, [
+      notInstalledCrossplaneMock,
+      notInstalledFluxMock,
+      notInstalledLandscaperMock,
+      notInstalledEsoMock,
+      notInstalledOcmMock,
+      notInstalledKroMock,
+      notInstalledMetricsOperatorMock,
+    ]);
+
+    cy.get('#chargingTargetType').then(($el) => {
+      const fakeOption = document.createElement('div');
+      fakeOption.dataset.value = 'btp';
+      $el[0].dispatchEvent(new CustomEvent('change', { detail: { selectedOption: fakeOption }, bubbles: true }));
+    });
+    cy.get('#chargingTarget').typeIntoUi5Input('ga-id-456');
+    cy.get('ui5-button').contains('Next').click(); // metadata → members
+    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
+    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
+    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
+    cy.get('ui5-button').contains('Update').click();
+
+    cy.then(() => {
+      cy.wrap(updatePayload!.chargingTargetType).should('eq', 'btp');
+      cy.wrap(updatePayload!.chargingTarget).should('eq', 'ga-id-456');
     });
   });
 
@@ -816,6 +881,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       annotations: {
         'openmcp.cloud/display-name': 'Existing MCP with custom IdP',
       },
+      labels: {},
     },
     spec: {
       iam: {

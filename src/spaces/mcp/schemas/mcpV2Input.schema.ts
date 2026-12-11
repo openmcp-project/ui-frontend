@@ -84,6 +84,8 @@ export const McpV2InputSchema = z
     name: z.string().min(1),
     namespace: z.string().min(1),
     displayName: z.string().optional(),
+    chargingTarget: z.string().optional(),
+    chargingTargetType: z.string().optional(),
     roleBindings: z.array(RoleBindingSchema), // default provider; [] = disabled
     extraProviders: z.array(ExtraProviderInputSchema).default([]),
     // Optional support metadata, persisted as `meta.orchestrate.cloud.sap/*` annotations.

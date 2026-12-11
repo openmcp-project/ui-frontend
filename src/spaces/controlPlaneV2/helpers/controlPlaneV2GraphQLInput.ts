@@ -1,5 +1,7 @@
 import { CoreOpenControlPlaneIoV2alpha1ControlPlane_Input as ManagedControlPlaneV2Input } from '../../../types/__generated__/graphql/graphql.ts';
 import {
+  CHARGING_TARGET_LABEL,
+  CHARGING_TARGET_TYPE_LABEL,
   DISPLAY_NAME_ANNOTATION,
   EGRESS_IP_ENABLED_ANNOTATION,
   SUPPORT_LANDSCAPE_ANNOTATION,
@@ -24,6 +26,14 @@ function toRoleBindingsInput(roleBindings: McpV2Input['roleBindings']) {
   }));
 }
 
+function buildLabels(input: McpV2Input): Record<string, string> | undefined {
+  const labels: Record<string, string> = {};
+  // Preserve explicit empty strings so editing can clear existing charging target values.
+  if (input.chargingTargetType !== undefined) labels[CHARGING_TARGET_TYPE_LABEL] = input.chargingTargetType;
+  if (input.chargingTarget !== undefined) labels[CHARGING_TARGET_LABEL] = input.chargingTarget;
+  return Object.keys(labels).length ? labels : undefined;
+}
+
 // The landscape annotation is always written (even as '') so that selecting "Not Selected"
 // explicitly clears any existing value. Other support annotations are omitted when empty so the
 // gateway leaves any existing (e.g. server-managed) values untouched.
@@ -43,6 +53,7 @@ function buildAnnotations(input: McpV2Input): Record<string, string> | undefined
 
 export function buildMcpV2GraphQLInput(input: McpV2Input): ManagedControlPlaneV2Input {
   const annotations = buildAnnotations(input);
+  const labels = buildLabels(input);
   return {
     apiVersion: 'core.open-control-plane.io/v2alpha1',
     kind: 'ControlPlane',
@@ -50,6 +61,7 @@ export function buildMcpV2GraphQLInput(input: McpV2Input): ManagedControlPlaneV2
       name: input.name,
       namespace: input.namespace,
       ...(annotations ? { annotations } : {}),
+      ...(labels ? { labels } : {}),
     },
     spec: {
       iam: {
@@ -75,19 +87,26 @@ export function buildMcpV2GraphQLInput(input: McpV2Input): ManagedControlPlaneV2
   };
 }
 
-/** Strips empty-string annotation values from a built input before YAML display.
+/** Strips empty-string annotation and label values from a built input before YAML display.
  * Use only for diff/preview — the submission path must keep empty strings to clear server values. */
 export function stripEmptyAnnotations(input: ManagedControlPlaneV2Input): ManagedControlPlaneV2Input {
   const annotations = input.metadata?.annotations;
-  if (!annotations) return input;
-  const kept = Object.fromEntries(Object.entries(annotations).filter(([, v]) => v !== ''));
-  // Destructure annotations out first so the spread below doesn't re-introduce an empty key.
-  const { annotations: _removed, ...metaRest } = input.metadata as Record<string, unknown>;
+  const labelsRaw = input.metadata?.labels;
+
+  const keptAnnotations = annotations
+    ? Object.fromEntries(Object.entries(annotations as Record<string, string>).filter(([, v]) => v !== ''))
+    : null;
+  const keptLabels = labelsRaw
+    ? Object.fromEntries(Object.entries(labelsRaw as Record<string, string>).filter(([, v]) => v !== ''))
+    : null;
+
+  const { annotations: _a, labels: _l, ...metaRest } = input.metadata as Record<string, unknown>;
   return {
     ...input,
     metadata: {
       ...metaRest,
-      ...(Object.keys(kept).length ? { annotations: kept } : {}),
+      ...(keptAnnotations && Object.keys(keptAnnotations).length ? { annotations: keptAnnotations } : {}),
+      ...(keptLabels && Object.keys(keptLabels).length ? { labels: keptLabels } : {}),
     } as typeof input.metadata,
   };
 }

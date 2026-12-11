@@ -216,4 +216,34 @@ describe('buildMcpV2GraphQLInput', () => {
     const result = buildMcpV2GraphQLInput({ ...baseInput, staticEgressIp: false });
     expect(result.metadata).not.toHaveProperty('annotations');
   });
+
+  it('omits the labels key entirely when no charging target is set', () => {
+    const result = buildMcpV2GraphQLInput(baseInput);
+    expect(result.metadata).not.toHaveProperty('labels');
+  });
+
+  it('writes charging target and charging target type as labels', () => {
+    const result = buildMcpV2GraphQLInput({
+      ...baseInput,
+      chargingTarget: 'global-account-id',
+      chargingTargetType: 'btp',
+    });
+    expect(result.metadata?.labels).toEqual({
+      'openmcp.cloud.sap/charging-target': 'global-account-id',
+      'openmcp.cloud.sap/charging-target-type': 'btp',
+    });
+  });
+
+  it('keeps empty charging target labels for clearing on save but omits them from YAML previews', () => {
+    const result = buildMcpV2GraphQLInput({ ...baseInput, chargingTarget: '', chargingTargetType: '' });
+    expect(result.metadata?.labels).toEqual({
+      'openmcp.cloud.sap/charging-target': '',
+      'openmcp.cloud.sap/charging-target-type': '',
+    });
+    expect(stripEmptyAnnotations(result).metadata).not.toHaveProperty('labels');
+    expect(result.metadata?.labels).toEqual({
+      'openmcp.cloud.sap/charging-target': '',
+      'openmcp.cloud.sap/charging-target-type': '',
+    });
+  });
 });

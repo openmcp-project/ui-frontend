@@ -124,10 +124,12 @@ export const SummarizeStepV2: FC<SummarizeStepProps> = ({
               <span className={styles.coloredListItemText}>{t('common.name')}</span>
               <span className={styles.coloredListItemValue}>{rawInput.name}</span>
             </div>
-            <div role="listitem" className={styles.coloredListItem} data-testid="display-name-summary">
-              <span className={styles.coloredListItemText}>{t('common.displayName')}</span>
-              <span className={styles.coloredListItemValue}>{rawInput.displayName}</span>
-            </div>
+            {rawInput.displayName && (
+              <div role="listitem" className={styles.coloredListItem} data-testid="display-name-summary">
+                <span className={styles.coloredListItemText}>{t('common.displayName')}</span>
+                <span className={styles.coloredListItemValue}>{rawInput.displayName}</span>
+              </div>
+            )}
             <div role="listitem" className={styles.coloredListItem}>
               <span className={styles.coloredListItemText}>{t('common.namespace')}</span>
               <span className={styles.coloredListItemValue}>{rawInput.namespace}</span>

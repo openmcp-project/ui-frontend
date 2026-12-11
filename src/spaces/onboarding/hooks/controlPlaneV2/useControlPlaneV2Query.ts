@@ -21,6 +21,7 @@ export const GET_MCP_V2_QUERY = graphql(`
             name
             namespace
             annotations
+            labels
             creationTimestamp
             deletionTimestamp
           }

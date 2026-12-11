@@ -4,7 +4,7 @@ import { ManagedControlPlaneV2 } from '../../onboarding/types/ControlPlane.ts';
 
 function makeControlPlane(spec: ManagedControlPlaneV2['spec']): ManagedControlPlaneV2 {
   return {
-    metadata: { name: 'my-mcp', namespace: 'project-x--ws-y', creationTimestamp: '', annotations: {} },
+    metadata: { name: 'my-mcp', namespace: 'project-x--ws-y', creationTimestamp: '', annotations: {}, labels: {} },
     spec,
   };
 }
