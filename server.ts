@@ -14,6 +14,7 @@ import { injectDynatraceTag } from './server/telemetry/client-injection/dynatrac
 import { injectMatomoTag } from './server/telemetry/client-injection/matomo.js';
 import serverTelemetryPlugin from './server/telemetry/telemetry.js';
 import errorHandlerPlugin from './server/plugins/error-handler.js';
+import { telemetryLoggerOptions } from './server/telemetry/auth-secrets.js';
 const { DYNATRACE_SCRIPT_URL, MATOMO_URL, MATOMO_SITE_ID } = process.env;
 if (DYNATRACE_SCRIPT_URL) {
   injectDynatraceTag(DYNATRACE_SCRIPT_URL);
@@ -51,7 +52,7 @@ if (
 }
 
 const fastify = Fastify({
-  logger: true,
+  logger: telemetryLoggerOptions,
   connectionTimeout: 30_000,
   requestTimeout: 30_000,
 });

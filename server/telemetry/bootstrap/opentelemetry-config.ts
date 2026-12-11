@@ -4,13 +4,14 @@ import { resourceFromAttributes, emptyResource, defaultResource, type Resource }
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { BatchSpanProcessor, type SpanExporter } from '@opentelemetry/sdk-trace-base';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-proto';
 import { MeterProvider, PeriodicExportingMetricReader, AggregationTemporality } from '@opentelemetry/sdk-metrics';
 import { FastifyInstrumentation } from '@opentelemetry/instrumentation-fastify';
 import { UndiciInstrumentation } from '@opentelemetry/instrumentation-undici';
 import { diag, DiagConsoleLogger, DiagLogLevel } from '@opentelemetry/api';
+import { sanitizedUndiciUrl, sanitizeOtelSpan } from '../auth-secrets.js';
 
 interface OpenTelemetryConfig {
   endpoint: string;
@@ -86,6 +87,7 @@ export function initializeOpenTelemetry(config: OpenTelemetryConfig): boolean {
     instrumentations: [
       new FastifyInstrumentation(),
       new UndiciInstrumentation({
+        startSpanHook: sanitizedUndiciUrl,
         ignoreRequestHook: (request) => {
           // Ignore OTLP export requests to avoid recursion
           const url = request.origin || '';
@@ -118,7 +120,12 @@ export function initializeOpenTelemetry(config: OpenTelemetryConfig): boolean {
     },
   });
 
-  const spanProcessor = new BatchSpanProcessor(traceExporter);
+  const sanitizedExporter: SpanExporter = {
+    export: (spans, callback) => traceExporter.export(spans.map(sanitizeOtelSpan), callback),
+    forceFlush: () => traceExporter.forceFlush(),
+    shutdown: () => traceExporter.shutdown(),
+  };
+  const spanProcessor = new BatchSpanProcessor(sanitizedExporter);
 
   tracerProvider = new NodeTracerProvider({
     resource: resource,
