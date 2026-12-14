@@ -168,6 +168,24 @@ const flat = typescriptEslint.config(
       'unicode-bom': ['warn', 'never'],
       'use-isnan': 'warn',
       'valid-typeof': 'warn',
+      'no-restricted-imports': [
+        'warn',
+        {
+          paths: [
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Wizard', 'WizardStep', 'WizardDomRef'],
+              message:
+                'Use CustomWizard / CustomWizardStep from src/components/Ui/CustomWizard/ instead of UI5 Wizard primitives.',
+            },
+            {
+              name: '@ui5/webcomponents-fiori/dist/Wizard.js',
+              message:
+                'Use CustomWizard / CustomWizardStep from src/components/Ui/CustomWizard/ instead of UI5 Wizard primitives.',
+            },
+          ],
+        },
+      ],
       'no-restricted-properties': [
         'error',
         {

@@ -583,7 +583,7 @@ export default function ControlPlanePageV2({ useInheritedSupportInfo = _useInher
     mcp?.metadata?.annotations && typeof mcp.metadata.annotations === 'object'
       ? (mcp.metadata.annotations as Record<string, string | undefined>)[DISPLAY_NAME_ANNOTATION]
       : undefined;
-  useDocumentTitle(displayName ?? controlPlaneName);
+  useDocumentTitle(displayName || controlPlaneName);
 
   const roleBindings = useMemo(() => flattenOidcRoleBindings(mcp?.spec?.iam?.oidc), [mcp?.spec?.iam?.oidc]);
   const egressIp = useMemo(
@@ -702,7 +702,7 @@ export default function ControlPlanePageV2({ useInheritedSupportInfo = _useInher
               mode="IconTabBar"
               titleArea={
                 <ObjectPageTitle
-                  header={displayName ?? controlPlaneName}
+                  header={displayName || controlPlaneName}
                   subHeader={t('Entities.ManagedControlPlane')}
                   breadcrumbs={showBreadcrumbs ? <BreadcrumbFeedbackHeader /> : undefined}
                   //TODO: actionBar should use Toolbar and ToolbarButton for consistent design

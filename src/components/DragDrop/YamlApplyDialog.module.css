@@ -54,6 +54,15 @@
   overflow: hidden;
 }
 
+.resourceTabs {
+  flex: none;
+}
+
+.editorActions {
+  padding: 0.25rem 0.5rem 0;
+  flex: none;
+}
+
 .editorWrapper {
   flex: 1;
   min-height: 0;

@@ -9,15 +9,20 @@ import '@ui5/webcomponents-icons/dist/cloud';
 import '@ui5/webcomponents-icons/dist/org-chart';
 import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/copy';
+import '@ui5/webcomponents-icons/dist/download';
 import {
   Bar,
   BusyIndicator,
   Button,
   Dialog,
+  FlexBox,
   Icon,
   MessageStrip,
   ObjectStatus,
   ProgressIndicator,
+  Tab,
+  TabContainer,
   Text,
 } from '@ui5/webcomponents-react';
 import { useApolloClient } from '@apollo/client/react';
@@ -50,6 +55,8 @@ import {
   resourceIdentity,
 } from '../../hooks/useYamlApplyResource';
 import styles from './YamlApplyDialog.module.css';
+import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
+import { downloadYamlFile } from '../Yaml/downloadYamlFile.ts';
 
 type ItemState = 'checking' | 'idle' | 'unsupported' | 'applying';
 type ItemStatus = 'pending' | 'applied' | 'failed';
@@ -102,6 +109,7 @@ const YamlApplyDialogInner: FC<InnerProps> = ({
   const { t } = useTranslation();
   const apolloClient = useApolloClient();
   const telemetry = useTelemetry();
+  const { copyToClipboard } = useCopyToClipboard();
 
   const isCpTarget = targetApiConfig !== null;
 
@@ -927,6 +935,32 @@ const YamlApplyDialogInner: FC<InnerProps> = ({
               {rail}
 
               <div className={styles.editMain}>
+                <FlexBox justifyContent="End" gap={8} className={styles.editorActions}>
+                  <Button design="Transparent" icon="copy" onClick={() => copyToClipboard(currentYaml)}>
+                    {t('buttons.copy')}
+                  </Button>
+                  <Button
+                    design="Transparent"
+                    icon="download"
+                    onClick={() =>
+                      downloadYamlFile(currentYaml, `${currentResource.kind}-${currentResource.metadata.name}`)
+                    }
+                  >
+                    {t('buttons.download')}
+                  </Button>
+                </FlexBox>
+                <TabContainer
+                  collapsed
+                  className={styles.resourceTabs}
+                  onTabSelect={(e) => {
+                    const idx = Number(e.detail.tab.dataset.tabIndex);
+                    jumpToIndex(idx);
+                  }}
+                >
+                  {resources.map((r, i) => (
+                    <Tab key={ids[i]} data-tab-index={i} selected={i === currentIndex} text={r.kind} />
+                  ))}
+                </TabContainer>
                 {addError && (
                   <MessageStrip
                     design="Negative"

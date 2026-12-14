@@ -383,18 +383,6 @@ export function ControlPlaneListWorkspaceGridTile({
                     link: mcpCreationGuide,
                     buttonText: t('IllustratedBanner.helpButton'),
                   }}
-                  button={
-                    <Button
-                      className={styles.createButton}
-                      icon={'add'}
-                      design={'Emphasized'}
-                      onClick={() => {
-                        setIsCreateManagedControlPlaneWizardOpenV2(true);
-                      }}
-                    >
-                      {t('ControlPlaneListToolbar.createNewControlPlane')}
-                    </Button>
-                  }
                 />
               ) : (
                 <div className={styles.wrapper}>

@@ -1,13 +1,14 @@
-.formLayout {
+.fields {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  padding: 1rem 0;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
 }
 
-.column {
-  flex: 1;
-  min-width: 16rem;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .affixRow {

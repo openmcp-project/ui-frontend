@@ -1,5 +1,5 @@
 import '@ui5/webcomponents-icons/dist/globe';
-import { CheckBox, CheckBoxDomRef, FlexBox, Icon, Text, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { CheckBox, CheckBoxDomRef, FlexBox, Icon, MessageStrip, Text, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './StaticEgressIpCheckBox.module.css';
@@ -26,7 +26,13 @@ export const StaticEgressIpCheckBox: FC<StaticEgressIpCheckBoxProps> = ({ checke
           onChange={(e: Ui5CustomEvent<CheckBoxDomRef>) => onChange(e.target.checked)}
         />
       </FlexBox>
-      <Text className={styles.hint}>{locked ? t('StaticEgressIp.lockedHint') : t('StaticEgressIp.checkboxHint')}</Text>
+      {locked ? (
+        <Text className={styles.hint}>{t('StaticEgressIp.lockedHint')}</Text>
+      ) : (
+        <MessageStrip design="Critical" hideCloseButton className={styles.warningStrip}>
+          {t('StaticEgressIp.checkboxHint')}
+        </MessageStrip>
+      )}
     </div>
   );
 };

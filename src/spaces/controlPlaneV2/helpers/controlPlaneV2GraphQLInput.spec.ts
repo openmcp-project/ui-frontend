@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildMcpV2GraphQLInput } from './controlPlaneV2GraphQLInput.ts';
+import { buildMcpV2GraphQLInput, stripEmptyAnnotations } from './controlPlaneV2GraphQLInput.ts';
 import { McpV2Input } from '../../mcp/schemas/mcpV2Input.schema.ts';
 
 const baseInput: McpV2Input = {
@@ -15,6 +15,20 @@ const baseInput: McpV2Input = {
 };
 
 describe('buildMcpV2GraphQLInput', () => {
+  it('persists the display name as an annotation without changing the resource name', () => {
+    const result = buildMcpV2GraphQLInput({ ...baseInput, displayName: 'My Control Plane' });
+    expect(result.metadata?.name).toBe('my-mcp');
+    expect(result.metadata?.annotations).toEqual({ 'openmcp.cloud/display-name': 'My Control Plane' });
+    expect(stripEmptyAnnotations(result).metadata?.annotations).toEqual(result.metadata?.annotations);
+  });
+
+  it('keeps an empty display name for clearing on save but omits it from YAML previews', () => {
+    const result = buildMcpV2GraphQLInput({ ...baseInput, displayName: '' });
+    expect(result.metadata?.annotations).toEqual({ 'openmcp.cloud/display-name': '' });
+    expect(stripEmptyAnnotations(result).metadata).not.toHaveProperty('annotations');
+    expect(result.metadata?.annotations).toEqual({ 'openmcp.cloud/display-name': '' });
+  });
+
   it('builds the correct apiVersion/kind/metadata', () => {
     const result = buildMcpV2GraphQLInput(baseInput);
     expect(result.apiVersion).toBe('core.open-control-plane.io/v2alpha1');
@@ -201,5 +215,35 @@ describe('buildMcpV2GraphQLInput', () => {
   it('omits the static egress IP annotation when not opted in', () => {
     const result = buildMcpV2GraphQLInput({ ...baseInput, staticEgressIp: false });
     expect(result.metadata).not.toHaveProperty('annotations');
+  });
+
+  it('omits the labels key entirely when no charging target is set', () => {
+    const result = buildMcpV2GraphQLInput(baseInput);
+    expect(result.metadata).not.toHaveProperty('labels');
+  });
+
+  it('writes charging target and charging target type as labels', () => {
+    const result = buildMcpV2GraphQLInput({
+      ...baseInput,
+      chargingTarget: 'global-account-id',
+      chargingTargetType: 'btp',
+    });
+    expect(result.metadata?.labels).toEqual({
+      'openmcp.cloud.sap/charging-target': 'global-account-id',
+      'openmcp.cloud.sap/charging-target-type': 'btp',
+    });
+  });
+
+  it('keeps empty charging target labels for clearing on save but omits them from YAML previews', () => {
+    const result = buildMcpV2GraphQLInput({ ...baseInput, chargingTarget: '', chargingTargetType: '' });
+    expect(result.metadata?.labels).toEqual({
+      'openmcp.cloud.sap/charging-target': '',
+      'openmcp.cloud.sap/charging-target-type': '',
+    });
+    expect(stripEmptyAnnotations(result).metadata).not.toHaveProperty('labels');
+    expect(result.metadata?.labels).toEqual({
+      'openmcp.cloud.sap/charging-target': '',
+      'openmcp.cloud.sap/charging-target-type': '',
+    });
   });
 });

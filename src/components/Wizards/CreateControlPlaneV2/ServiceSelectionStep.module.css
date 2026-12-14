@@ -77,14 +77,14 @@
 
 .updateHintMinor {
   font-size: 0.75rem;
-  color: #f0ab00;
+  color: var(--sapCriticalColor, #e9730c);
   white-space: nowrap;
   cursor: default;
 }
 
 .updateHintMajor {
   font-size: 0.75rem;
-  color: #f97316;
+  color: var(--sapNegativeColor, #bb0000);
   white-space: nowrap;
   cursor: default;
 }

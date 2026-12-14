@@ -52,6 +52,30 @@
   width: 100%;
 }
 
+.viewContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.viewActions {
+  padding: 0.25rem 0.5rem 0;
+  flex: none;
+}
+
+.viewTabs {
+  flex: none;
+}
+
+.viewEditor {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}
+
 .successContainer {
   gap: 1rem;
   padding: 1rem;
