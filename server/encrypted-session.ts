@@ -3,6 +3,7 @@ import secureSession from '@fastify/secure-session';
 import fastifySession from '@fastify/session';
 import fp from 'fastify-plugin';
 import crypto from 'node:crypto';
+import { ExpectedAuthError } from './auth/errors.js';
 
 const isLocalDev = process.argv.includes('--local-dev');
 
@@ -26,9 +27,71 @@ export const COOKIE_OPTIONS = isLocalDev
   ? { path: '/', httpOnly: true, sameSite: 'Lax', secure: false }
   : { path: '/', httpOnly: true, sameSite: 'None', partitioned: true, secure: true };
 
+export interface EncryptedSessionData {
+  get(key: string): unknown;
+  set(key: string, value: unknown): void;
+  delete(key: string): void;
+  clear(): void;
+}
+
+type MutationOptions = { regenerate?: boolean; destroy?: boolean };
+const responseSessionLock = Symbol('responseSessionLock');
+
 // @ts-ignore
 async function encryptedSession(fastify) {
   const { COOKIE_SECRET, SESSION_SECRET } = fastify.config;
+  const mutations = new Map<string, Promise<void>>();
+
+  async function lock(sessionId: string) {
+    const previous = mutations.get(sessionId);
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    mutations.set(sessionId, current);
+    await previous;
+    return () => {
+      release();
+      if (mutations.get(sessionId) === current) mutations.delete(sessionId);
+    };
+  }
+
+  // Run before the session plugins can save or emit cookies from an obsolete request snapshot.
+  fastify.addHook('onSend', async (request: any, reply: any) => {
+    const session = request.session;
+    if (!session?.sessionId || request[responseSessionLock]) return;
+    const secureCookie = request[ENCRYPTED_COOKIE_REQUEST_DECORATOR];
+    if (
+      request.cookies?.[SESSION_COOKIE_NAME] &&
+      request.cookies[SESSION_COOKIE_NAME] !== session.encryptedSessionId &&
+      !session.isSaved() &&
+      !session.isModified()
+    ) {
+      // Fastify otherwise emits a deletion cookie even for an unmodified replacement session.
+      discardRequestSession(request);
+      return;
+    }
+    if (!session.isSaved() && !session.isModified() && !secureCookie?.changed) return;
+    const release = await lock(session.sessionId);
+    try {
+      if (session.get('encryptedStore') && !(await readStoredSession(request))) discardRequestSession(request);
+      const releaseResponse = () => {
+        reply.raw.off('close', releaseResponse);
+        request[responseSessionLock] = undefined;
+        release();
+      };
+      request[responseSessionLock] = releaseResponse;
+      reply.raw.once('close', releaseResponse);
+      if (reply.raw.destroyed) releaseResponse();
+    } catch (error) {
+      release();
+      throw error;
+    }
+  });
+  fastify.addHook('onResponse', async (request: any) => {
+    request[responseSessionLock]?.();
+    request[responseSessionLock] = undefined;
+  });
 
   await fastify.register(fastifyCookie);
 
@@ -52,7 +115,7 @@ async function encryptedSession(fastify) {
 
   await fastify.decorateRequest(REQUEST_DECORATOR, {
     getter() {
-      return createStore(this);
+      return createStore(this, lock);
     },
   });
 }
@@ -60,88 +123,106 @@ async function encryptedSession(fastify) {
 export default fp(encryptedSession);
 
 // @ts-ignore
-function createStore(request) {
-  let unencryptedStore = {}; // Private variable
-
-  //read previous values
-  let userEncryptionKey = getUserEncryptionKeyFromUserCookie(request);
-  if (!userEncryptionKey) {
-    request.log.info({ plugin: 'encrypted-session' }, 'user-side encryption key not found, creating new one');
-
-    userEncryptionKey = generateSecureEncryptionKey().toString('base64');
-    setUserEncryptionKeyIntoUserCookie(request, userEncryptionKey);
-  }
-
-  const loadedEncryptionKey = Buffer.from(userEncryptionKey, 'base64');
-  let currentEncryptionKey = loadedEncryptionKey;
-  const encryptedStore = request.session.get('encryptedStore');
-  if (encryptedStore) {
+function createStore(request, lock: (sessionId: string) => Promise<() => void>) {
+  // The callback is synchronous so upstream I/O cannot block an account switch.
+  async function mutate<T>(change: (session: EncryptedSessionData) => T, options: MutationOptions = {}): Promise<T> {
+    const originalSession = request.session;
+    if (!originalSession) throw expiredSession();
+    const release = await lock(originalSession.sessionId);
     try {
-      const { cipherText, iv, tag } = encryptedStore;
-
-      const decryptedCypherText = decryptSymetric(cipherText, iv, tag, currentEncryptionKey);
-      const decryptedStore = JSON.parse(decryptedCypherText);
-      unencryptedStore = decryptedStore;
-    } catch (error) {
-      request.log.error({ plugin: 'encrypted-session' }, 'Failed to parse encrypted session store', error);
+      // Every request has its own Fastify snapshot. A destroyed ID must never be recreated.
+      const stored = await readStoredSession(request);
+      if (!stored && originalSession.get('encryptedStore')) {
+        discardRequestSession(request);
+        throw expiredSession();
+      }
+      if (stored) await request.session.reload();
+      const data = readSessionData(request);
+      let changed = false;
+      const result = change({
+        get: (key) => data[key],
+        set: (key, value) => {
+          data[key] = value;
+          changed = true;
+        },
+        delete: (key) => {
+          if (Object.hasOwn(data, key)) {
+            delete data[key];
+            changed = true;
+          }
+        },
+        clear: () => {
+          const keys = Object.keys(data);
+          if (keys.length > 0) {
+            for (const key of keys) delete data[key];
+            changed = true;
+          }
+        },
+      });
+      if (options.destroy) {
+        await request.session.destroy();
+        return result;
+      }
+      if (!changed && !options.regenerate) return result;
+      let encryptionKey = getUserEncryptionKeyFromUserCookie(request);
+      if (options.regenerate) await request.session.regenerate();
+      if (!encryptionKey || options.regenerate) {
+        encryptionKey = generateSecureEncryptionKey().toString('base64');
+        setUserEncryptionKeyIntoUserCookie(request, encryptionKey);
+      }
+      request.session.set(
+        'encryptedStore',
+        encryptSymetric(JSON.stringify(data), Buffer.from(encryptionKey, 'base64')),
+      );
+      await request.session.save();
+      return result;
+    } finally {
+      release();
     }
-  } else {
-    // we could not parse the encrypted store, so we create a new one and it would overwrite the previously stored store.
-    request.log.info({ plugin: 'encrypted-session' }, 'No encrypted store found, creating new empty store');
-  }
-
-  async function save() {
-    const stringifiedData = JSON.stringify(unencryptedStore);
-    const { cipherText, iv, tag } = encryptSymetric(stringifiedData, currentEncryptionKey);
-
-    request.session.set('encryptedStore', {
-      cipherText,
-      iv,
-      tag,
-    });
-    await request.session.save();
-    request.log.info('store encrypted and set into request.session.encryptedStore');
   }
 
   return {
-    // @ts-ignore
-    async set(key, value) {
-      // @ts-ignore
-      unencryptedStore[key] = value;
-      await save();
-    },
-    // @ts-ignore
-    get(key) {
-      // @ts-ignore
-      return unencryptedStore[key];
-    },
-    // @ts-ignore
-    async delete(key) {
-      // @ts-ignore
-      delete unencryptedStore[key];
-      await save();
-    },
-    async clear() {
-      unencryptedStore = {}; // Clear all data
-      await save();
-    },
-    async regenerate() {
-      const preservedStore = { ...unencryptedStore };
-
-      // New session ID
-      await request.session.regenerate();
-
-      // New encryption key
-      const newKey = generateSecureEncryptionKey();
-      userEncryptionKey = newKey.toString('base64');
-      currentEncryptionKey = Buffer.from(userEncryptionKey, 'base64');
-      setUserEncryptionKeyIntoUserCookie(request, newKey);
-
-      // Re-encrypt preserved data into new session
-      unencryptedStore = preservedStore;
-      await save();
-    },
+    get: (key: string) => readSessionData(request)[key],
+    set: (key: string, value: unknown) => mutate((session) => session.set(key, value)),
+    delete: (key: string) => mutate((session) => session.delete(key)),
+    clear: () => mutate((session) => session.clear()),
+    regenerate: () => mutate(() => {}, { regenerate: true }),
+    mutate,
   };
+}
+
+function expiredSession() {
+  return new ExpectedAuthError('The original session is no longer active.', {
+    code: 'session_expired',
+    statusCode: 401,
+    publicMessage: 'Session expired.',
+  });
+}
+
+function discardRequestSession(request: any) {
+  request.session = null;
+  request[ENCRYPTED_COOKIE_REQUEST_DECORATOR].changed = false;
+}
+
+function readStoredSession(request: any): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    request.sessionStore.get(request.session.sessionId, (error: unknown, session: unknown) => {
+      if (error) reject(error);
+      else resolve(session);
+    });
+  });
+}
+
+function readSessionData(request: any): Record<string, unknown> {
+  const key = getUserEncryptionKeyFromUserCookie(request);
+  const encrypted = request.session?.get('encryptedStore');
+  if (!key || !encrypted) return {};
+  try {
+    return JSON.parse(decryptSymetric(encrypted.cipherText, encrypted.iv, encrypted.tag, Buffer.from(key, 'base64')));
+  } catch {
+    request.log.error({ plugin: 'encrypted-session' }, 'Failed to parse encrypted session store');
+    return {};
+  }
 }
 
 // @ts-ignore

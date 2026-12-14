@@ -38,4 +38,23 @@ describe('createTokenRefreshCoordinator', () => {
     expect(await b).toBe(true);
     expect(fn).toHaveBeenCalledTimes(1);
   });
+
+  it('preserves a classified refresh outcome for concurrent consumers', async () => {
+    const { registerRefreshFn, refreshToken } = createTokenRefreshCoordinator<boolean | 'onboarding'>(
+      'test-classified',
+      true,
+    );
+    expect(await refreshToken()).toBe(true);
+    let complete!: (result: 'onboarding') => void;
+    const fn = vi.fn(() => new Promise<'onboarding'>((resolve) => (complete = resolve)));
+    registerRefreshFn(fn);
+
+    const first = refreshToken(true);
+    const second = refreshToken(true);
+    complete('onboarding');
+
+    expect(await first).toBe('onboarding');
+    expect(await second).toBe('onboarding');
+    expect(fn).toHaveBeenCalledExactlyOnceWith(true);
+  });
 });

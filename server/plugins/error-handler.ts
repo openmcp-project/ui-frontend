@@ -27,7 +27,7 @@ const errorHandlerPlugin: FastifyPluginAsync = async (fastify) => {
         request.log.info(context, error.message);
       }
 
-      return reply.code(error.statusCode).send({ error: error.publicMessage });
+      return reply.code(error.statusCode).send({ error: error.publicMessage, code: error.code });
     }
 
     // Preserve Fastify validation errors and deliberate 4xx responses from

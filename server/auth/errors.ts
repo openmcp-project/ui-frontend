@@ -62,11 +62,31 @@ export class AuthConfigurationError extends ApplicationError {
 
 export type OAuthOperation = 'refresh' | 'token_exchange';
 
+function safeOAuthErrorCode(value: string): string {
+  return [
+    'invalid_request',
+    'invalid_client',
+    'invalid_grant',
+    'unauthorized_client',
+    'unsupported_grant_type',
+    'unsupported_response_type',
+    'invalid_scope',
+    'access_denied',
+    'login_required',
+    'consent_required',
+    'interaction_required',
+    'server_error',
+    'temporarily_unavailable',
+  ].includes(value)
+    ? value
+    : 'unrecognized_error';
+}
+
 const parseOAuthErrorCode = (responseBody: string): string | undefined => {
   try {
     const parsed = JSON.parse(responseBody) as unknown;
     if (typeof parsed === 'object' && parsed !== null && 'error' in parsed && typeof parsed.error === 'string') {
-      return parsed.error;
+      return safeOAuthErrorCode(parsed.error);
     }
   } catch {
     // A non-JSON response is classified as an invalid upstream response below.
@@ -126,7 +146,8 @@ export const createOAuthEndpointError = (
   });
 };
 
-export const createOAuthAuthorizationError = (oauthError: string): ApplicationError => {
+export const createOAuthAuthorizationError = (rawOAuthError: string): ApplicationError => {
+  const oauthError = safeOAuthErrorCode(rawOAuthError);
   const context = { operation: 'authorization', oauthError };
 
   if (['access_denied', 'login_required', 'consent_required', 'interaction_required'].includes(oauthError)) {
@@ -150,6 +171,17 @@ export const createOAuthAuthorizationError = (oauthError: string): ApplicationEr
     code: 'oauth_authorization_configuration_failure',
     context,
   });
+};
+
+export const getAuthorizationDeniedError = (error: unknown): string | undefined => {
+  if (!(error instanceof ExpectedAuthError) || error.code !== 'authorization_denied') return undefined;
+  return typeof error.context?.oauthError === 'string' ? error.context.oauthError : error.code;
+};
+
+export const buildAuthErrorRedirectUrl = (postLoginRedirect: string, oauthError: string): string => {
+  const url = new URL(postLoginRedirect);
+  url.searchParams.set('authError', oauthError);
+  return url.toString();
 };
 
 export const createMcpConfigurationFetchError = (upstreamStatus: number): ApplicationError => {
