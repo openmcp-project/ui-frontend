@@ -100,10 +100,12 @@ function mountTile({
   isExpanded = false,
   onToggle = cy.stub(),
   deleteWorkspace = fakeUseDeleteWorkspace,
+  mcpsQuery = fakeUseMCPsListQuery,
 }: {
   isExpanded?: boolean;
   onToggle?: () => void;
   deleteWorkspace?: typeof fakeUseDeleteWorkspace;
+  mcpsQuery?: typeof useMcpsQuery;
 } = {}) {
   cy.mount(
     <MockedProvider mocks={[]}>
@@ -115,7 +117,7 @@ function mountTile({
                 workspace={workspace}
                 projectName="some-project"
                 isExpanded={isExpanded}
-                useMcpsQuery={fakeUseMCPsListQuery}
+                useMcpsQuery={mcpsQuery}
                 useDeleteWorkspace={deleteWorkspace}
                 useAuthOnboardingHook={fakeUseAuthOnboarding}
                 onToggleExpanded={onToggle}
@@ -227,6 +229,23 @@ describe('ControlPlaneListWorkspaceGridTile', () => {
 
   it('shows the Create Control Plane button in the header when workspace is populated', () => {
     mountTile({ isExpanded: true });
+    cy.get('[data-testid="create-control-plane-button"]').should('exist');
+  });
+
+  it('does not show an Add Control Plane button beneath the empty-workspace message', () => {
+    mountTile({
+      isExpanded: true,
+      mcpsQuery: () => ({
+        data: [],
+        error: undefined,
+        isPending: false,
+        isReadyForSubscriptions: true,
+      }),
+    });
+
+    cy.get('ui5-illustrated-message').should('have.prop', 'titleText', 'No Control Planes found');
+    cy.get('ui5-illustrated-message').parent().find('ui5-button[icon="add"]').should('not.exist');
+    cy.get('ui5-illustrated-message').parent().contains('Help').should('exist');
     cy.get('[data-testid="create-control-plane-button"]').should('exist');
   });
 
