@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { BusyIndicator, Dialog } from '@ui5/webcomponents-react';
 import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
+import styles from './DialogLoading.module.css';
 import { extractErrorMessage } from '../../lib/api/error.ts';
 import { CreateProjectWorkspaceDialog, OnCreatePayload, Step } from './CreateProjectWorkspaceDialog.tsx';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +41,8 @@ function EditWorkspaceForm({
     register,
     handleSubmit,
     setValue,
-    formState: { errors },
+    trigger,
+    formState: { errors, isDirty },
   } = useProjectForm({
     name: workspaceData.name,
     displayName: workspaceData.displayName,
@@ -54,6 +56,10 @@ function EditWorkspaceForm({
   } as CreateDialogProps);
   const members = useWatch({ control, name: 'members' });
 
+  useEffect(() => {
+    void trigger();
+  }, [trigger]);
+
   return (
     <CreateProjectWorkspaceDialog
       isOpen={isOpen}
@@ -64,6 +70,7 @@ function EditWorkspaceForm({
       form={{ register, errors, setValue, watch, handleSubmit }}
       type={'workspace'}
       isEditMode
+      isDirty={isDirty}
       isLoading={isLoading}
       isMetadataValid={!errors.name && !errors.chargingTarget}
       projectName={projectName}
@@ -151,15 +158,7 @@ export function EditWorkspaceDialogContainer({
   return (
     <>
       <Dialog open={showBusy} headerText={t('EditWorkspaceDialog.title')}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '10rem',
-            padding: '2rem',
-          }}
-        >
+        <div className={styles.content}>
           <BusyIndicator active delay={0} />
         </div>
       </Dialog>

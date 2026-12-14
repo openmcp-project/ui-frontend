@@ -86,7 +86,7 @@ describe('buildRoleBindingsForProviderMembers', () => {
       },
     ];
     const controlPlane: ManagedControlPlaneV2 = {
-      metadata: { name: 'my-mcp', namespace: 'project-x--ws-y', creationTimestamp: '', annotations: {} },
+      metadata: { name: 'my-mcp', namespace: 'project-x--ws-y', creationTimestamp: '', annotations: {}, labels: {} },
       spec: { iam: { oidc: { defaultProvider: { roleBindings }, extraProviders: [] } } },
     };
     const { members } = extractMcpV2FormState(controlPlane);

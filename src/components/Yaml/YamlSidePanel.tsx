@@ -1,12 +1,14 @@
 import {
+  Button,
   CheckBox,
   FlexBox,
   Panel,
+  Tab,
+  TabContainer,
+  Title,
   Toolbar,
   ToolbarButton,
   ToolbarSpacer,
-  Button,
-  Title,
 } from '@ui5/webcomponents-react';
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
 import { useTranslation } from 'react-i18next';
@@ -82,8 +84,8 @@ export function YamlSidePanel({ resource, filename, onApply, isEdit, toolbarCont
 
   const importantCheckbox = (
     <CheckBox
-      text={t('yaml.showOnlyImportant')}
       checked={showOnlyImportantData}
+      text={t('yaml.showOnlyImportant')}
       onChange={() => setShowOnlyImportantData(!showOnlyImportantData)}
     />
   );
@@ -109,7 +111,35 @@ export function YamlSidePanel({ resource, filename, onApply, isEdit, toolbarCont
       >
         <div className={styles.content}>
           {!isEdit && mode === 'edit' && (
-            <YamlBlock value={yamlStringToDisplay} filename={filename} size="fill" extraActions={importantCheckbox} />
+            <div className={styles.viewContent}>
+              <FlexBox alignItems="Center" justifyContent="SpaceBetween" className={styles.viewActions}>
+                {importantCheckbox}
+                <FlexBox gap={8}>
+                  <Button
+                    design="Transparent"
+                    icon="copy"
+                    data-testid="yaml-copy-button"
+                    onClick={() => copyToClipboard(yamlStringToDisplay)}
+                  >
+                    {t('buttons.copy')}
+                  </Button>
+                  <Button
+                    design="Transparent"
+                    icon="download"
+                    data-testid="yaml-download-button"
+                    onClick={handleDownloadClick}
+                  >
+                    {t('buttons.download')}
+                  </Button>
+                </FlexBox>
+              </FlexBox>
+              <TabContainer collapsed className={styles.viewTabs}>
+                <Tab selected text={kind || filename} />
+              </TabContainer>
+              <div className={styles.viewEditor}>
+                <YamlBlock actions={[]} filename={filename} size="fill" value={yamlStringToDisplay} />
+              </div>
+            </div>
           )}
           {isEdit && mode === 'success' && (
             <FlexBox direction="Column" className={styles.successContainer}>

@@ -2451,6 +2451,7 @@ export type GetMcPv2Query = {
           name: string | null;
           namespace: string | null;
           annotations: unknown;
+          labels: unknown;
           creationTimestamp: string | null;
           deletionTimestamp: string | null;
         } | null;
@@ -7299,6 +7300,7 @@ export const GetMcPv2Document = {
                                   { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                                   { kind: 'Field', name: { kind: 'Name', value: 'namespace' } },
                                   { kind: 'Field', name: { kind: 'Name', value: 'annotations' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'labels' } },
                                   { kind: 'Field', name: { kind: 'Name', value: 'creationTimestamp' } },
                                   { kind: 'Field', name: { kind: 'Name', value: 'deletionTimestamp' } },
                                 ],

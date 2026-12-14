@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { BusyIndicator, Dialog } from '@ui5/webcomponents-react';
 import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
+import styles from './DialogLoading.module.css';
 import { extractErrorMessage } from '../../lib/api/error.ts';
 import { CreateProjectWorkspaceDialog, OnCreatePayload, Step } from './CreateProjectWorkspaceDialog.tsx';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +37,7 @@ function EditProjectForm({
     handleSubmit,
     setValue,
     trigger,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useProjectForm({
     name: projectData.name,
     displayName: projectData.displayName,
@@ -64,6 +65,7 @@ function EditProjectForm({
       form={{ register, errors, setValue, watch, handleSubmit }}
       type={'project'}
       isEditMode
+      isDirty={isDirty}
       isMetadataValid={!errors.name && !errors.chargingTarget}
       initialStep={initialStep}
       onCreate={handleSubmit(onUpdate)}
@@ -121,15 +123,7 @@ export function EditProjectDialogContainer({
   return (
     <>
       <Dialog open={showBusy} headerText={t('EditProjectDialog.title')}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            minHeight: '10rem',
-            padding: '2rem',
-          }}
-        >
+        <div className={styles.content}>
           <BusyIndicator active delay={0} />
         </div>
       </Dialog>

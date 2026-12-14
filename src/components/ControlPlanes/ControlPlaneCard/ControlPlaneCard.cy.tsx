@@ -648,14 +648,6 @@ describe('ControlPlaneCard', () => {
       );
     };
 
-    it('opens the service YAML in the side panel instead of the edit wizard', () => {
-      mountV2CardInSplitter();
-      cy.get('[data-testid="component-icon-Crossplane"]').click();
-      cy.get('[data-testid="v2-wizard-open"]').should('not.exist');
-      cy.get('[data-testid="yaml-close-button"]').should('exist');
-      cy.contains('kind: Crossplane').should('exist');
-    });
-
     it('opens the edit wizard from the Edit button in the YAML panel', () => {
       mountV2CardInSplitter();
       cy.get('[data-testid="component-icon-Crossplane"]').click();

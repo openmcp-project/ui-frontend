@@ -1,6 +1,8 @@
 .container {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
   border: 1px solid var(--sapList_BorderColor);
   border-radius: 0.5rem;
   overflow: hidden;
@@ -13,12 +15,12 @@
 
 .actions {
   padding: 0.25rem 0.5rem 0;
+  flex: none;
 }
 
 .content {
-  /* Monaco needs a definite height; the extra 6rem accounts for the container's
-     own frame (border, tabs, action bar) on top of the wizard chrome. */
-  height: calc(100vh - var(--wizard-chrome-height) - 6rem);
-  min-height: 16rem;
+  flex: 1;
+  overflow: hidden;
   position: relative;
+  min-height: 16rem;
 }
