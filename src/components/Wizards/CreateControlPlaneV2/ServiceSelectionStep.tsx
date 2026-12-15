@@ -48,9 +48,12 @@ export function ServiceSelectionStep({
 
   // When the active service changes (e.g. the user clicks a tab above the editor), bring the matching
   // card on the left into view. `block: 'nearest'` is a no-op when the card is already visible.
+  // Also fires when `isLoading` flips to false: on initial open the cards don't exist yet while the
+  // catalog is loading, so we must re-attempt the scroll once the cards are mounted.
   useEffect(() => {
+    if (isLoading) return;
     cardRefs.current.get(activeService)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [activeService]);
+  }, [activeService, isLoading]);
 
   const toggle = (key: ServiceKey, checked: boolean) => {
     const entry = services[key];

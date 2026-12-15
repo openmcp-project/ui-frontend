@@ -30,7 +30,7 @@ const WorkspaceYamlQuery = graphql(`
   }
 `);
 
-const McpYamlQuery = graphql(`
+export const McpYamlQuery = graphql(`
   query McpYaml($name: String!, $namespace: String) {
     core_openmcp_cloud {
       v1alpha1 {
@@ -40,7 +40,7 @@ const McpYamlQuery = graphql(`
   }
 `);
 
-const ControlPlaneYamlQuery = graphql(`
+export const ControlPlaneYamlQuery = graphql(`
   query ControlPlaneYaml($name: String!, $namespace: String) {
     core_open_control_plane_io {
       v2alpha1 {
