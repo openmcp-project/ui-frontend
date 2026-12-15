@@ -44,15 +44,26 @@ export function ServiceSelectionStep({
   const { services: managedServices, crossplaneProviders, isLoading } = useManagedServicesQuery();
   const providerVersionMemory = useRef(new Map<string, string>());
   const cardRefs = useRef(new Map<ServiceKey, HTMLDivElement | null>());
+  const isInitialScroll = useRef(true);
   const visibleServices = useMemo(() => getVisibleControlPlaneV2Services(showLandscaper), [showLandscaper]);
 
   // When the active service changes (e.g. the user clicks a tab above the editor), bring the matching
   // card on the left into view. `block: 'nearest'` is a no-op when the card is already visible.
   // Also fires when `isLoading` flips to false: on initial open the cards don't exist yet while the
   // catalog is loading, so we must re-attempt the scroll once the cards are mounted.
+  // On first scroll the UI5 Dialog may still be animating; defer by 200 ms so the scroll container
+  // has its final layout before scrollIntoView runs.
   useEffect(() => {
     if (isLoading) return;
-    cardRefs.current.get(activeService)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const scroll = () => {
+      cardRefs.current.get(activeService)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    if (isInitialScroll.current) {
+      isInitialScroll.current = false;
+      const id = setTimeout(scroll, 200);
+      return () => clearTimeout(id);
+    }
+    scroll();
   }, [activeService, isLoading]);
 
   const toggle = (key: ServiceKey, checked: boolean) => {
