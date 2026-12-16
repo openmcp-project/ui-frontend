@@ -39,15 +39,23 @@ export interface YamlViewButtonMcpComponentProps {
   // When set, the panel renders this data directly instead of fetching it on click.
   preloadedResource?: Resource | null;
 }
-export type YamlViewButtonProps =
-  YamlViewButtonResourceProps | YamlViewButtonLoaderProps | YamlViewButtonMcpComponentProps;
+export type YamlViewButtonProps = (
+  YamlViewButtonResourceProps | YamlViewButtonLoaderProps | YamlViewButtonMcpComponentProps
+) & {
+  /** When provided, overrides the default open behaviour and is called directly on click. */
+  onOpen?: () => void;
+};
 
-export function YamlViewButton({ variant, ...props }: YamlViewButtonProps) {
+export function YamlViewButton({ variant, onOpen, ...props }: YamlViewButtonProps) {
   const { t } = useTranslation();
   const { openInAsideWithApiConfig, openInAside } = useSplitter();
   const apiConfig = useContext(ApiConfigContext);
   const telemetry = useTelemetry();
   const openSplitterSidePanel = () => {
+    if (onOpen) {
+      onOpen();
+      return;
+    }
     const resourceType =
       variant === 'loader'
         ? (props as YamlViewButtonLoaderProps).resourceType

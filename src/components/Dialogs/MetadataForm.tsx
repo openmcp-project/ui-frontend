@@ -27,6 +27,8 @@ export interface MetadataFormProps {
   nameSuffix?: string;
   displayNameSuffix?: string;
   isEditMode?: boolean;
+  /** Called whenever the user edits any field, e.g. to sync an external preview. */
+  onAnyFieldChange?: () => void;
 }
 
 interface SelectOption {
@@ -46,6 +48,7 @@ export function MetadataForm({
   displayNamePrefix = '',
   nameSuffix: propNameSuffix = '',
   displayNameSuffix: propDisplayNameSuffix = '',
+  onAnyFieldChange,
 }: MetadataFormProps) {
   const { t } = useTranslation();
 
@@ -56,11 +59,13 @@ export function MetadataForm({
     if (value === '') {
       setValue('chargingTarget', '', { shouldValidate: true, shouldDirty: true });
     }
+    onAnyFieldChange?.();
   };
 
   const onChargingTargetInput = (e: Ui5CustomEvent<InputDomRef, { value: string }>) => {
     const value = typeof e.detail?.value === 'string' ? e.detail.value : (e.target.value ?? '');
     setValue('chargingTarget', value, { shouldValidate: true, shouldDirty: true });
+    onAnyFieldChange?.();
   };
 
   const chargingTypes: SelectOption[] = [
@@ -92,6 +97,7 @@ export function MetadataForm({
       shouldValidate: true,
       shouldDirty: true,
     });
+    onAnyFieldChange?.();
   };
 
   const onDisplayNameCoreInput = (e: Ui5CustomEvent<InputDomRef, { value: string }>) => {
@@ -100,6 +106,7 @@ export function MetadataForm({
       shouldValidate: true,
       shouldDirty: true,
     });
+    onAnyFieldChange?.();
   };
 
   const affixWidth = (val?: string) => (val && val.length ? `${val.length + 1}ch` : 'auto');
@@ -223,16 +230,18 @@ export function MetadataForm({
           </Label>
         }
       >
-        <Input
-          id="chargingTarget"
-          className={styles.input}
-          valueState={errors.chargingTarget ? 'Negative' : 'None'}
-          valueStateMessage={<span>{errors.chargingTarget?.message}</span>}
-          disabled={disableChargingFields || !watch?.('chargingTargetType')}
-          value={watch?.('chargingTarget') ?? ''}
-          onInput={onChargingTargetInput}
-        />
-        <input type="hidden" {...register('chargingTarget')} value={watch?.('chargingTarget') ?? ''} readOnly />
+        <div>
+          <input type="hidden" {...register('chargingTarget')} value={watch?.('chargingTarget') ?? ''} readOnly />
+          <Input
+            id="chargingTarget"
+            className={styles.input}
+            valueState={errors.chargingTarget ? 'Negative' : 'None'}
+            valueStateMessage={<span>{errors.chargingTarget?.message}</span>}
+            disabled={disableChargingFields || !watch?.('chargingTargetType')}
+            value={watch?.('chargingTarget') ?? ''}
+            onInput={onChargingTargetInput}
+          />
+        </div>
       </FormItem>
     </Form>
   );
