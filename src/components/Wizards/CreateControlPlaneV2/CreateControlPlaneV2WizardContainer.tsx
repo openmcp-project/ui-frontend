@@ -1187,6 +1187,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     displayNamePrefix={templateAffixes.displayNamePrefix}
                     nameSuffix={templateAffixes.nameSuffix}
                     displayNameSuffix={templateAffixes.displayNameSuffix}
+                    onAnyFieldChange={() => setActiveYamlTab('controlplane')}
                   />
                   {isDuplicateMode && (
                     <div className={styles.infoboxContainer}>
@@ -1221,6 +1222,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                   controlPlaneName={isEditMode ? name : undefined}
                   onMembersChange={setMembers}
                   onProvidersChange={setExtraProviders}
+                  onAnyChange={() => setActiveYamlTab('controlplane')}
                 />
               </CustomWizardStep>
 
@@ -1243,9 +1245,10 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                       <StaticEgressIpCheckBox
                         checked={!!staticEgressIp}
                         locked={isStaticEgressIpLocked}
-                        onChange={(checked) =>
-                          setValue('staticEgressIp', checked, { shouldValidate: true, shouldDirty: true })
-                        }
+                        onChange={(checked) => {
+                          setValue('staticEgressIp', checked, { shouldValidate: true, shouldDirty: true });
+                          setActiveYamlTab('controlplane');
+                        }}
                       />
                     }
                     onActiveServiceChange={setActiveService}
@@ -1269,6 +1272,7 @@ export const CreateControlPlaneV2WizardContainer: FC<CreateManagedControlPlaneV2
                     setValue={setValue}
                     parentProjectName={bareProjectName}
                     parentWorkspaceName={workspaceName}
+                    onAnyFieldChange={() => setActiveYamlTab('controlplane')}
                   />
                 </div>
               </CustomWizardStep>

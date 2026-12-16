@@ -21,6 +21,8 @@ export interface IdentityProvidersStepProps {
   projectName?: string;
   controlPlaneName?: string;
   yamlPreview?: ReactNode;
+  /** Called whenever the user edits members or providers, e.g. to sync an external preview. */
+  onAnyChange?: () => void;
 }
 
 export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
@@ -33,6 +35,7 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
   projectName,
   controlPlaneName,
   yamlPreview,
+  onAnyChange,
 }) => {
   const { t } = useTranslation();
   const { identityProviderGuide } = useLink();
@@ -56,15 +59,17 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
   const handleDefaultMembersChange = useCallback(
     (updatedSlice: Member[]) => {
       onMembersChange([...updatedSlice, ...members.filter((m) => !!m.provider)]);
+      onAnyChange?.();
     },
-    [members, onMembersChange],
+    [members, onMembersChange, onAnyChange],
   );
 
   const handleProviderMembersChange = useCallback(
     (providerName: string, updatedSlice: Member[]) => {
       onMembersChange([...members.filter((m) => m.provider !== providerName), ...updatedSlice]);
+      onAnyChange?.();
     },
-    [members, onMembersChange],
+    [members, onMembersChange, onAnyChange],
   );
 
   const handleOpenAddProviderDialog = useCallback(() => {
@@ -91,8 +96,9 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
       } else {
         onProvidersChange([...providers, provider]);
       }
+      onAnyChange?.();
     },
-    [providers, members, onProvidersChange, onMembersChange],
+    [providers, members, onProvidersChange, onMembersChange, onAnyChange],
   );
 
   const handleOpenDeleteDialog = useCallback((provider: ExtraProviderMetadata) => {
@@ -108,7 +114,8 @@ export const IdentityProvidersStep: FC<IdentityProvidersStepProps> = ({
     onProvidersChange(providers.filter((p) => p.name !== providerToDelete.name));
     onMembersChange(members.filter((m) => m.provider !== providerToDelete.name));
     setProviderToDelete(undefined);
-  }, [providerToDelete, providers, members, onProvidersChange, onMembersChange]);
+    onAnyChange?.();
+  }, [providerToDelete, providers, members, onProvidersChange, onMembersChange, onAnyChange]);
 
   const providerToDeleteMemberCount = providerToDelete
     ? (membersByProvider.get(providerToDelete.name)?.length ?? 0)
