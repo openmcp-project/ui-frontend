@@ -71,8 +71,16 @@ export function YamlMultiTabSidePanel({
   const { t } = useTranslation();
   const { closeAside } = useSplitter();
   const { copyToClipboard } = useCopyToClipboard();
+  const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
   const [activeTab, setActiveTab] = useState<MultiTabKey>(initialTab);
   const [showOnlyImportantData, setShowOnlyImportantData] = useState(true);
+
+  // When the caller passes a new initialTab (e.g. user clicks a different service icon
+  // while the panel is already open), sync the active tab without remounting.
+  if (prevInitialTab !== initialTab) {
+    setPrevInitialTab(initialTab);
+    setActiveTab(initialTab);
+  }
 
   const isInstalled = (component: McpComponentKind) => serviceTabs.some((s) => s.yamlComponent === component);
 
