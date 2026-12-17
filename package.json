@@ -111,7 +111,7 @@
     "fastify-tsconfig": "3.0.0",
     "globals": "17.15.0",
     "jsdom": "31.3.0",
-    "msw": "2.15.0",
+    "msw": "3.0.10",
     "npm-package-json-lint": "11.6.0",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
