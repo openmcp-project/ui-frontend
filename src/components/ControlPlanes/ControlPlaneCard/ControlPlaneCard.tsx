@@ -50,6 +50,9 @@ import { generatePath, useNavigate } from 'react-router-dom';
 import { Routes } from '../../../Routes.ts';
 import { useManagedServicesQuery } from '../../../spaces/mcp/hooks/useManagedServicesQuery.ts';
 import { latestAvailableVersion, getVersionDiff, VersionDiff } from '../../../utils/componentsVersions.ts';
+import { AuditLogCardAction } from './AuditLogCardAction';
+import { useAuditLogs as _useAuditLogs } from '../../../spaces/controlPlaneV2/auditLog/useAuditLogs';
+import { useSetupAuditLog as _useSetupAuditLog } from '../../../spaces/controlPlaneV2/auditLog/useSetupAuditLog';
 
 import LogoCrossplane from '../../../assets/images/logo-crossplane.svg';
 import LogoFlux from '../../../assets/images/logo-flux.svg';
@@ -71,6 +74,8 @@ interface Props {
    * `undefined` while that fetch is still loading. */
   v2Components?: McpV2Components;
   isLoadingV2Components?: boolean;
+  useAuditLogs?: typeof _useAuditLogs;
+  useSetupAuditLog?: typeof _useSetupAuditLog;
 }
 
 type MCPWizardState = {
@@ -109,6 +114,8 @@ export const ControlPlaneCard = ({
   useDeleteManagedControlPlaneV2GraphQL = _useDeleteManagedControlPlaneV2GraphQL,
   v2Components,
   isLoadingV2Components = false,
+  useAuditLogs,
+  useSetupAuditLog,
 }: Props) => {
   const { markMcpV1asDeprecated, showLandscaperCard } = useFeatureToggle();
   const { services: catalogServices } = useManagedServicesQuery();
@@ -281,7 +288,16 @@ export const ControlPlaneCard = ({
             </FlexBox>
           </div>
 
-          <div className={styles.headerActions}>
+          <div className={styles.headerActions} data-testid="control-plane-card-header-actions">
+            {isV2 && (
+              <AuditLogCardAction
+                name={name}
+                namespace={namespace}
+                disabled={!!controlPlane.metadata.deletionTimestamp}
+                useAuditLogs={useAuditLogs}
+                useSetupAuditLog={useSetupAuditLog}
+              />
+            )}
             {isV2 && (
               <McpSupportInfoTag
                 namespace={namespace}
