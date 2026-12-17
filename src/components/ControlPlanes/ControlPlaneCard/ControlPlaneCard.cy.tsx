@@ -15,6 +15,7 @@ import { SplitterLayout } from '../../Splitter/SplitterLayout.tsx';
 import { GetCrossplaneYamlDocument } from '../../../types/__generated__/graphql/graphql.ts';
 import { ControlPlaneCard } from './ControlPlaneCard.tsx';
 import type { McpV2Components } from '../../../spaces/controlPlaneV2/components/Kpi/useMcpV2ComponentsListQuery.ts';
+import type { useAuditLogs } from '../../../spaces/controlPlaneV2/auditLog/useAuditLogs';
 
 TimeAgo.addDefaultLocale(en);
 
@@ -173,6 +174,13 @@ const fakeUseDeleteManagedControlPlaneV2GraphQL: typeof useDeleteControlPlaneV2G
   deleteManagedControlPlaneV2: async (): Promise<void> => {},
 });
 
+const fakeUseAuditLogs: typeof useAuditLogs = () => ({
+  data: { items: [] },
+  error: undefined,
+  isLoading: false,
+  isValidating: false,
+});
+
 // V2 component-install status is passed into ControlPlaneCard as plain props now (pre-fetched by
 // the parent grid tile via useMcpV2ComponentsListQuery), not via an injected hook.
 const v2ComponentsEmpty: McpV2Components = {};
@@ -196,6 +204,7 @@ const mountCard = (controlPlane: ControlPlaneListItem) => {
                 projectName="my-project"
                 useDeleteManagedControlPlane={fakeUseDeleteManagedControlPlane}
                 useDeleteManagedControlPlaneV2GraphQL={fakeUseDeleteManagedControlPlaneV2GraphQL}
+                useAuditLogs={fakeUseAuditLogs}
               />
             </FeatureToggleProvider>
           </SplitterProvider>
@@ -206,6 +215,15 @@ const mountCard = (controlPlane: ControlPlaneListItem) => {
 };
 
 describe('ControlPlaneCard', () => {
+  it('shows audit logging only on V2 cards', () => {
+    mountCard(v1ControlPlane);
+    cy.get('[data-testid="audit-log-card-action"]').should('not.exist');
+    mountCard(v2ControlPlane);
+    cy.get('[data-testid="control-plane-card-header-actions"] [data-testid="audit-log-card-action"]')
+      .should('have.text', '')
+      .invoke('prop', 'tooltip')
+      .should('equal', 'Add Audit Log');
+  });
   it('renders v1 card with ManagedControlPlane kind label', () => {
     mountCard(v1ControlPlane);
     cy.contains('mcp-name').should('exist');
