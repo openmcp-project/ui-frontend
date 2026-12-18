@@ -107,6 +107,11 @@ export function initSentry(): void {
       return sanitized;
     },
     beforeSendTransaction: sanitizeSentryEvent,
-    beforeSendSpan: sanitizeHttpSpan,
+    beforeSendSpan(span) {
+      // StreamedSpanJSON (Sentry v11) stores attributes under `attributes`, not `data`.
+      // Delegate mutation to sanitizeHttpSpan by adapting the shape in place.
+      sanitizeHttpSpan({ data: span.attributes as Record<string, unknown> });
+      return span;
+    },
   });
 }
