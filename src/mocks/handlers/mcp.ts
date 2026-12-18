@@ -1,4 +1,5 @@
-import { graphql, HttpResponse } from 'msw';
+import { graphql } from 'msw/graphql';
+import { HttpResponse } from 'msw';
 import {
   createCrossplaneResult,
   createEsoResult,
