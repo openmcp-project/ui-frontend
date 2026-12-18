@@ -1,3 +1,4 @@
+import type { Event } from '@sentry/node';
 import * as Sentry from '@sentry/node';
 import { ApplicationError } from '../../errors.js';
 import { sanitizeHttpBreadcrumb, sanitizeHttpSpan, sanitizeSentryEvent } from '../auth-secrets.js';
@@ -44,6 +45,24 @@ function stripSensitiveQueryString(queryString: string): string {
   return params.toString();
 }
 
+function sanitizeEventRequest(request: NonNullable<Event['request']>): NonNullable<Event['request']> {
+  const result: NonNullable<Event['request']> = {};
+  if (request.method) result.method = request.method;
+  if (request.url) result.url = stripSensitiveParams(request.url);
+  if (typeof request.query_string === 'string') {
+    const qs = stripSensitiveQueryString(request.query_string);
+    if (qs) result.query_string = qs;
+  }
+  // Skip request.data — may contain kubeconfig or other secrets
+  if (request.cookies && typeof request.cookies === 'object') {
+    result.cookies = Object.fromEntries(Object.keys(request.cookies).map((k) => [k, '']));
+  }
+  if (request.headers && typeof request.headers === 'object') {
+    result.headers = Object.fromEntries(Object.keys(request.headers).map((k) => [k, '']));
+  }
+  return result;
+}
+
 export function initSentry(): void {
   if (!process.env.BFF_SENTRY_DSN || process.env.BFF_SENTRY_DSN.trim() === '') {
     console.error('Error: Sentry DSN is not provided. Sentry will not be initialized.');
@@ -58,17 +77,16 @@ export function initSentry(): void {
       httpHeaders: false,
       httpBodies: [],
       urlQueryParams: { deny: SENSITIVE_QUERY_PARAMS },
-      graphQL: { document: true, variables: true },
+      graphQL: { document: false, variables: false },
       genAI: { inputs: false, outputs: false },
       databaseQueryData: false,
       queues: false,
-      stackFrameVariables: true,
-      frameContextLines: 7,
+      stackFrameVariables: false,
+      frameContextLines: 0,
     },
     integrations(defaultIntegrations) {
       return [
-        ...defaultIntegrations.filter((integration) => !['Fastify', 'Http'].includes(integration.name)),
-        Sentry.httpIntegration({ maxIncomingRequestBodySize: 'none' }),
+        ...defaultIntegrations.filter((integration) => integration.name !== 'Fastify'),
         Sentry.fastifyIntegration({
           shouldHandleError(error, _request, reply) {
             if (error instanceof ApplicationError) {
@@ -82,7 +100,12 @@ export function initSentry(): void {
       ];
     },
     beforeBreadcrumb: sanitizeHttpBreadcrumb,
-    beforeSend: sanitizeSentryEvent,
+    beforeSend(event, hint) {
+      const originalRequest = event.request ? { ...event.request } : undefined;
+      const sanitized = sanitizeSentryEvent(event, hint);
+      if (originalRequest) sanitized.request = sanitizeEventRequest(originalRequest);
+      return sanitized;
+    },
     beforeSendTransaction: sanitizeSentryEvent,
     beforeSendSpan: sanitizeHttpSpan,
   });
