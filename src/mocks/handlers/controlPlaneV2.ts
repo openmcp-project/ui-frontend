@@ -1,4 +1,5 @@
-import { graphql, HttpResponse } from 'msw';
+import { graphql } from 'msw/graphql';
+import { HttpResponse } from 'msw';
 import { createMcpV2Detail } from '../fixtures/controlPlanes';
 import { crossplane, eso, flux, kro, landscaper, mcpV2Components, metricsOperator, ocm } from '../fixtures/components';
 
