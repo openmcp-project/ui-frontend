@@ -5,7 +5,6 @@ import '@ui5/webcomponents-icons/dist/shield';
 import '@ui5/webcomponents-icons/dist/show';
 import {
   AnalyticalTable,
-  Button,
   FlexBox,
   Icon,
   Input,
@@ -14,6 +13,7 @@ import {
   Text,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react/wrappers';
 import { FC, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

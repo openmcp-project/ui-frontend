@@ -1,5 +1,4 @@
 import {
-  Button,
   CheckBox,
   FlexBox,
   Panel,
@@ -9,6 +8,7 @@ import {
   ToolbarButton,
   ToolbarSpacer,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parse, stringify } from 'yaml';

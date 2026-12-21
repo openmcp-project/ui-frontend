@@ -1,4 +1,5 @@
-import { BusyIndicator, Button } from '@ui5/webcomponents-react';
+import { BusyIndicator } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ManagedControlPlaneV2 } from '../../../spaces/onboarding/types/ControlPlane.ts';

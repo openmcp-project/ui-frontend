@@ -1,5 +1,6 @@
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
-import { Bar, Button, Dialog, Text } from '@ui5/webcomponents-react';
+import { Bar, Dialog, Text } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 

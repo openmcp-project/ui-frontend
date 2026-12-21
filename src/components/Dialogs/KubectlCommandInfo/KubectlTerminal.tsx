@@ -1,4 +1,5 @@
-import { FlexBox, Button } from '@ui5/webcomponents-react';
+import { FlexBox } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { useCopyToClipboard } from '../../../hooks/useCopyToClipboard.ts';
 import '@ui5/webcomponents-icons/dist/copy';
 import { ThemingParameters } from '@ui5/webcomponents-react-base';

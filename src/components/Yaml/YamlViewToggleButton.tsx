@@ -1,4 +1,4 @@
-import { ToggleButton } from '@ui5/webcomponents-react';
+import { ToggleButton } from '../Ui/Button';
 import { useTranslation } from 'react-i18next';
 import { YamlIcon } from './YamlIcon.tsx';
 import styles from './YamlViewButton.module.css';

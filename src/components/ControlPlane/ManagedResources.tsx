@@ -4,13 +4,13 @@ import {
   AnalyticalTable,
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
-  Button,
   Panel,
   Title,
   Toolbar,
   ToolbarSpacer,
   Link,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import {
   useApiResource as _useApiResource,
   useApiResourceMutation as _useApiResourceMutation,

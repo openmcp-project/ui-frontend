@@ -1,7 +1,8 @@
 import '@ui5/webcomponents-icons/dist/edit';
 import '@ui5/webcomponents-icons/dist/headset';
 import '@ui5/webcomponents-icons/dist/world';
-import { Bar, Button, MessageStrip, ResponsivePopover, Tag } from '@ui5/webcomponents-react';
+import { Bar, MessageStrip, ResponsivePopover, Tag } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useTranslation } from 'react-i18next';
 import { purposeColorScheme, purposeLabel, SupportInfo, SupportInfoSource } from '../../lib/supportInfo.ts';

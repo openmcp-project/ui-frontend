@@ -1,4 +1,5 @@
-import { Button, FlexBox, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { FlexBox, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { FC, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';

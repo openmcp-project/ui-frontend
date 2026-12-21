@@ -9,8 +9,6 @@ import '@ui5/webcomponents-icons/dist/upload';
 import {
   Avatar,
   Bar,
-  Button,
-  ButtonDomRef,
   Label,
   List,
   ListItemStandard,
@@ -28,6 +26,7 @@ import {
   Title,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { ListItemBaseClickEventDetail } from '@ui5/webcomponents/dist/ListItemBase.js';
 import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
@@ -67,7 +66,7 @@ export function ShellBarComponent({
   const { branding } = useFrontendConfig();
   const profilePopoverRef = useRef<PopoverDomRef>(null);
   const [profilePopoverOpen, setProfilePopoverOpen] = useState(false);
-  const infoButtonRef = useRef<ButtonDomRef | null>(null);
+  const infoButtonRef = useRef<HTMLButtonElement | null>(null);
   const infoPopoverRef = useRef<PopoverDomRef>(null);
   const [infoPopoverOpen, setInfoPopoverOpen] = useState(false);
   const { mode, setMode, headlampAvailable } = useViewMode();

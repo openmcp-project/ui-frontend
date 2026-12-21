@@ -2,7 +2,6 @@ import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/upload';
 import {
   BusyIndicator,
-  Button,
   FlexBox,
   Label,
   Link,
@@ -16,6 +15,7 @@ import {
   Token,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import type { MultiInputTokenDeleteEventDetail } from '@ui5/webcomponents/dist/MultiInput.js';
 import { FC, ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';

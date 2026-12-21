@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Button,
   CheckBox,
   CheckBoxDomRef,
   FlexBox,
@@ -16,6 +15,7 @@ import {
   Text,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import styles from './ComponentsSelection.module.css';
 import { Infobox } from '../Ui/Infobox/Infobox.tsx';
 import { useTranslation } from 'react-i18next';

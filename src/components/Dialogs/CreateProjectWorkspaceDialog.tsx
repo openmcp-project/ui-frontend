@@ -1,13 +1,13 @@
 import {
   Bar,
   BusyIndicator,
-  Button,
   Dialog,
   MessageStrip,
   SplitterElement,
   SplitterLayout,
   Title,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 
 import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/save';

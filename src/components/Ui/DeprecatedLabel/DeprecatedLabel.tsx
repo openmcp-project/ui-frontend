@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useId, useState } from 'react';
-import { Button, Link, ResponsivePopover, Text } from '@ui5/webcomponents-react';
+import { Link, ResponsivePopover, Text } from '@ui5/webcomponents-react';
+import { Button } from '../Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useFrontendConfig } from '../../../context/FrontendConfigContext';
 import styles from './DeprecatedLabel.module.css';

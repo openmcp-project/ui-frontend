@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Bar,
-  Button,
   CheckBox,
   Dialog,
   Form,
@@ -13,6 +12,7 @@ import {
   Panel,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Button } from '../../../Ui/Button';
 import { FC, useEffect, useId, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';

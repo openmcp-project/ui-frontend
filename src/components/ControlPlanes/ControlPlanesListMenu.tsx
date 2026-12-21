@@ -1,9 +1,9 @@
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
-import { Button, ButtonDomRef, Menu, MenuDomRef, MenuItem, Ui5CustomEvent } from '@ui5/webcomponents-react';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
-import { Dispatch, FC, SetStateAction, useRef, useState } from 'react';
+import { Menu, MenuDomRef, MenuItem } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
+import { MouseEvent, Dispatch, FC, SetStateAction, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type ControlPlanesListMenuProps = {
@@ -26,7 +26,7 @@ export const ControlPlanesListMenu: FC<ControlPlanesListMenuProps> = ({
 
   const { t } = useTranslation();
 
-  const handleOpenerClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
+  const handleOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (popoverRef.current && e.currentTarget) {
       popoverRef.current.opener = e.currentTarget as HTMLElement;
       setOpen((prev) => !prev);

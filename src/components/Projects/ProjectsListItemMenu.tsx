@@ -1,6 +1,6 @@
-import { Button, ButtonDomRef, Menu, MenuItem, Ui5CustomEvent, MenuDomRef } from '@ui5/webcomponents-react';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
-import { FC, useRef, useState } from 'react';
+import { Menu, MenuItem, MenuDomRef } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
+import { MouseEvent, FC, useRef, useState } from 'react';
 import '@ui5/webcomponents-icons/dist/copy';
 import '@ui5/webcomponents-icons/dist/accept';
 import '@ui5/webcomponents-icons/dist/edit';
@@ -37,8 +37,8 @@ export const ProjectsListItemMenu: FC<ProjectsListItemMenuProps> = ({
 
   const { deleteProject } = useDeleteProject(projectName);
 
-  const handleOpenerClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
-    e.stopImmediatePropagation();
+  const handleOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.nativeEvent?.stopImmediatePropagation();
     e.stopPropagation();
     if (popoverRef.current && e.currentTarget) {
       popoverRef.current.opener = e.currentTarget as HTMLElement;

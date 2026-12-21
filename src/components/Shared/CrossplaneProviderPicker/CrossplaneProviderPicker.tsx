@@ -1,7 +1,6 @@
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
 import {
-  Button,
   CheckBox,
   FlexBox,
   Icon,
@@ -12,9 +11,9 @@ import {
   Select,
   SelectDomRef,
   Text,
-  ToggleButton,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Button, ToggleButton } from '../../Ui/Button';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CrossplaneProvider } from '../../../spaces/mcp/hooks/useManagedServicesQuery.ts';

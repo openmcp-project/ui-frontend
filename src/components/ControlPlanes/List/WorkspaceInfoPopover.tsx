@@ -1,4 +1,5 @@
-import { Bar, Button, Label, Popover, Text, Title } from '@ui5/webcomponents-react';
+import { Bar, Label, Popover, Text, Title } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useTranslation } from 'react-i18next';
 import { Member } from '../../../lib/api/types/shared/members.ts';

@@ -8,9 +8,9 @@ import {
   InputDomRef,
   Ui5CustomEvent,
   Dialog,
-  Button,
   Bar,
 } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { KubectlTerminal } from './KubectlTerminal';
 import { useState, ReactNode } from 'react';
 import { useTranslation, Trans } from 'react-i18next';

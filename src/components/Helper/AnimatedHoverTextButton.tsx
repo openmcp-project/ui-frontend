@@ -1,8 +1,7 @@
-import { Button, ButtonDomRef, FlexBox, FlexBoxAlignItems } from '@ui5/webcomponents-react';
+import { FlexBox, FlexBoxAlignItems } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/copy';
-import { JSX, useId, forwardRef } from 'react';
-import type { Ui5CustomEvent } from '@ui5/webcomponents-react-base';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
+import { JSX, MouseEvent, useId, forwardRef } from 'react';
 
 import styles from './AnimatedHoverTextButton.module.css';
 import { getClassNameForOverallStatus } from '../ControlPlane/statusUtils';
@@ -11,7 +10,7 @@ type HoverTextButtonProps = {
   id?: string;
   text: string;
   icon: JSX.Element;
-  onClick: (event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   large?: boolean;
   alwaysShowText?: boolean;
   // Overrides the default ReadyStatus-based text color (e.g. for callers with their own
@@ -20,7 +19,7 @@ type HoverTextButtonProps = {
   'data-testid'?: string;
 };
 
-export const AnimatedHoverTextButton = forwardRef<ButtonDomRef, HoverTextButtonProps>(
+export const AnimatedHoverTextButton = forwardRef<HTMLButtonElement, HoverTextButtonProps>(
   (
     {
       id,

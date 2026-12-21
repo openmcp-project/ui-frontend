@@ -1,4 +1,5 @@
-import { Button, FlexBox, Link, MessageStrip, Text } from '@ui5/webcomponents-react';
+import { FlexBox, Link, MessageStrip, Text } from '@ui5/webcomponents-react';
+import { Button } from '../../../Ui/Button';
 import { FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Member } from '../../../../lib/api/types/shared/members.ts';

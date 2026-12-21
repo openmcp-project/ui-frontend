@@ -1,4 +1,5 @@
-import { Button, Icon } from '@ui5/webcomponents-react';
+import { Icon } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { FC, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { McpV2Input, ServiceSelection } from '../../../spaces/mcp/schemas/mcpV2Input.schema.ts';

@@ -1,7 +1,6 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import styles from './ImportMembersDialog.module.css';
 import {
-  Button,
   Dialog,
   FlexBox,
   Label,
@@ -14,6 +13,7 @@ import {
   SegmentedButtonItem,
   Bar,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 
 import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react/wrappers';
 import { Member, MemberRolesDetailed } from '../../lib/api/types/shared/members';

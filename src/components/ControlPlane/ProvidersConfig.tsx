@@ -3,12 +3,12 @@ import {
   AnalyticalTable,
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
-  Button,
   Panel,
   Title,
   Toolbar,
   ToolbarSpacer,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/sys-enter-2';
 import '@ui5/webcomponents-icons/dist/sys-cancel-2';
 import { useProvidersConfigResource } from '../../lib/api/useApiResource';

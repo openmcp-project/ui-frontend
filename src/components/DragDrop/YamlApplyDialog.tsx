@@ -14,7 +14,6 @@ import '@ui5/webcomponents-icons/dist/download';
 import {
   Bar,
   BusyIndicator,
-  Button,
   Dialog,
   FlexBox,
   Icon,
@@ -25,6 +24,7 @@ import {
   TabContainer,
   Text,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { useApolloClient } from '@apollo/client/react';
 import { parse, stringify } from 'yaml';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';

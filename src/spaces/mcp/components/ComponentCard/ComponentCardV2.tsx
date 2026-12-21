@@ -1,19 +1,10 @@
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
 import '@ui5/webcomponents-icons/dist/overflow';
-import {
-  Button,
-  ButtonDomRef,
-  Card,
-  CardHeader,
-  Menu,
-  MenuDomRef,
-  MenuItem,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
+import { Card, CardHeader, Menu, MenuDomRef, MenuItem } from '@ui5/webcomponents-react';
+import { Button } from '../../../../components/Ui/Button';
 import { clsx } from 'clsx';
-import { ReactNode, useRef, useState } from 'react';
+import { MouseEvent, ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ClickBoundary } from '../../../../components/Ui/ClickBoundary/ClickBoundary.tsx';
@@ -115,8 +106,8 @@ export function ComponentCardV2({
   const prefixedVersion = version ? prefixVersion(version) : undefined;
   const hasActions = !!(onEditButtonClick || onDeleteButtonClick);
 
-  const handleMenuOpenerClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
-    e.stopImmediatePropagation();
+  const handleMenuOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.nativeEvent?.stopImmediatePropagation();
     if (menuRef.current && e.currentTarget) {
       menuRef.current.opener = e.currentTarget as HTMLElement;
       setMenuOpen((prev) => !prev);

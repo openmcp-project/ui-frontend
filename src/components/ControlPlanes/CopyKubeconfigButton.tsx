@@ -1,4 +1,5 @@
-import { Button, Menu, MenuItem } from '@ui5/webcomponents-react';
+import { Menu, MenuItem } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { useRef, useState } from 'react';
 import '@ui5/webcomponents-icons/dist/copy';

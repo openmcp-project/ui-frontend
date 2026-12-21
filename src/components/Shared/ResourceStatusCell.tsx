@@ -1,20 +1,12 @@
-import {
-  Button,
-  Icon,
-  ResponsivePopover,
-  ButtonDomRef,
-  PopoverDomRef,
-  Ui5CustomEvent,
-  LinkDomRef,
-} from '@ui5/webcomponents-react';
+import { Icon, ResponsivePopover, PopoverDomRef, Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { formatDateAsTimeAgo } from '../../utils/i18n/timeAgo';
-import { useState, useRef } from 'react';
+import { MouseEvent, useState, useRef } from 'react';
 import { AnimatedHoverTextButton } from '../Helper/AnimatedHoverTextButton.tsx';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { ConditionMessageItem } from '../ControlPlane/ConditionMessageItem.tsx';
 import type { ControlPlaneStatusCondition } from '../../lib/api/types/crate/controlPlanes';
 
-import { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
 import { LinkClickEventDetail } from '@ui5/webcomponents/dist/Link.js';
 export interface ResourceStatusCellProps {
   isOk: boolean;
@@ -33,11 +25,11 @@ export const ResourceStatusCell = ({
   hideOnHoverEffect,
 }: ResourceStatusCellProps) => {
   const popoverRef = useRef<PopoverDomRef>(null);
-  const buttonRef = useRef<ButtonDomRef>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const timeAgo = transitionTime ? formatDateAsTimeAgo(transitionTime) : '-';
   const handleOpenerClick = (
-    event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail> | Ui5CustomEvent<LinkDomRef, LinkClickEventDetail>,
+    event: MouseEvent<HTMLButtonElement> | Ui5CustomEvent<LinkDomRef, LinkClickEventDetail>,
   ) => {
     if (popoverRef.current) {
       // Prefer explicit button ref as opener (works reliably); fall back to event.target

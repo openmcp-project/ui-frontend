@@ -1,4 +1,5 @@
-import { Button, FlexBox, IllustratedMessage } from '@ui5/webcomponents-react';
+import { FlexBox, IllustratedMessage } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import '@ui5/webcomponents-fiori/dist/illustrations/NoData.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/EmptyList.js';
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';

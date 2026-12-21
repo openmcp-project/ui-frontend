@@ -3,11 +3,10 @@ import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/pending';
 import '@ui5/webcomponents-icons/dist/question-mark.js';
 import '@ui5/webcomponents-icons/dist/synchronize';
-import { ButtonDomRef, Icon, PopoverDomRef, ResponsivePopover } from '@ui5/webcomponents-react';
-import type { Ui5CustomEvent } from '@ui5/webcomponents-react-base';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
+import { Icon, PopoverDomRef, ResponsivePopover } from '@ui5/webcomponents-react';
+import type {} from '@ui5/webcomponents-react-base';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
-import { useRef, useState } from 'react';
+import { MouseEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ConditionsMessageListView } from '../../../../components/ControlPlane/ConditionsMessageListView.tsx';
@@ -39,7 +38,7 @@ export function ComponentHealthPopoverButton({
   const { t } = useTranslation();
   const telemetry = useTelemetry();
   const popoverRef = useRef<PopoverDomRef>(null);
-  const buttonRef = useRef<ButtonDomRef>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
   // `phase` itself is intentionally left untranslated: it's an open backend-reported string (see
@@ -58,7 +57,7 @@ export function ComponentHealthPopoverButton({
       : getComponentPhaseVisual(phase);
   const colorClassName = styles[`status${visual.state}`];
 
-  const handleOpenerClick = (event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
+  const handleOpenerClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (popoverRef.current) {
       // Prefer explicit button ref as opener (works reliably); fall back to event.target
       (popoverRef.current as unknown as { opener: EventTarget | null }).opener = buttonRef.current ?? event.target;

@@ -1,4 +1,5 @@
-import { Button, FlexBox, FlexBoxAlignItems, Menu, MenuItem } from '@ui5/webcomponents-react';
+import { FlexBox, FlexBoxAlignItems, Menu, MenuItem } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 
 import { useTranslation } from 'react-i18next';
 import { useId, useState } from 'react';

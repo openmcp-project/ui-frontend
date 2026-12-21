@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
-import { Button, Menu, MenuItem, MenuDomRef } from '@ui5/webcomponents-react';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
-import type { Ui5CustomEvent, ButtonDomRef } from '@ui5/webcomponents-react';
+import { MouseEvent, useRef, useState } from 'react';
+import { Menu, MenuItem, MenuDomRef } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
+import type {} from '@ui5/webcomponents-react';
 
 export type ActionItem<T> = {
   key: string;
@@ -21,7 +21,7 @@ export function ActionsMenu<T>({ item, actions }: ActionsMenuProps<T>) {
   const popoverRef = useRef<MenuDomRef>(null);
   const [open, setOpen] = useState(false);
 
-  const handleOpenerClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
+  const handleOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (popoverRef.current && e.currentTarget) {
       popoverRef.current.opener = e.currentTarget as unknown as HTMLElement;
       setOpen((prev) => !prev);

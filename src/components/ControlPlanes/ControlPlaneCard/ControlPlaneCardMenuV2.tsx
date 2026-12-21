@@ -1,4 +1,5 @@
-import { Button, Menu, MenuItem, MenuSeparator } from '@ui5/webcomponents-react';
+import { Menu, MenuItem, MenuSeparator } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/download';
 import '@ui5/webcomponents-icons/dist/edit';

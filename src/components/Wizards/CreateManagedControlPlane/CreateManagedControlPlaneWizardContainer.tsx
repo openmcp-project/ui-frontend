@@ -11,16 +11,8 @@ import '@ui5/webcomponents-icons/dist/save';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
-import {
-  Bar,
-  BusyIndicator,
-  Button,
-  Dialog,
-  Icon,
-  SplitterElement,
-  SplitterLayout,
-  Text,
-} from '@ui5/webcomponents-react';
+import { Bar, BusyIndicator, Dialog, Icon, SplitterElement, SplitterLayout, Text } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 
 import { SummarizeStep } from './SummarizeStep.tsx';
 import { Trans, useTranslation } from 'react-i18next';
