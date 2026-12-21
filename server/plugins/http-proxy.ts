@@ -173,7 +173,8 @@ function proxyPlugin(fastify: FastifyInstance) {
         request: Parameters<RewriteRequestHeaders>[0],
       ) => ReturnType<RewriteRequestHeaders>;
     } = {
-      rewriteRequestHeaders: (headers, request) => rewriteHeadlampRequestHeaders(request, headers),
+      rewriteRequestHeaders: (headers: IncomingHttpHeaders, request: Parameters<RewriteRequestHeaders>[0]) =>
+        rewriteHeadlampRequestHeaders(request, headers),
     };
 
     const validateCsrfOrigin = fastify.getDecorator<onRequestHookHandler>('validateCsrfOrigin');

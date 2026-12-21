@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/node';
 import { ApplicationError } from '../../errors.js';
-import { sanitizeHttpBreadcrumb, sanitizeHttpSpan, sanitizeSentryEvent } from '../auth-secrets.js';
+import { sanitizeHttpBreadcrumb, sanitizeHttpStreamedSpan, sanitizeSentryEvent } from '../auth-secrets.js';
 
 export function initSentry(): void {
   if (!process.env.BFF_SENTRY_DSN || process.env.BFF_SENTRY_DSN.trim() === '') {
@@ -27,7 +27,7 @@ export function initSentry(): void {
     integrations(defaultIntegrations) {
       return [
         ...defaultIntegrations.filter((integration) => !['Fastify', 'Http'].includes(integration.name)),
-        Sentry.httpIntegration({ maxIncomingRequestBodySize: 'none' }),
+        Sentry.httpIntegration({ maxRequestBodySize: 'none' }),
         Sentry.fastifyIntegration({
           shouldHandleError(error, _request, reply) {
             if (error instanceof ApplicationError) {
@@ -43,6 +43,6 @@ export function initSentry(): void {
     beforeBreadcrumb: sanitizeHttpBreadcrumb,
     beforeSend: sanitizeSentryEvent,
     beforeSendTransaction: sanitizeSentryEvent,
-    beforeSendSpan: sanitizeHttpSpan,
+    beforeSendSpan: sanitizeHttpStreamedSpan,
   });
 }
