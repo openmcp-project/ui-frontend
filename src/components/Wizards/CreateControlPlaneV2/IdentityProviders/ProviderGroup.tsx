@@ -1,4 +1,4 @@
-import { Panel } from '@ui5/webcomponents-react';
+import { Panel } from '../../../Ui/Panel';
 import { FC, ReactNode } from 'react';
 import styles from './IdentityProviders.module.css';
 import { FlexBox } from '../../../Ui/FlexBox';

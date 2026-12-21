@@ -1,5 +1,6 @@
 import { ReactNode, useState } from 'react';
-import { Bar, Dialog, InputDomRef } from '@ui5/webcomponents-react';
+import { Dialog, InputDomRef } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
 import { Button } from '../Ui/Button';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { useTranslation } from 'react-i18next';

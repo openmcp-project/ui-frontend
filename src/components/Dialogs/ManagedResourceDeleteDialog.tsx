@@ -1,5 +1,7 @@
 import { FC, useState } from 'react';
-import { CheckBox, Dialog, MessageStrip, Panel, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { CheckBox, Dialog, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { MessageStrip } from '../Ui/MessageStrip';
+import { Panel } from '../Ui/Panel';
 import { Button } from '../Ui/Button';
 import { useTranslation } from 'react-i18next';
 import { ManagedResourceItem } from '../../lib/shared/types';

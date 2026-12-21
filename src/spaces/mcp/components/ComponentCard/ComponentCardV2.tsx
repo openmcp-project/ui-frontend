@@ -1,7 +1,8 @@
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
 import '@ui5/webcomponents-icons/dist/overflow';
-import { Card, CardHeader, Menu, MenuDomRef, MenuItem } from '@ui5/webcomponents-react';
+import { Menu, MenuDomRef, MenuItem } from '@ui5/webcomponents-react';
+import { Card, CardHeader } from '../../../../components/Ui/Card';
 import { Button } from '../../../../components/Ui/Button';
 import { clsx } from 'clsx';
 import { MouseEvent, ReactNode, useRef, useState } from 'react';

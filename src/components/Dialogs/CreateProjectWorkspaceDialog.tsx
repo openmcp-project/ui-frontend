@@ -1,4 +1,6 @@
-import { Bar, Dialog, MessageStrip, SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
+import { Dialog, SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { MessageStrip } from '../Ui/MessageStrip';
 import { Button } from '../Ui/Button';
 
 import '@ui5/webcomponents-icons/dist/decline';

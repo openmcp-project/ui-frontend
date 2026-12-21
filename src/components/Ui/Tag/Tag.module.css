@@ -1,0 +1,44 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.75rem;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  font-weight: 700;
+  white-space: nowrap;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+}
+
+button.tag {
+  cursor: pointer;
+  background: none;
+}
+
+button.tag:focus-visible {
+  outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
+}
+
+.designNeutral {
+  background: var(--sapNeutralBackground);
+  color: var(--sapNeutralTextColor, var(--sapTextColor));
+  border-color: var(--sapNeutralBorderColor, transparent);
+}
+
+.colorScheme1 { background: color-mix(in srgb, var(--sapAccentColor1) 20%, transparent); color: var(--sapAccentColor1); }
+.colorScheme2 { background: color-mix(in srgb, var(--sapAccentColor2) 20%, transparent); color: var(--sapAccentColor2); }
+.colorScheme3 { background: color-mix(in srgb, var(--sapAccentColor3) 20%, transparent); color: var(--sapAccentColor3); }
+.colorScheme4 { background: color-mix(in srgb, var(--sapAccentColor4) 20%, transparent); color: var(--sapAccentColor4); }
+.colorScheme5 { background: color-mix(in srgb, var(--sapAccentColor5) 20%, transparent); color: var(--sapAccentColor5); }
+.colorScheme6 { background: color-mix(in srgb, var(--sapAccentColor6) 20%, transparent); color: var(--sapAccentColor6); }
+.colorScheme7 { background: color-mix(in srgb, var(--sapAccentColor7) 20%, transparent); color: var(--sapAccentColor7); }
+.colorScheme8 { background: color-mix(in srgb, var(--sapAccentColor8) 20%, transparent); color: var(--sapAccentColor8); }
+.colorScheme9 { background: color-mix(in srgb, var(--sapAccentColor9) 20%, transparent); color: var(--sapAccentColor9); }
+.colorScheme10 { background: color-mix(in srgb, var(--sapAccentColor10) 20%, transparent); color: var(--sapAccentColor10); }

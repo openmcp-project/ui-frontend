@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useMemo, useState } from 'react';
-import { Toolbar, ToolbarButton, ToolbarSpacer } from '@ui5/webcomponents-react';
+import { Toolbar, ToolbarButton, ToolbarSpacer } from '../Ui/Toolbar';
 import { useTranslation } from 'react-i18next';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { downloadYamlFile } from './downloadYamlFile.ts';

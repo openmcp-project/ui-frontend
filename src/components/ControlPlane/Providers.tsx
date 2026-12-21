@@ -4,10 +4,9 @@ import {
   AnalyticalTable,
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
-  Panel,
-  Toolbar,
-  ToolbarSpacer,
 } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarSpacer } from '../Ui/Toolbar';
 
 import { useApiResource } from '../../lib/api/useApiResource';
 import IllustratedError from '../Shared/IllustratedError';

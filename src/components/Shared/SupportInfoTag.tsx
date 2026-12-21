@@ -1,4 +1,4 @@
-import { Tag } from '@ui5/webcomponents-react';
+import { Tag } from '../Ui/Tag';
 import { ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { purposeColorScheme, purposeLabel, ResolvedSupportInfo } from '../../lib/supportInfo.ts';

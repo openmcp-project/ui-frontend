@@ -1,5 +1,8 @@
 import ConfiguredAnalyticstable from '../Shared/ConfiguredAnalyticsTable.tsx';
-import { AnalyticalTableColumnDefinition, Panel, Toolbar, ToolbarSpacer, Link } from '@ui5/webcomponents-react';
+import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarSpacer } from '../Ui/Toolbar';
+import { Link } from '../Ui/Link';
 import { Button } from '../Ui/Button';
 import IllustratedError from '../Shared/IllustratedError.tsx';
 import { useApiResource } from '../../lib/api/useApiResource';

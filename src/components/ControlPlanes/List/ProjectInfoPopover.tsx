@@ -1,6 +1,7 @@
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
-import { Bar, Popover } from '@ui5/webcomponents-react';
+import { Popover } from '@ui5/webcomponents-react';
+import { Bar } from '../../Ui/Bar';
 import { Button } from '../../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useTranslation } from 'react-i18next';

@@ -8,7 +8,6 @@ import '@ui5/webcomponents-icons/dist/nav-back';
 import '@ui5/webcomponents-icons/dist/upload';
 import {
   Avatar,
-  Bar,
   List,
   ListItemStandard,
   ListItemStandardDomRef,
@@ -19,10 +18,11 @@ import {
   ShellBarDomRef,
   ShellBarSpacer,
   Switch,
-  Tag,
   TextAreaDomRef,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { Tag } from '../Ui/Tag';
 import { Button } from '../Ui/Button';
 import { ListItemBaseClickEventDetail } from '@ui5/webcomponents/dist/ListItemBase.js';
 import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';

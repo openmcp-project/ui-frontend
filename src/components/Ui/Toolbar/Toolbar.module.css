@@ -1,0 +1,23 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+
+.designSolid {
+  background: var(--sapToolbar_Background, var(--sapGroup_TitleBackground));
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.25rem;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}

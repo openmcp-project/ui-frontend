@@ -1,4 +1,5 @@
-import { Link, ObjectPage, ObjectPageSection, ObjectPageTitle } from '@ui5/webcomponents-react';
+import { ObjectPage, ObjectPageSection, ObjectPageTitle } from '@ui5/webcomponents-react';
+import { Link } from '../components/Ui/Link';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';

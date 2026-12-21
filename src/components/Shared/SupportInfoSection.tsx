@@ -1,4 +1,4 @@
-import { Tag } from '@ui5/webcomponents-react';
+import { Tag } from '../Ui/Tag';
 import { useTranslation } from 'react-i18next';
 
 import styles from './SupportInfoSection.module.css';

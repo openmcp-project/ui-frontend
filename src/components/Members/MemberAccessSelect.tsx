@@ -1,15 +1,9 @@
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/upload';
-import {
-  Link,
-  MessageStrip,
-  MultiInput,
-  MultiInputDomRef,
-  Panel,
-  SuggestionItem,
-  Token,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
+import { MultiInput, MultiInputDomRef, SuggestionItem, Token, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Link } from '../Ui/Link';
+import { MessageStrip } from '../Ui/MessageStrip';
+import { Panel } from '../Ui/Panel';
 import { Button } from '../Ui/Button';
 import type { MultiInputTokenDeleteEventDetail } from '@ui5/webcomponents/dist/MultiInput.js';
 import { FC, ReactNode, useState } from 'react';

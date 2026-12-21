@@ -6,10 +6,10 @@ import {
   Form,
   FormGroup,
   FormItem,
-  Link,
   RatingIndicator,
   TextArea,
 } from '@ui5/webcomponents-react';
+import { Link } from '../Ui/Link';
 import { Button } from '../Ui/Button';
 import * as Sentry from '@sentry/react';
 import { MouseEvent, Dispatch, RefObject, SetStateAction, useRef, useState } from 'react';

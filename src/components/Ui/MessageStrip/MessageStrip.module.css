@@ -1,0 +1,80 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  border-left: 4px solid;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  color: var(--sapTextColor);
+  box-sizing: border-box;
+}
+
+.designInformation {
+  border-left-color: var(--sapInformativeColor);
+  background: var(--sapInfobar_Background, color-mix(in srgb, var(--sapInformativeColor) 10%, transparent));
+}
+
+.designPositive {
+  border-left-color: var(--sapPositiveColor);
+  background: color-mix(in srgb, var(--sapPositiveColor) 10%, transparent);
+}
+
+.designNegative {
+  border-left-color: var(--sapNegativeColor);
+  background: color-mix(in srgb, var(--sapNegativeColor) 10%, transparent);
+}
+
+.designCritical {
+  border-left-color: var(--sapCriticalColor);
+  background: color-mix(in srgb, var(--sapCriticalColor) 10%, transparent);
+}
+
+.iconWrap {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding-top: 0.1rem;
+}
+
+.iconWrapInformation {
+  color: var(--sapInformativeColor);
+}
+
+.iconWrapPositive {
+  color: var(--sapPositiveColor);
+}
+
+.iconWrapNegative {
+  color: var(--sapNegativeColor);
+}
+
+.iconWrapCritical {
+  color: var(--sapCriticalColor);
+}
+
+.content {
+  flex: 1;
+  line-height: 1.5;
+}
+
+.closeBtn {
+  flex: 0 0 auto;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--sapContent_IconColor);
+  display: flex;
+  align-items: center;
+}
+
+.closeBtn:hover {
+  color: var(--sapHighlightColor);
+}

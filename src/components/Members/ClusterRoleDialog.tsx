@@ -1,5 +1,7 @@
 import '@ui5/webcomponents-icons/dist/edit';
-import { Bar, Dialog, MessageStrip } from '@ui5/webcomponents-react';
+import { Dialog } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { MessageStrip } from '../Ui/MessageStrip';
 import { Button } from '../Ui/Button';
 import { FC, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

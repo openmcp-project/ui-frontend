@@ -1,4 +1,5 @@
-import { Dialog, Bar, Input, Form, FormGroup, CheckBox, Select, Option } from '@ui5/webcomponents-react';
+import { Dialog, Input, Form, FormGroup, CheckBox, Select, Option } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
 import { Button } from '../Ui/Button';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';

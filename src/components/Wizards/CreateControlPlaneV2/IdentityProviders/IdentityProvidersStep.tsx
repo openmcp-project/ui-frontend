@@ -1,4 +1,5 @@
-import { Link, MessageStrip } from '@ui5/webcomponents-react';
+import { Link } from '../../../Ui/Link';
+import { MessageStrip } from '../../../Ui/MessageStrip';
 import { Button } from '../../../Ui/Button';
 import { FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';

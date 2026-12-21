@@ -1,4 +1,8 @@
-import { MessageStrip, Link, Input, Panel, InputDomRef, Ui5CustomEvent, Dialog, Bar } from '@ui5/webcomponents-react';
+import { Input, InputDomRef, Ui5CustomEvent, Dialog } from '@ui5/webcomponents-react';
+import { MessageStrip } from '../../Ui/MessageStrip';
+import { Link } from '../../Ui/Link';
+import { Panel } from '../../Ui/Panel';
+import { Bar } from '../../Ui/Bar';
 import { Button } from '../../Ui/Button';
 import { KubectlTerminal } from './KubectlTerminal';
 import { useState, ReactNode } from 'react';

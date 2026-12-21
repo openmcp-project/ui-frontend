@@ -1,16 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Bar,
-  CheckBox,
-  Dialog,
-  Form,
-  FormGroup,
-  Input,
-  InputDomRef,
-  MessageStrip,
-  Panel,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
+import { CheckBox, Dialog, Form, FormGroup, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Bar } from '../../../Ui/Bar';
+import { MessageStrip } from '../../../Ui/MessageStrip';
+import { Panel } from '../../../Ui/Panel';
 import { Button } from '../../../Ui/Button';
 import { FC, useEffect, useId, useMemo, useState } from 'react';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';

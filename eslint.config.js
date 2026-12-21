@@ -220,6 +220,41 @@ const flat = typescriptEslint.config(
               message: "Use BusyIndicator from 'src/components/Ui/BusyIndicator' instead of the UI5 web component.",
             },
             {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Bar'],
+              message: "Use Bar from 'src/components/Ui/Bar' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['MessageStrip'],
+              message: "Use MessageStrip from 'src/components/Ui/MessageStrip' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Panel'],
+              message: "Use Panel from 'src/components/Ui/Panel' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Link'],
+              message: "Use Link from 'src/components/Ui/Link' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Toolbar', 'ToolbarSpacer', 'ToolbarButton'],
+              message: "Use Toolbar/ToolbarSpacer/ToolbarButton from 'src/components/Ui/Toolbar' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Tag'],
+              message: "Use Tag from 'src/components/Ui/Tag' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Card', 'CardHeader'],
+              message: "Use Card/CardHeader from 'src/components/Ui/Card' instead of the UI5 web component.",
+            },
+            {
               name: '@ui5/webcomponents/dist/types/TitleLevel.js',
               message: "Use TitleLevel from 'src/components/Ui/Title' instead.",
             },

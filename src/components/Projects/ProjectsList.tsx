@@ -1,4 +1,6 @@
-import { AnalyticalTable, AnalyticalTableColumnDefinition, CheckBox, Link, Tag } from '@ui5/webcomponents-react';
+import { AnalyticalTable, AnalyticalTableColumnDefinition, CheckBox } from '@ui5/webcomponents-react';
+import { Link } from '../Ui/Link';
+import { Tag } from '../Ui/Tag';
 
 import '@ui5/webcomponents-icons/dist/copy';
 import { t } from 'i18next';

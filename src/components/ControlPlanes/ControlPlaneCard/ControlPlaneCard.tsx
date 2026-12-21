@@ -7,7 +7,7 @@ import '@ui5/webcomponents-icons/dist/synchronize.js';
 import '@ui5/webcomponents-icons/dist/add.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
 import '@ui5/webcomponents-icons/dist/edit.js';
-import { Card } from '@ui5/webcomponents-react';
+import { Card } from '../../Ui/Card';
 import ConnectButton from '../ConnectButton/ConnectButton.tsx';
 
 import { useContext, useState, useMemo } from 'react';

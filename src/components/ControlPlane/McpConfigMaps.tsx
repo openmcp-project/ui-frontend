@@ -1,12 +1,7 @@
 import ConfiguredAnalyticstable from '../Shared/ConfiguredAnalyticsTable.tsx';
-import {
-  AnalyticalTableColumnDefinition,
-  Panel,
-  Toolbar,
-  ToolbarSpacer,
-  Select,
-  Option,
-} from '@ui5/webcomponents-react';
+import { AnalyticalTableColumnDefinition, Select, Option } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarSpacer } from '../Ui/Toolbar';
 import { useTranslation } from 'react-i18next';
 import { useApiResource as _useApiResource } from '../../lib/api/useApiResource.ts';
 import { ConfigMapsResource, type ConfigMapListItem } from '../../lib/api/types/k8s/listConfigMaps.ts';

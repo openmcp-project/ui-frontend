@@ -1,4 +1,5 @@
-import { Panel, Toolbar } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar } from '../Ui/Toolbar';
 import { Button } from '../Ui/Button';
 import * as monaco from 'monaco-editor';
 import { useCallback, useState } from 'react';

@@ -8,8 +8,8 @@ import {
   AnalyticalTablePropTypes,
   SegmentedButton,
   SegmentedButtonItem,
-  Bar,
 } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
 import { Button } from '../Ui/Button';
 
 import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react/wrappers';

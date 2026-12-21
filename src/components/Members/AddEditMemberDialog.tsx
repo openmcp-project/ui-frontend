@@ -1,5 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Bar, Dialog, Input, Link, MessageStrip } from '@ui5/webcomponents-react';
+import { Dialog, Input } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { Link } from '../Ui/Link';
+import { MessageStrip } from '../Ui/MessageStrip';
 import { Button } from '../Ui/Button';
 import { Activity, FC, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';

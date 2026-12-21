@@ -1,4 +1,6 @@
-import { CheckBox, Panel, Tab, TabContainer, Toolbar, ToolbarButton, ToolbarSpacer } from '@ui5/webcomponents-react';
+import { CheckBox, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarButton, ToolbarSpacer } from '../Ui/Toolbar';
 import { Button } from '../Ui/Button';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
