@@ -1,4 +1,4 @@
-import { FlexBox, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { Tab, TabContainer } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { FC } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { downloadYamlFile } from '../Yaml/downloadYamlFile.ts';
 import { YamlBlock } from '../Yaml/YamlBlock.tsx';
 import { YamlDiff } from '../Yaml/YamlDiff.tsx';
 import styles from './ProjectWorkspaceYamlPreview.module.css';
+import { FlexBox } from '../Ui/FlexBox';
 
 interface ProjectWorkspaceYamlPreviewProps {
   yamlString: string;

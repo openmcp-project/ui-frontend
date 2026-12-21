@@ -1,4 +1,4 @@
-import { Icon, ResponsivePopover, PopoverDomRef, Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
+import { ResponsivePopover, PopoverDomRef, Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { formatDateAsTimeAgo } from '../../utils/i18n/timeAgo';
 import { MouseEvent, useState, useRef } from 'react';
@@ -8,6 +8,7 @@ import { ConditionMessageItem } from '../ControlPlane/ConditionMessageItem.tsx';
 import type { ControlPlaneStatusCondition } from '../../lib/api/types/crate/controlPlanes';
 
 import { LinkClickEventDetail } from '@ui5/webcomponents/dist/Link.js';
+import { Icon } from '../Ui/Icon';
 export interface ResourceStatusCellProps {
   isOk: boolean;
   transitionTime: string;

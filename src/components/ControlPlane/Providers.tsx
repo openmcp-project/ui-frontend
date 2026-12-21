@@ -5,7 +5,6 @@ import {
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
   Panel,
-  Title,
   Toolbar,
   ToolbarSpacer,
 } from '@ui5/webcomponents-react';
@@ -25,6 +24,7 @@ import '@ui5/webcomponents-icons/dist/sys-cancel-2';
 import StatusFilter from '../Shared/StatusFilter/StatusFilter.tsx';
 import { ResourceStatusCell } from '../Shared/ResourceStatusCell.tsx';
 import { Resource } from '../../utils/removeManagedFieldsAndFilterData.ts';
+import { Title } from '../Ui/Title';
 
 type ProvidersRow = {
   name: string;

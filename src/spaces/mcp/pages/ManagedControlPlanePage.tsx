@@ -1,8 +1,6 @@
 import '@ui5/webcomponents-fiori/dist/illustrations/SimpleBalloon';
 import '@ui5/webcomponents-fiori/dist/illustrations/SimpleError';
 import {
-  BusyIndicator,
-  FlexBox,
   MessageStrip,
   ObjectPage,
   ObjectPageHeader,
@@ -61,6 +59,8 @@ import { useFrontendConfig } from '../../../context/FrontendConfigContext.tsx';
 import { useViewMode } from '../../../context/ViewModeContext.tsx';
 import { useShellBarMcpActions } from '../../../context/ShellBarMcpActionsContext.tsx';
 import { Routes, SearchParams } from '../../../Routes.ts';
+import { BusyIndicator } from '../../../components/Ui/BusyIndicator';
+import { FlexBox } from '../../../components/Ui/FlexBox';
 
 // Open-source (Headlamp) mode — full-viewport iframe with ShellBar integration.
 // Only rendered when mode === 'open-source'. The legacy ObjectPage is rendered otherwise,

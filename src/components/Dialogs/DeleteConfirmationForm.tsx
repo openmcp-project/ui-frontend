@@ -1,7 +1,8 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { Input, InputDomRef, Label, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import styles from './DeleteConfirmationForm.module.css';
 import { CopyButton } from '../Shared/CopyButton.tsx';
+import { Label } from '../Ui/Label';
 
 interface DeleteConfirmationFormProps {
   resourceName: string;

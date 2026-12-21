@@ -1,4 +1,4 @@
-import { CheckBox, FlexBox, Label, Option, Select, SelectDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { CheckBox, Option, Select, SelectDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import { ReactNode, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,6 +15,8 @@ import {
 import { getHighestVersion, getVersionDiff, latestAvailableVersion } from '../../../utils/componentsVersions.ts';
 import styles from './ServiceSelectionStep.module.css';
 import Loading from '../../Shared/Loading.tsx';
+import { FlexBox } from '../../Ui/FlexBox';
+import { Label } from '../../Ui/Label';
 
 interface ServiceSelectionStepProps {
   services: ServiceSelection;

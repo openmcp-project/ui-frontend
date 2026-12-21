@@ -7,12 +7,15 @@ import '@ui5/webcomponents-icons/dist/machine';
 import '@ui5/webcomponents-icons/dist/role';
 import '@ui5/webcomponents-icons/dist/shield';
 import '@ui5/webcomponents-icons/dist/show';
-import { CheckBox, FlexBox, Icon, ObjectStatus, RadioButton, Text } from '@ui5/webcomponents-react';
+import { CheckBox, ObjectStatus, RadioButton } from '@ui5/webcomponents-react';
 import { FC, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clusterRoleIcon, DEFAULT_CLUSTER_ROLE, formatRoleRef } from '../../lib/api/types/shared/clusterRoles.ts';
 import { MemberRolesDetailed, memberRolesOptions } from '../../lib/api/types/shared/members.ts';
 import styles from './Members.module.css';
+import { FlexBox } from '../Ui/FlexBox';
+import { Icon } from '../Ui/Icon';
+import { Text } from '../Ui/Text';
 
 // One visual vocabulary for members, used wherever a member's type or role appears — table cells,
 // popovers and the options of the add/edit dialog:

@@ -9,7 +9,6 @@ import '@ui5/webcomponents-icons/dist/upload';
 import {
   Avatar,
   Bar,
-  Label,
   List,
   ListItemStandard,
   ListItemStandardDomRef,
@@ -21,16 +20,14 @@ import {
   ShellBarSpacer,
   Switch,
   Tag,
-  Text,
   TextAreaDomRef,
-  Title,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { ListItemBaseClickEventDetail } from '@ui5/webcomponents/dist/ListItemBase.js';
 import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
-import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
+
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Routes } from '../../Routes.ts';
@@ -55,6 +52,9 @@ import { useSplitter } from '../Splitter/SplitterContext.tsx';
 import { YamlViewButton } from '../Yaml/YamlViewButton.tsx';
 import { FeedbackPopover } from './FeedbackButton.tsx';
 import styles from './ShellBar.module.css';
+import { Label } from '../Ui/Label';
+import { Text } from '../Ui/Text';
+import { Title, TitleLevel } from '../Ui/Title';
 
 export function ShellBarComponent({
   useAuthOnboarding = _useAuthOnboarding,

@@ -1,7 +1,8 @@
-import { Icon, Tag } from '@ui5/webcomponents-react';
+import { Tag } from '@ui5/webcomponents-react';
 import { useTranslation } from 'react-i18next';
 
 import styles from './SupportInfoSection.module.css';
+import { Icon } from '../Ui/Icon';
 
 export function SupportInfoSectionHeader({ icon, label }: { icon: string; label: string }) {
   return (

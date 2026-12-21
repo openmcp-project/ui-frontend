@@ -11,16 +11,7 @@ import '@ui5/webcomponents-icons/dist/save';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
-import {
-  Bar,
-  BusyIndicator,
-  Dialog,
-  Icon,
-  SplitterElement,
-  SplitterLayout,
-  Text,
-  Title,
-} from '@ui5/webcomponents-react';
+import { Bar, Dialog, SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
 import { Button } from '../../Ui/Button';
 
 import { Trans, useTranslation } from 'react-i18next';
@@ -110,6 +101,10 @@ import { IdentityProvidersStep } from './IdentityProviders/IdentityProvidersStep
 import { ServiceSelectionStep } from './ServiceSelectionStep.tsx';
 import { StaticEgressIpCheckBox } from './StaticEgressIpCheckBox.tsx';
 import { SummarizeStepV2 } from './SummarizeStepV2.tsx';
+import { BusyIndicator } from '../../Ui/BusyIndicator';
+import { Icon } from '../../Ui/Icon';
+import { Text } from '../../Ui/Text';
+import { Title } from '../../Ui/Title';
 
 type CreateManagedControlPlaneV2WizardContainerProps = {
   isOpen: boolean;

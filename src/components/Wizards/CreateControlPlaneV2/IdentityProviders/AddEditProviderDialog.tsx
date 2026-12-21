@@ -7,7 +7,6 @@ import {
   FormGroup,
   Input,
   InputDomRef,
-  Label,
   MessageStrip,
   Panel,
   Ui5CustomEvent,
@@ -26,6 +25,7 @@ import {
 import styles from './IdentityProviders.module.css';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/add';
+import { Label } from '../../../Ui/Label';
 
 interface AddEditProviderDialogProps {
   open: boolean;

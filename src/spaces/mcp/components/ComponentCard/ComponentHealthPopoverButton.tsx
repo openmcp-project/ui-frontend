@@ -3,7 +3,7 @@ import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/pending';
 import '@ui5/webcomponents-icons/dist/question-mark.js';
 import '@ui5/webcomponents-icons/dist/synchronize';
-import { Icon, PopoverDomRef, ResponsivePopover } from '@ui5/webcomponents-react';
+import { PopoverDomRef, ResponsivePopover } from '@ui5/webcomponents-react';
 import type {} from '@ui5/webcomponents-react-base';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { MouseEvent, useRef, useState } from 'react';
@@ -16,6 +16,7 @@ import type { ControlPlaneStatusCondition } from '../../../../lib/api/types/crat
 import { useTelemetry } from '../../../../lib/telemetry/telemetry.ts';
 import { getComponentPhaseVisual, LOADING_PHASE_VISUAL, UNRECOGNIZED_PHASE_VISUAL } from './ComponentCardV2.tsx';
 import styles from './ComponentHealthPopoverButton.module.css';
+import { Icon } from '../../../../components/Ui/Icon';
 
 export interface ComponentHealthPopoverButtonProps {
   componentName: string;

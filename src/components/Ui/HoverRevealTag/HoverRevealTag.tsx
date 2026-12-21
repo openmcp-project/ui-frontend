@@ -1,7 +1,8 @@
 import '@ui5/webcomponents-icons/dist/question-mark';
-import { Icon, Tag } from '@ui5/webcomponents-react';
+import { Tag } from '@ui5/webcomponents-react';
 import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from '../Icon';
 
 interface HoverRevealTagProps {
   copy: string;

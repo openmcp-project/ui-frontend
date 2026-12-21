@@ -1,10 +1,10 @@
 import { Children, FC, ReactElement, useCallback } from 'react';
 
-import { Icon } from '@ui5/webcomponents-react';
 import cx from 'clsx';
 
 import { type CustomWizardStepProps } from './CustomWizardStep.tsx';
 import styles from './CustomWizard.module.css';
+import { Icon } from '../Icon';
 
 interface CustomWizardProps {
   selectedStep: string;

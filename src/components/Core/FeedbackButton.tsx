@@ -6,7 +6,6 @@ import {
   Form,
   FormGroup,
   FormItem,
-  Label,
   Link,
   RatingIndicator,
   TextArea,
@@ -19,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useFrontendConfig } from '../../context/FrontendConfigContext';
+import { Label } from '../Ui/Label';
 
 type UI5RatingIndicatorElement = HTMLElement & { value: number };
 

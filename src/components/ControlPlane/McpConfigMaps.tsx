@@ -2,7 +2,6 @@ import ConfiguredAnalyticstable from '../Shared/ConfiguredAnalyticsTable.tsx';
 import {
   AnalyticalTableColumnDefinition,
   Panel,
-  Title,
   Toolbar,
   ToolbarSpacer,
   Select,
@@ -18,6 +17,7 @@ import { isForbiddenError } from '../../utils/isForbiddenError.ts';
 import { useNamespaceSelect } from '../../hooks/useNamespaceSelect.ts';
 import IllustratedError from '../Shared/IllustratedError.tsx';
 import { formatDateAsTimeAgo } from '../../utils/i18n/timeAgo.ts';
+import { Title } from '../Ui/Title';
 
 type ConfigMapRow = {
   name: string;

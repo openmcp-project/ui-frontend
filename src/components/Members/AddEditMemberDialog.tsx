@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Bar, Dialog, FlexBox, Input, Label, Link, MessageStrip } from '@ui5/webcomponents-react';
+import { Bar, Dialog, Input, Link, MessageStrip } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { Activity, FC, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -15,6 +15,8 @@ import { CustomRolesState, MemberAccessSelect } from './MemberAccessSelect.tsx';
 import { ACCOUNT_TYPES, AccountType } from './EditMembers.tsx';
 import { ChoiceOption, RoleBadge } from './MemberBadges.tsx';
 import styles from './Members.module.css';
+import { FlexBox } from '../Ui/FlexBox';
+import { Label } from '../Ui/Label';
 
 // Lazy so Monaco (the YAML editor) only loads when a user actually opens the role dialog, not with
 // every member dialog / wizard mount.

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Option, Icon } from '@ui5/webcomponents-react';
+import { Option } from '@ui5/webcomponents-react';
 import styles from './StatusFilterOption.module.css';
+import { Icon } from '../../Ui/Icon';
 
 export interface StatusFilterOptionProps {
   value: string;

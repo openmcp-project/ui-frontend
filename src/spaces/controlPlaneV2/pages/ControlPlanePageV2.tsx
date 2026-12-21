@@ -1,15 +1,12 @@
 import '@ui5/webcomponents-fiori/dist/illustrations/SimpleBalloon';
 import '@ui5/webcomponents-fiori/dist/illustrations/SimpleError';
 import {
-  BusyIndicator,
-  FlexBox,
   MessageStrip,
   ObjectPage,
   ObjectPageHeader,
   ObjectPageSection,
   ObjectPageSubSection,
   ObjectPageTitle,
-  Text,
 } from '@ui5/webcomponents-react';
 import { generatePath, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import CopyKubeconfigButton from '../../../components/ControlPlanes/CopyKubeconfigButton.tsx';
@@ -89,6 +86,9 @@ import { useKroYamlQuery } from '../../mcp/hooks/useKroYamlQuery.ts';
 import { useLandscaperYamlQuery } from '../../mcp/hooks/useLandscaperYamlQuery.ts';
 import { useComponentCardStatus } from '../../mcp/hooks/useComponentCardStatus.ts';
 import { McpDragDropRegistrar } from '../../../components/ControlPlane/McpDragDropRegistrar.tsx';
+import { BusyIndicator } from '../../../components/Ui/BusyIndicator';
+import { FlexBox } from '../../../components/Ui/FlexBox';
+import { Text } from '../../../components/Ui/Text';
 
 type InstallTarget = 'crossplane' | 'flux' | 'eso' | 'landscaper' | null;
 

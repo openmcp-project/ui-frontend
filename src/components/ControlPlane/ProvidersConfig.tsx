@@ -4,7 +4,6 @@ import {
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
   Panel,
-  Title,
   Toolbar,
   ToolbarSpacer,
 } from '@ui5/webcomponents-react';
@@ -27,6 +26,7 @@ import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
 
 import { ApiConfigContext } from '../Shared/k8s';
 import { useHasMcpAdminRights } from '../../spaces/mcp/auth/useHasMcpAdminRights.ts';
+import { Title } from '../Ui/Title';
 
 type Rows = {
   parent: string;

@@ -1,4 +1,3 @@
-import { FlexBox, FlexBoxAlignItems } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/copy';
 import { JSX, MouseEvent, useId, forwardRef } from 'react';
@@ -6,6 +5,7 @@ import { JSX, MouseEvent, useId, forwardRef } from 'react';
 import styles from './AnimatedHoverTextButton.module.css';
 import { getClassNameForOverallStatus } from '../ControlPlane/statusUtils';
 import cx from 'clsx';
+import { FlexBox, FlexBoxAlignItems } from '../Ui/FlexBox';
 type HoverTextButtonProps = {
   id?: string;
   text: string;

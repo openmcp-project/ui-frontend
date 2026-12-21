@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useMemo, useState } from 'react';
-import { Toolbar, ToolbarButton, ToolbarSpacer, Title } from '@ui5/webcomponents-react';
+import { Toolbar, ToolbarButton, ToolbarSpacer } from '@ui5/webcomponents-react';
 import { useTranslation } from 'react-i18next';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { downloadYamlFile } from './downloadYamlFile.ts';
@@ -8,6 +8,7 @@ import type { YamlValidity } from './core/useYamlValidity.ts';
 import type { JSONSchema4 } from 'json-schema';
 import cx from 'clsx';
 import styles from './YamlBlock.module.css';
+import { Title } from '../Ui/Title';
 
 export interface YamlBlockProps {
   value: string;

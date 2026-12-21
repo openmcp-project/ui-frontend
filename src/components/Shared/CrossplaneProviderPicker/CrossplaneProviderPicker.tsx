@@ -2,15 +2,12 @@ import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
 import {
   CheckBox,
-  FlexBox,
-  Icon,
   IllustratedMessage,
   Input,
   InputDomRef,
   Option,
   Select,
   SelectDomRef,
-  Text,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
 import { Button, ToggleButton } from '../../Ui/Button';
@@ -19,6 +16,9 @@ import { useTranslation } from 'react-i18next';
 import type { CrossplaneProvider } from '../../../spaces/mcp/hooks/useManagedServicesQuery.ts';
 import { getVersionDiff, latestAvailableVersion } from '../../../utils/componentsVersions.ts';
 import styles from './CrossplaneProviderPicker.module.css';
+import { FlexBox } from '../../Ui/FlexBox';
+import { Icon } from '../../Ui/Icon';
+import { Text } from '../../Ui/Text';
 
 const updateHintClass = (current: string, newer: string) => {
   const diff = getVersionDiff(current, newer);

@@ -189,6 +189,40 @@ const flat = typescriptEslint.config(
               message:
                 'Use CustomWizard / CustomWizardStep from src/components/Ui/CustomWizard/ instead of UI5 Wizard primitives.',
             },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['FlexBox', 'FlexBoxAlignItems', 'FlexBoxDirection', 'FlexBoxJustifyContent', 'FlexBoxWrap'],
+              message: "Use FlexBox and its enums from 'src/components/Ui/FlexBox' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Icon'],
+              message: "Use Icon from 'src/components/Ui/Icon' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Text'],
+              message: "Use Text from 'src/components/Ui/Text' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Title'],
+              message: "Use Title from 'src/components/Ui/Title' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Label'],
+              message: "Use Label from 'src/components/Ui/Label' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['BusyIndicator'],
+              message: "Use BusyIndicator from 'src/components/Ui/BusyIndicator' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents/dist/types/TitleLevel.js',
+              message: "Use TitleLevel from 'src/components/Ui/Title' instead.",
+            },
           ],
         },
       ],

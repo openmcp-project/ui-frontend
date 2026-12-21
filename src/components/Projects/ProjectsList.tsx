@@ -1,11 +1,4 @@
-import {
-  AnalyticalTable,
-  AnalyticalTableColumnDefinition,
-  BusyIndicator,
-  CheckBox,
-  Link,
-  Tag,
-} from '@ui5/webcomponents-react';
+import { AnalyticalTable, AnalyticalTableColumnDefinition, CheckBox, Link, Tag } from '@ui5/webcomponents-react';
 
 import '@ui5/webcomponents-icons/dist/copy';
 import { t } from 'i18next';
@@ -30,6 +23,7 @@ import { ProjectMembersCell } from './ProjectMembersCell.tsx';
 import styles from './ProjectsList.module.css';
 import { ProjectsListItemMenu } from './ProjectsListItemMenu.tsx';
 import { ProjectSupportInfoPopover } from './ProjectSupportInfoPopover.tsx';
+import { BusyIndicator } from '../Ui/BusyIndicator';
 
 type ProjectListRow = {
   projectName: string;

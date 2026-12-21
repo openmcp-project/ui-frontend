@@ -1,5 +1,5 @@
 import '@ui5/webcomponents-icons/dist/edit';
-import { Bar, BusyIndicator, Dialog, FlexBox, MessageStrip } from '@ui5/webcomponents-react';
+import { Bar, Dialog, MessageStrip } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { FC, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,8 @@ import {
   stripServerFields,
   validateClusterRoleYaml,
 } from './clusterRoleDialog.ts';
+import { BusyIndicator } from '../Ui/BusyIndicator';
+import { FlexBox } from '../Ui/FlexBox';
 
 export type ClusterRoleDialogMode = 'view' | 'edit' | 'create';
 

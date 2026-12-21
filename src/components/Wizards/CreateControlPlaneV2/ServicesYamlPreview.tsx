@@ -1,4 +1,4 @@
-import { FlexBox, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { Tab, TabContainer } from '@ui5/webcomponents-react';
 import { Button } from '../../Ui/Button';
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
 import { useMemo } from 'react';
@@ -19,6 +19,7 @@ import { YamlResourceEditorSchemaLoader } from '../../Yaml/YamlResourceEditorSch
 import { IllustratedBanner } from '../../Ui/IllustratedBanner/IllustratedBanner.tsx';
 import { UseCustomResourceDefinitionQueryResult } from '../../../hooks/useCustomResourceDefinitionQuery.ts';
 import styles from './ServicesYamlPreview.module.css';
+import { FlexBox } from '../../Ui/FlexBox';
 
 export type ServicesActiveTab = 'controlplane' | ServiceKey;
 

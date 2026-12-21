@@ -1,6 +1,6 @@
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
-import { Bar, BusyIndicator, Label, Popover, Text, Title } from '@ui5/webcomponents-react';
+import { Bar, Popover } from '@ui5/webcomponents-react';
 import { Button } from '../../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,10 @@ import { CopyButton } from '../../Shared/CopyButton.tsx';
 import { YamlViewButton } from '../../Yaml/YamlViewButton.tsx';
 import { MembersAvatarView } from './MembersAvatarView.tsx';
 import styles from './ProjectInfoPopover.module.css';
+import { BusyIndicator } from '../../Ui/BusyIndicator';
+import { Label } from '../../Ui/Label';
+import { Text } from '../../Ui/Text';
+import { Title } from '../../Ui/Title';
 
 interface Props {
   opener: string;

@@ -1,13 +1,4 @@
-import {
-  CheckBox,
-  FlexBox,
-  Panel,
-  Tab,
-  TabContainer,
-  Toolbar,
-  ToolbarButton,
-  ToolbarSpacer,
-} from '@ui5/webcomponents-react';
+import { CheckBox, Panel, Tab, TabContainer, Toolbar, ToolbarButton, ToolbarSpacer } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +22,7 @@ import { YamlBlock } from './YamlBlock.tsx';
 import type { McpComponentKind } from './YamlViewButton.tsx';
 import type { ServiceKey } from '../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
 import styles from './YamlMultiTabSidePanel.module.css';
+import { FlexBox } from '../Ui/FlexBox';
 
 export type MultiTabKey = 'controlplane' | McpComponentKind;
 

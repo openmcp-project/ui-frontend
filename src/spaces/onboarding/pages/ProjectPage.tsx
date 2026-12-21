@@ -2,7 +2,7 @@ import '@ui5/webcomponents-icons/dist/collapse-all.js';
 import '@ui5/webcomponents-icons/dist/expand-all.js';
 import '@ui5/webcomponents-icons/dist/pushpin-off';
 import '@ui5/webcomponents-icons/dist/pushpin-on';
-import { FlexBox, ObjectPage, ObjectPageSection, ObjectPageTitle, Title } from '@ui5/webcomponents-react';
+import { ObjectPage, ObjectPageSection, ObjectPageTitle } from '@ui5/webcomponents-react';
 import { Button } from '../../../components/Ui/Button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -27,6 +27,8 @@ import { useShellBarMcpActions } from '../../../context/ShellBarMcpActionsContex
 import { getExpandedWorkspaces, setExpandedWorkspaces } from '../../../utils/expandedWorkspace.ts';
 import { useWorkspacesQuery } from '../hooks/useWorkspacesQuery.ts';
 import styles from './ProjectPage.module.css';
+import { FlexBox } from '../../../components/Ui/FlexBox';
+import { Title } from '../../../components/Ui/Title';
 
 export default function ProjectPage() {
   const { projectName } = useParams();

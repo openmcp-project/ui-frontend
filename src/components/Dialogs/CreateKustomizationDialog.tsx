@@ -1,4 +1,4 @@
-import { Dialog, Bar, Label, Input, Form, FormGroup, CheckBox, Select, Option } from '@ui5/webcomponents-react';
+import { Dialog, Bar, Input, Form, FormGroup, CheckBox, Select, Option } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import { FluxRequest } from '../../lib/api/types/flux/listGitRepo';
 import styles from './CreateKustomizationDialog.module.css';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/add';
+import { Label } from '../Ui/Label';
 
 interface CreateKustomizationDialogProps {
   isOpen: boolean;

@@ -3,7 +3,6 @@ import {
   FormItem,
   Input,
   InputDomRef,
-  Label,
   Option,
   Select,
   SelectDomRef,
@@ -14,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { CreateDialogProps } from './CreateWorkspaceDialogContainer.tsx';
 
 import styles from './MetadataForm.module.css';
+import { Label } from '../Ui/Label';
 
 export interface MetadataFormProps {
   register: UseFormRegister<CreateDialogProps>;

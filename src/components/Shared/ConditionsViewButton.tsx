@@ -1,4 +1,4 @@
-import { Icon, ResponsivePopover, PopoverDomRef, Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
+import { ResponsivePopover, PopoverDomRef, Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 
 import { MouseEvent, useState, useRef } from 'react';
@@ -8,6 +8,7 @@ import type { ControlPlaneStatusCondition } from '../../lib/api/types/crate/cont
 import { LinkClickEventDetail } from '@ui5/webcomponents/dist/Link.js';
 import { ConditionMessageItem } from '../ControlPlane/ConditionMessageItem.tsx';
 import { ConditionsMessageListView } from '../ControlPlane/ConditionsMessageListView.tsx';
+import { Icon } from '../Ui/Icon';
 export interface ConditionsViewButtonProps {
   isOk: boolean;
   conditions: ControlPlaneStatusCondition[];

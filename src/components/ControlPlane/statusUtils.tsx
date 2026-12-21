@@ -1,7 +1,7 @@
-import { Icon } from '@ui5/webcomponents-react';
 import { JSX } from 'react';
 import { ReadyStatus } from '../../spaces/onboarding/types/ControlPlane';
 import styles from './MCPHealthPopoverButton.module.css';
+import { Icon } from '../Ui/Icon';
 
 export const getClassNameForOverallStatus = (status: string | undefined): string => {
   switch (status) {

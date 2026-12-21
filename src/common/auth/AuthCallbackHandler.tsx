@@ -1,5 +1,5 @@
+import { BusyIndicator } from '../../components/Ui/BusyIndicator';
 import { ReactNode, useEffect } from 'react';
-import { BusyIndicator } from '@ui5/webcomponents-react';
 
 const REDIRECT_TARGETS = {
   onboarding: '/api/auth/onboarding/callback',

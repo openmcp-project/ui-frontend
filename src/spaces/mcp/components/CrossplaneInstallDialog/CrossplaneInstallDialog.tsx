@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Bar, Dialog, Option, Select, SelectDomRef, Title, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Bar, Dialog, Option, Select, SelectDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import { Button } from '../../../../components/Ui/Button';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { useCallback, useEffect, useMemo } from 'react';
@@ -16,6 +16,7 @@ import type { CrossplaneData } from '../../types/Crossplane.ts';
 import { getHighestVersion } from '../../../../utils/componentsVersions.ts';
 import styles from './CrossplaneInstallDialog.module.css';
 import { createCrossplaneInstallSchema, CrossplaneInstallFormValues } from './CrossplaneInstallDialog.schema.ts';
+import { Title } from '../../../../components/Ui/Title';
 
 interface CrossplaneInstallDialogProps {
   open: boolean;

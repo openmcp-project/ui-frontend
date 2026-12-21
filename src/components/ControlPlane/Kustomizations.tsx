@@ -1,5 +1,5 @@
 import ConfiguredAnalyticstable from '../Shared/ConfiguredAnalyticsTable.tsx';
-import { AnalyticalTableColumnDefinition, Panel, Title, Toolbar, ToolbarSpacer, Link } from '@ui5/webcomponents-react';
+import { AnalyticalTableColumnDefinition, Panel, Toolbar, ToolbarSpacer, Link } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import IllustratedError from '../Shared/IllustratedError.tsx';
 import { useApiResource } from '../../lib/api/useApiResource';
@@ -25,6 +25,7 @@ import styles from './Kustomizations.module.css';
 import StatusFilter from '../Shared/StatusFilter/StatusFilter.tsx';
 import { ResourceStatusCell } from '../Shared/ResourceStatusCell.tsx';
 import { Resource } from '../../utils/removeManagedFieldsAndFilterData.ts';
+import { Title } from '../Ui/Title';
 
 export type KustomizationItem = KustomizationsResponse['items'][0] & {
   apiVersion?: string;

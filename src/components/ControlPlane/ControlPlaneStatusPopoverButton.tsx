@@ -8,15 +8,7 @@ import '@ui5/webcomponents-icons/dist/slim-arrow-down.js';
 import '@ui5/webcomponents-icons/dist/slim-arrow-right.js';
 import '@ui5/webcomponents-icons/dist/synchronize.js';
 import '@ui5/webcomponents-icons/dist/sys-enter.js';
-import {
-  FlexBox,
-  FlexBoxAlignItems,
-  FlexBoxJustifyContent,
-  Icon,
-  PopoverDomRef,
-  ResponsivePopover,
-  Text,
-} from '@ui5/webcomponents-react';
+import { PopoverDomRef, ResponsivePopover } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import type {} from '@ui5/webcomponents-react-base';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
@@ -41,6 +33,9 @@ import {
 } from './controlPlaneHealth.ts';
 import { buildSupportTicketLink } from './supportTicketLink.ts';
 import styles from './ControlPlaneStatusPopoverButton.module.css';
+import { FlexBox, FlexBoxAlignItems, FlexBoxJustifyContent } from '../Ui/FlexBox';
+import { Icon } from '../Ui/Icon';
+import { Text } from '../Ui/Text';
 
 export interface ControlPlaneStatusPopoverButtonProps {
   phase?: string | null;

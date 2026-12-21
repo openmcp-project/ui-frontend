@@ -1,9 +1,10 @@
 import '@ui5/webcomponents-icons/dist/sys-help';
-import { Icon, Popover } from '@ui5/webcomponents-react';
+import { Popover } from '@ui5/webcomponents-react';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './Tooltip.module.css';
+import { Icon } from '../Icon';
 
 interface TooltipProps {
   text: string;

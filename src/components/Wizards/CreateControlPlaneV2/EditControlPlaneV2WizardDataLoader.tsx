@@ -1,4 +1,3 @@
-import { BusyIndicator } from '@ui5/webcomponents-react';
 import { Button } from '../../Ui/Button';
 import { FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +6,7 @@ import { useControlPlaneV2Query } from '../../../spaces/onboarding/hooks/control
 import { CreateControlPlaneV2WizardContainer, WizardStepType } from './CreateControlPlaneV2WizardContainer.tsx';
 import type { ServiceKey } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
 import styles from '../CreateManagedControlPlane/EditManagedControlPlaneWizardDataLoader.module.css';
+import { BusyIndicator } from '../../Ui/BusyIndicator';
 
 export type EditManagedControlPlaneV2WizardDataLoaderProps = {
   namespace?: string;

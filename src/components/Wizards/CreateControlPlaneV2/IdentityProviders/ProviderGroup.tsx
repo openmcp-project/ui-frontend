@@ -1,6 +1,8 @@
-import { FlexBox, Panel, Title } from '@ui5/webcomponents-react';
+import { Panel } from '@ui5/webcomponents-react';
 import { FC, ReactNode } from 'react';
 import styles from './IdentityProviders.module.css';
+import { FlexBox } from '../../../Ui/FlexBox';
+import { Title } from '../../../Ui/Title';
 
 export interface ProviderGroupProps {
   headerText: string;
