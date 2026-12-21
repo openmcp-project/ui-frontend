@@ -286,16 +286,16 @@ async function authUtilsPlugin(fastify) {
       session.delete(`oidc_pending_${flow}`);
       return pending;
     });
-    if (typeof iss !== 'string' || iss !== transaction.issuer) {
+    if (typeof callbackError === 'string') {
+      throw createOAuthAuthorizationError(callbackError);
+    }
+    if (typeof iss === 'string' && iss !== transaction.issuer) {
       throw new ExpectedAuthError('OIDC authorization-response issuer did not match the transaction.', {
         code: 'invalid_oauth_issuer',
         statusCode: 400,
         publicMessage: 'Invalid OAuth issuer.',
         logLevel: 'warn',
       });
-    }
-    if (typeof callbackError === 'string') {
-      throw createOAuthAuthorizationError(callbackError);
     }
     if (typeof code !== 'string' || code.length === 0) {
       throw new ExpectedAuthError('Authorization code is missing from OIDC callback.', {

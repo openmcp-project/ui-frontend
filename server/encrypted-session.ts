@@ -206,7 +206,7 @@ function discardRequestSession(request: any) {
 
 function readStoredSession(request: any): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    request.sessionStore.get(request.session.sessionId, (error: unknown, session: unknown) => {
+    request.sessionStore.get(request.session.sessionStoreId, (error: unknown, session: unknown) => {
       if (error) reject(error);
       else resolve(session);
     });
