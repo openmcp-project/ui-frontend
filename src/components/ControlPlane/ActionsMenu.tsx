@@ -36,6 +36,7 @@ export function ActionsMenu<T>({ item, actions }: ActionsMenuProps<T>) {
         ref={popoverRef}
         open={open}
         data-testid="ActionsMenu"
+        onClose={() => setOpen(false)}
         onItemClick={(event) => {
           const element = event.detail.item as HTMLElement & { disabled?: boolean };
           const actionKey = element.dataset.actionKey;

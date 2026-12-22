@@ -196,6 +196,7 @@ export function ComponentCardV2({
                       <Menu
                         ref={menuRef}
                         open={menuOpen}
+                        onClose={() => setMenuOpen(false)}
                         onItemClick={(event) => {
                           event.stopImmediatePropagation();
                           const action = (event.detail.item as HTMLElement).dataset.action;

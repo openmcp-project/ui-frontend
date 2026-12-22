@@ -34,6 +34,7 @@ export default function CopyKubeconfigButton() {
       <Menu
         ref={popoverRef}
         open={open}
+        onClose={() => setOpen(false)}
         onItemClick={(event) => {
           if (event.detail.item.dataset.action === 'download') {
             DownloadKubeconfig(mcp.kubeconfig, mcp.name);

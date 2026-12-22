@@ -81,6 +81,11 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
   // Position state
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const menuRef = useRef<HTMLDivElement>(null);
+  const resolvedOpenerRef = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    resolvedOpenerRef.current = resolvedOpener ?? null;
+  });
 
   useLayoutEffect(() => {
     if (!open || !resolvedOpener) return;
@@ -103,8 +108,11 @@ export const Menu = forwardRef<MenuHandle, MenuProps>(function Menu(
       }
     };
     const handlePointerDown = (e: PointerEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        onClose?.();
+      const target = e.target as Node;
+      if (menuRef.current && !menuRef.current.contains(target)) {
+        if (!resolvedOpenerRef.current?.contains(target)) {
+          onClose?.();
+        }
       }
     };
     document.addEventListener('keydown', handleKeyDown);

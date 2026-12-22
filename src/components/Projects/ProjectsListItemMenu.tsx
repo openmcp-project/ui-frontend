@@ -52,6 +52,7 @@ export const ProjectsListItemMenu: FC<ProjectsListItemMenuProps> = ({
       <Menu
         ref={popoverRef}
         open={open}
+        onClose={() => setOpen(false)}
         onItemClick={(event) => {
           event.stopImmediatePropagation();
           event.stopPropagation();
