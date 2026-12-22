@@ -45,7 +45,7 @@ export default function ProjectsListView() {
         <ObjectPageTitle
           header={t('ProjectsListView.pageTitle')}
           subHeader={
-            <span>
+            <span style={{ position: 'relative', zIndex: 1 }}>
               {t('ProjectsListView.subHeader')}{' '}
               <Link href={projectsGuide} target="_blank">
                 {t('ProjectsListView.learnMore')}

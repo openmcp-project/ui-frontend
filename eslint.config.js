@@ -255,6 +255,26 @@ const flat = typescriptEslint.config(
               message: "Use Card/CardHeader from 'src/components/Ui/Card' instead of the UI5 web component.",
             },
             {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Dialog'],
+              message: "Use Dialog from 'src/components/Ui/Dialog' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Menu', 'MenuItem', 'MenuSeparator'],
+              message: "Use Menu/MenuItem/MenuSeparator from 'src/components/Ui/Menu' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Popover', 'ResponsivePopover'],
+              message: "Use Popover from 'src/components/Ui/Popover' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Select', 'Option'],
+              message: "Use Select/Option from 'src/components/Ui/Select' instead of the UI5 web component.",
+            },
+            {
               name: '@ui5/webcomponents/dist/types/TitleLevel.js',
               message: "Use TitleLevel from 'src/components/Ui/Title' instead.",
             },

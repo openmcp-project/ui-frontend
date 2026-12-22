@@ -180,6 +180,7 @@ export function ComponentInstallDialog({
   return (
     <Dialog
       stretch={false}
+      style={{ maxWidth: 'min(96vw, 58rem)' }}
       headerText={
         mode === 'edit'
           ? t('ComponentInstallDialog.titleEdit', { component: componentName })

@@ -239,6 +239,7 @@ export function CrossplaneInstallDialog({
   return (
     <Dialog
       stretch={false}
+      style={{ maxWidth: 'min(96vw, 70rem)' }}
       headerText={
         mode === 'edit'
           ? t('ComponentInstallDialog.titleEdit', { component: 'Crossplane' })

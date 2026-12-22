@@ -7,9 +7,9 @@
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.25rem;
-  border-left: 4px solid;
+  padding: 0.4375rem 0.75rem;
+  border-radius: var(--sapPopover_BorderCornerRadius, 0.5rem);
+  border: var(--sapMessage_BorderWidth, 0.0625rem) solid;
   font-family: var(--sapFontFamily);
   font-size: var(--sapFontSize);
   color: var(--sapTextColor);
@@ -17,23 +17,23 @@
 }
 
 .designInformation {
-  border-left-color: var(--sapInformativeColor);
-  background: var(--sapInfobar_Background, color-mix(in srgb, var(--sapInformativeColor) 10%, transparent));
+  background: var(--sapInformationBackground);
+  border-color: var(--sapMessage_InformationBorderColor);
 }
 
 .designPositive {
-  border-left-color: var(--sapPositiveColor);
-  background: color-mix(in srgb, var(--sapPositiveColor) 10%, transparent);
+  background: var(--sapSuccessBackground);
+  border-color: var(--sapMessage_SuccessBorderColor);
 }
 
 .designNegative {
-  border-left-color: var(--sapNegativeColor);
-  background: color-mix(in srgb, var(--sapNegativeColor) 10%, transparent);
+  background: var(--sapErrorBackground);
+  border-color: var(--sapMessage_ErrorBorderColor);
 }
 
 .designCritical {
-  border-left-color: var(--sapCriticalColor);
-  background: color-mix(in srgb, var(--sapCriticalColor) 10%, transparent);
+  background: var(--sapWarningBackground);
+  border-color: var(--sapMessage_WarningBorderColor);
 }
 
 .iconWrap {
@@ -44,24 +44,24 @@
 }
 
 .iconWrapInformation {
-  color: var(--sapInformativeColor);
+  color: var(--sapInformativeElementColor);
 }
 
 .iconWrapPositive {
-  color: var(--sapPositiveColor);
+  color: var(--sapPositiveElementColor);
 }
 
 .iconWrapNegative {
-  color: var(--sapNegativeColor);
+  color: var(--sapNegativeElementColor);
 }
 
 .iconWrapCritical {
-  color: var(--sapCriticalColor);
+  color: var(--sapCriticalElementColor);
 }
 
 .content {
   flex: 1;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 .closeBtn {

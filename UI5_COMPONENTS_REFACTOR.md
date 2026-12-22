@@ -78,6 +78,13 @@ npm run lint         # 0 errors / 0 warnings
 
 ## Progress
 
+> **Summary (as of 2026-12-22):**
+> - **~192 files migrated** out of ~257 total (excluding 1 keep file) — **~75% by file count**
+> - **18 of 36 component families done** (excluding keep) — **50% by component group**
+> - 66 files still import from `@ui5/webcomponents-react`; 65 of those need work, 1 (`main.tsx`) is kept
+> - **5 active lint warnings** (`Icon` guard fires on 5 files not yet migrated — `ComponentsSelection.tsx`, `DragDropOverlay.tsx`, `YamlApplyDialog.tsx`, `CrossplaneProviderPicker.tsx`, `ResourceSearchBar.tsx`)
+> - **ESLint guards missing** for `Dialog`, `Menu`/`MenuItem`/`MenuSeparator`, `Popover`, `Select`/`Option` — components are done but guards not yet added to `eslint.config.js`
+
 ### ✅ Done — Tier 1 (96 files migrated)
 
 | Component | Local path | Notes |
@@ -102,7 +109,16 @@ npm run lint         # 0 errors / 0 warnings
 | `Tag` | `src/components/Ui/Tag/` | badge/chip with colorScheme 1–10, interactive mode |
 | `Card` + `CardHeader` | `src/components/Ui/Card/` | card with keyboard-accessible onClick, header with action slot |
 
-**152 files total migrated.** `type-check` and `lint` both pass at 0 errors/warnings.
+### ✅ Done — Tier 3 + Tier 4 partial (~40 files migrated)
+
+| Component | Local path | Notes |
+|-----------|-----------|-------|
+| `Dialog` | `src/components/Ui/Dialog/` | `<dialog>` element + portal + focus trap; `stretch` prop; per-instance `max-width` via `style` |
+| `Menu` + `MenuItem` + `MenuSeparator` | `src/components/Ui/Menu/` | positioned dropdown, keyboard nav (↑↓ Enter Esc), portal |
+| `Popover` (replaces `ResponsivePopover` too) | `src/components/Ui/Popover/` | positioned overlay via `createPortal`; needs explicit `font-family: var(--sapFontFamily)` |
+| `Select` + `Option` | `src/components/Ui/Select/` | native `<select>` styled with SAP variables; `SelectDomRef` → `HTMLSelectElement` |
+
+**~192 files total migrated.** ⚠️ `lint` currently fails (5 `Icon` import warnings, see summary above).
 
 ---
 
@@ -111,53 +127,54 @@ npm run lint         # 0 errors / 0 warnings
 | # | Component / export | Usages | Category | Status |
 |---|-------------------|--------|----------|--------|
 | 1 | `FlexBox` | 25 | Layout | ✅ done |
-| 2 | `Icon` | 20 | Primitive | ✅ done |
+| 2 | `Icon` | 20 | Primitive | ✅ done (5 files still use old import — lint warning active) |
 | 3 | `Text` | 18 | Primitive | ✅ done |
 | 4 | `BusyIndicator` | 16 | Feedback | ✅ done |
-| 5 | `Dialog` | 13 | Overlay | Tier 3 |
+| 5 | `Dialog` | 13 | Overlay | ✅ done (ESLint guard missing) |
 | 5 | `Bar` | 13 | Layout | ✅ done |
 | 7 | `Title` | 12 | Primitive | ✅ done |
-| 7 | `Menu` | 12 | Navigation | Tier 3 |
-| 7 | `MenuItem` | 12 | Navigation | Tier 3 |
-| 10 | `Ui5CustomEvent` *(type)* | 11 | TS type | Tier 3 |
+| 7 | `Menu` | 12 | Navigation | ✅ done (ESLint guard missing) |
+| 7 | `MenuItem` | 12 | Navigation | ✅ done (ESLint guard missing) |
+| 10 | `Ui5CustomEvent` *(type)* | 13 | TS type | Tier 3 remaining |
 | 11 | `Label` | 9 | Primitive | ✅ done |
-| 12 | `Select` + `Option` | 8+8 | Form | Tier 4 |
+| 12 | `Input` | 10 | Form | Tier 4 |
+| 12 | `CheckBox` | 10 | Form | Tier 4 |
+| 14 | `Select` + `Option` | 8+8 | Form | ✅ done (ESLint guard missing) |
 | 14 | `Panel` | 7 | Layout | ✅ done |
 | 14 | `MessageStrip` | 7 | Feedback | ✅ done |
 | 16 | `Toolbar` | 6 | Layout | ✅ done |
-| 16 | `ResponsivePopover` | 6 | Overlay | Tier 3 |
+| 16 | `ResponsivePopover` | 6 | Overlay | ✅ done (absorbed into `Popover`) |
 | 16 | `Link` | 6 | Primitive | ✅ done |
-| 19 | `Popover` | 5 | Overlay | Tier 3 |
-| 19 | `MenuDomRef` *(type)* | 5 | TS type | Tier 3 |
-| 19 | `Input` | 5 | Form | Tier 4 |
-| 19 | `CheckBox` | 5 | Form | Tier 4 |
+| 19 | `Popover` | 5 | Overlay | ✅ done (ESLint guard missing) |
+| 19 | `MenuDomRef` *(type)* | 5 | TS type | ✅ done (replaced with `HTMLElement`) |
+| 19 | `InputDomRef` *(type)* | 9 | TS type | Tier 4 |
 | 23 | `Tag` | 4 | Primitive | ✅ done |
-| 23 | `SelectDomRef` *(type)* | 4 | TS type | Tier 4 |
-| 23 | `MenuSeparator` | 4 | Navigation | Tier 3 |
-| 23 | `InputDomRef` *(type)* | 4 | TS type | Tier 4 |
-| 23 | `IllustratedMessage` | 4 | Feedback | Tier 5 |
+| 23 | `SelectDomRef` *(type)* | 4 | TS type | ✅ done (replaced with `HTMLSelectElement`) |
+| 23 | `MenuSeparator` | 4 | Navigation | ✅ done (ESLint guard missing) |
+| 23 | `ObjectStatus` | 4 | Display | Tier 2 remaining |
+| 23 | `IllustratedMessage` | 5 | Feedback | Tier 5 |
 | 23 | `Card` + `CardHeader` | 4+3 | Layout | ✅ done |
 | 29 | `ToolbarSpacer` | 3 | Layout | ✅ done |
 | 29 | `ToolbarButton` | 3 | Layout | ✅ done |
-| 29 | `TabContainer` + `Tab` | 3+3 | Navigation | Tier 5 |
-| 29 | `PopoverDomRef` *(type)* | 3 | TS type | Tier 3 |
-| 29 | `ObjectStatus` | 3 | Display | Tier 2 remaining |
+| 29 | `TabContainer` + `Tab` | 6+6 | Navigation | Tier 5 |
+| 29 | `PopoverDomRef` *(type)* | 3 | TS type | ✅ done (replaced with `HTMLElement`) |
 | 29 | `ObjectPageSection` | 3 | Layout | Tier 5 |
 | 37 | `ObjectPageTitle` + `ObjectPage` | 2+2 | Layout | Tier 5 |
-| 37 | `LinkDomRef` *(type)* | 2 | TS type | ✅ done (replaced with `HTMLAnchorElement`) |
-| 37 | `FormGroup` + `Form` | 2+2 | Form | Tier 4 |
+| 37 | `LinkDomRef` *(type)* | 3 | TS type | Tier 4 ⚠️ (was done, 3 usages crept back) |
+| 37 | `FormGroup` + `Form` | 3+3 | Form | Tier 4 |
 | 37 | `FlexBoxAlignItems` *(enum)* | 2 | TS type | ✅ done (part of FlexBox) |
-| 37 | `AnalyticalTableColumnDefinition` *(type)* | 2 | TS type | Tier 5 |
+| 37 | `AnalyticalTableColumnDefinition` *(type)* | 6 | TS type | Tier 5 |
 | 45 | `VariantManagement` + `VariantItem` | 1+1 | Navigation | Tier 5 |
 | 45 | `UI5WCSlotsNode` *(type)* | 1 | TS type | Tier 5 |
-| 45 | `Token` | 1 | Form | Tier 4 |
+| 45 | `Token` | 2 | Form | Tier 4 |
 | 45 | `Toast` | 1 | Feedback | Tier 2 remaining |
 | 45 | `ThemeProvider` | 1 | Setup | — keep |
 | 45 | `Theme` *(type)* | 1 | TS type | — keep |
-| 45 | `SplitterLayout` + `SplitterElement` | 1+2 | Layout | Tier 5 |
+| 45 | `SplitterLayout` + `SplitterElement` | 3+4 | Layout | Tier 5 |
 | 45 | `RadioButton` | 1 | Form | Tier 4 |
-| 45 | `ProgressIndicator` | 1 | Feedback | Tier 2 remaining |
-| 45 | `MultiInput` + `MultiInputDomRef` | 1+1 | Form | Tier 4 |
+| 45 | `ProgressIndicator` | 2 | Feedback | Tier 2 remaining |
+| 45 | `MultiInput` + `MultiInputDomRef` | 2+2 | Form | Tier 4 |
+| 45 | `SuggestionItem` | 1 | Form | Tier 4 (used inside `MultiInput`) |
 | 45 | `MessageBox` / `MessageView` / `MessageItem` | 1+1+1 | Overlay | Tier 5 |
 | 45 | `MessageBoxType` *(type)* | 1 | TS type | Tier 5 |
 | 45 | `ListItemStandard` + `List` | 1+1 | List | Tier 2 remaining |
@@ -170,49 +187,60 @@ npm run lint         # 0 errors / 0 warnings
 
 ## Remaining refactor order
 
+### Immediate — fix lint (5 warnings, blocks CI)
+
+5 files import `Icon` from `@ui5/webcomponents-react` despite the ESLint guard being active:
+
+| File | Fix |
+|------|-----|
+| `src/components/ComponentsSelection/ComponentsSelection.tsx` | replace with `import { Icon } from 'src/components/Ui/Icon'` |
+| `src/components/DragDrop/DragDropOverlay.tsx` | same |
+| `src/components/DragDrop/YamlApplyDialog.tsx` | same |
+| `src/components/Shared/CrossplaneProviderPicker/CrossplaneProviderPicker.tsx` | same |
+| `src/components/Shared/ResourceSearchBar.tsx` | same |
+
+Also add ESLint guards for `Dialog`, `Menu`/`MenuItem`/`MenuSeparator`, `Popover`, `Select`/`Option` to `eslint.config.js`.
+
 ### Tier 2 remaining — Medium usage, contained behaviour
 
 | Component | Usages | Notes |
 |-----------|--------|-------|
-| `ObjectStatus` | 3 | coloured status text with optional icon |
+| `ObjectStatus` | 4 | coloured status text with optional icon |
 | `List` + `ListItemStandard` | 1+1 | basic list |
-| `ProgressIndicator` | 1 | progress bar |
+| `ProgressIndicator` | 2 | progress bar |
 | `Toast` | 1 | ephemeral notification (we have a custom one already — check first) |
 | `Breadcrumbs` | 1 | breadcrumb trail |
 | `AvatarGroup` + `Avatar` | 1+1 | avatar display |
 
-### Tier 3 — Overlay / keyboard-heavy
+### Tier 3 remaining
 
 | Component | Usages | Notes |
 |-----------|--------|-------|
-| `Dialog` | 13 | modal — use `<dialog>` element or portal + focus trap |
-| `Menu` + `MenuItem` + `MenuSeparator` | 12+12+4 | dropdown menu with keyboard nav |
-| `ResponsivePopover` + `Popover` | 6+5 | positioned overlay (similar to our tooltip portal) |
-| `Ui5CustomEvent` *(type)* | 11 | replace with `CustomEvent` or specific DOM event type |
+| `Ui5CustomEvent` *(type)* | 13 | replace with `CustomEvent<T>` or a specific DOM event type inline |
 
 ### Tier 4 — Form controls
 
 | Component | Usages | Notes |
 |-----------|--------|-------|
-| `Select` + `Option` | 8+8 | custom `<select>` or listbox |
-| `Input` | 5 | styled `<input>` |
-| `CheckBox` | 5 | styled `<input type="checkbox">` |
-| `Form` + `FormGroup` | 2+2 | layout wrapper for form fields |
+| `Input` + `InputDomRef` | 10+9 | styled `<input>` |
+| `CheckBox` + `CheckBoxDomRef` | 10+1 | styled `<input type="checkbox">` |
+| `Form` + `FormGroup` | 3+3 | layout wrapper for form fields |
 | `RadioButton` | 1 | styled `<input type="radio">` |
-| `MultiInput` | 1 | tokenised input |
-| `Token` | 1 | token chip (used inside `MultiInput`) |
+| `MultiInput` + `MultiInputDomRef` + `SuggestionItem` + `Token` | 2+2+1+2 | tokenised input |
+| `LinkDomRef` *(type)* | 3 | replace with `HTMLAnchorElement` (3 usages crept back after Tier 1) |
 
 ### Tier 5 — Low usage / complex, low priority
 
 | Component | Usages | Notes |
 |-----------|--------|-------|
-| `TabContainer` + `Tab` | 3+3 | tab widget with keyboard nav |
+| `TabContainer` + `Tab` | 6+6 | tab widget with keyboard nav |
 | `ObjectPage` / `ObjectPageSection` / `ObjectPageTitle` | 2+3+2 | complex page layout |
-| `IllustratedMessage` | 4 | empty-state illustration wrapper |
-| `AnalyticalTable` (via `AnalyticalTableColumnDefinition`) | 2 | virtualised data table — very complex |
+| `IllustratedMessage` | 5 | empty-state illustration wrapper |
+| `AnalyticalTable` (via `AnalyticalTableColumnDefinition`) | 6 | virtualised data table — very complex |
 | `MessageBox` / `MessageView` / `MessageItem` | 1+1+1 | structured error/message dialogs |
-| `SplitterLayout` + `SplitterElement` | 1+2 | resizable split pane (we have a custom `Splitter` already) |
+| `SplitterLayout` + `SplitterElement` | 3+4 | resizable split pane (we have a custom `Splitter` already) |
 | `VariantManagement` + `VariantItem` | 1+1 | filter variant bar |
+| `UI5WCSlotsNode` *(type)* | 1 | replace with `ReactNode` |
 
 ### Keep as-is
 
@@ -230,14 +258,14 @@ After migrating a component, replace its `*DomRef` type with the native HTML ele
 | Old | Replacement | Status |
 |-----|------------|--------|
 | `ButtonDomRef` | `HTMLButtonElement` | ✅ done |
-| `LinkDomRef` | `HTMLAnchorElement` | ✅ done |
+| `LinkDomRef` | `HTMLAnchorElement` | ⚠️ 3 usages crept back — Tier 4 |
 | `InputDomRef` | `HTMLInputElement` | Tier 4 |
-| `SelectDomRef` | `HTMLSelectElement` | Tier 4 |
+| `SelectDomRef` | `HTMLSelectElement` | ✅ done |
 | `CheckBoxDomRef` | `HTMLInputElement` | Tier 4 |
-| `PopoverDomRef` | `HTMLElement` | Tier 3 |
-| `MenuDomRef` | `HTMLElement` | Tier 3 |
+| `PopoverDomRef` | `HTMLElement` | ✅ done |
+| `MenuDomRef` | `HTMLElement` | ✅ done |
 | `MultiInputDomRef` | `HTMLElement` | Tier 4 |
-| `Ui5CustomEvent` | `CustomEvent` or specific DOM event type | Tier 3 |
+| `Ui5CustomEvent` | `CustomEvent<T>` or specific DOM event type | Tier 3 remaining |
 | `UI5WCSlotsNode` | `ReactNode` | Tier 5 |
 | `FlexBoxAlignItems` / `FlexBoxDirection` | local enums in `src/components/Ui/FlexBox/` | ✅ done |
 | `MessageBoxType` | local string union type | Tier 5 |

@@ -1,7 +1,8 @@
 import '@ui5/webcomponents-icons/dist/cloud';
 import '@ui5/webcomponents-icons/dist/org-chart';
 import '@ui5/webcomponents-icons/dist/upload-to-cloud';
-import { Icon, ObjectStatus } from '@ui5/webcomponents-react';
+import { ObjectStatus } from '@ui5/webcomponents-react';
+import { Icon } from '../Ui/Icon';
 import { useTranslation } from 'react-i18next';
 import { useYamlApply } from '../../context/YamlApplyContext';
 import styles from './DragDropOverlay.module.css';
