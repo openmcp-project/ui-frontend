@@ -251,7 +251,7 @@ describe('YamlApplyDialog — Control Plane API discovery', () => {
     cy.wait('@discovery');
     cy.wait('@checkSecret');
     cy.contains('Could not resolve resource type').should('not.exist');
-    cy.contains('ui5-button', 'Dry run')
+    cy.contains('button', 'Dry run')
       .should(($button) => expect($button).not.to.have.attr('disabled'))
       .click();
     cy.wait('@applySecret').then(({ request }) => {
@@ -261,7 +261,7 @@ describe('YamlApplyDialog — Control Plane API discovery', () => {
     });
     cy.contains('Dry run passed').should('be.visible');
 
-    cy.contains('ui5-button', 'Create')
+    cy.contains('button', 'Create')
       .should(($button) => expect($button).not.to.have.attr('disabled'))
       .click();
     cy.wait('@applySecret').then(({ request }) => {
@@ -280,7 +280,7 @@ describe('YamlApplyDialog — Control Plane API discovery', () => {
     });
 
     cy.wait('@checkSecret');
-    cy.contains('ui5-button', 'Apply all')
+    cy.contains('button', 'Apply all')
       .should(($button) => expect($button).not.to.have.attr('disabled'))
       .click();
     cy.wait('@applySecret');

@@ -18,6 +18,7 @@ export interface MessageStripProps {
   style?: CSSProperties;
   'data-testid'?: string;
   onClose?: () => void;
+  [key: `data-${string}`]: string | undefined;
 }
 
 const designIconMap: Record<string, string> = {
@@ -35,6 +36,7 @@ export function MessageStrip({
   style,
   'data-testid': dataTestId,
   onClose,
+  ...rest
 }: MessageStripProps) {
   return (
     <div
@@ -42,6 +44,7 @@ export function MessageStrip({
       data-testid={dataTestId}
       role="note"
       style={style}
+      {...rest}
     >
       <div className={cx(styles.iconWrap, styles[`iconWrap${design}`])}>
         <Icon name={designIconMap[design]} />

@@ -28,6 +28,7 @@ export function SupportInfoTag({ resolved, testId, renderEditDialog }: Props) {
           className={styles.tag}
           colorScheme={purposeColorScheme(undefined)}
           copy={t('SupportInfo.addButton')}
+          data-testid={testId}
           design="Set2"
           id={openerId}
           onClick={() => setEditOpen(true)}

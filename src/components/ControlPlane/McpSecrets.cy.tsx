@@ -96,8 +96,7 @@ describe('McpSecrets', () => {
 
     cy.contains('sec-1').should('be.visible');
 
-    cy.get('ui5-select').click();
-    cy.contains('ui5-option', 'kube-system').click();
+    cy.get('select').select('kube-system');
 
     cy.then(() => {
       const paths = calls.map((r) => r?.path).filter(Boolean);

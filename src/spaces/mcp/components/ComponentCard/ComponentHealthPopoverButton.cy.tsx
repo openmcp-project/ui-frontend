@@ -30,11 +30,11 @@ describe('ComponentHealthPopoverButton', () => {
     cy.mount(wrapper, {});
 
     cy.contains('Ready').should('be.visible');
-    cy.get('ui5-icon').should('have.attr', 'name', 'sap-icon://accept');
+    cy.get('svg[data-name="sap-icon://accept"]').should('exist');
 
     // Scoped to the toggle button specifically: once the popover is open, its content (e.g. the
-    // condition's "Copy" toolbar button) also matches "ui5-button" within this same boundary.
-    cy.get('[data-cy="component-health-button"] ui5-button').first().click();
+    // condition's "Copy" toolbar button) also matches "button" within this same boundary.
+    cy.get('[data-cy="component-health-button"] button').first().click();
     cy.get('@onCardClick').should('not.have.been.called');
     cy.contains('Available').should('be.visible');
 
@@ -44,7 +44,8 @@ describe('ComponentHealthPopoverButton', () => {
     cy.contains('Available').first().click();
     cy.get('@onCardClick').should('not.have.been.called');
 
-    cy.get('[data-cy="component-health-button"] ui5-button').first().click();
+    // Use force because in the small Cypress viewport the popover clamps down and covers the button.
+    cy.get('[data-cy="component-health-button"] button').first().click({ force: true });
     cy.contains('Available').should('not.exist');
   });
 
@@ -52,14 +53,15 @@ describe('ComponentHealthPopoverButton', () => {
     cy.stub(telemetry(), 'track').as('track');
     mount({ componentName: 'Crossplane', phase: 'Ready', conditions: [] });
 
-    cy.get('[data-cy="component-health-button"] ui5-button').click();
+    cy.get('[data-cy="component-health-button"] button').click();
     cy.get('@track').should('have.been.calledOnceWith', {
       category: 'component',
       action: 'status-viewed',
       componentName: 'Crossplane',
     });
 
-    cy.get('[data-cy="component-health-button"] ui5-button').click();
+    // Use force because in the small Cypress viewport the popover clamps down and covers the button.
+    cy.get('[data-cy="component-health-button"] button').click({ force: true });
     cy.get('@track').should('have.been.calledOnce');
   });
 
@@ -67,14 +69,14 @@ describe('ComponentHealthPopoverButton', () => {
     mount({ componentName: 'Crossplane', phase: 'SomeFuturePhase', conditions: [] });
 
     cy.contains('SomeFuturePhase').should('be.visible');
-    cy.get('ui5-icon').should('have.attr', 'name', 'sap-icon://question-mark');
+    cy.get('svg[data-name="sap-icon://question-mark"]').should('exist');
   });
 
   it('renders a pending visual instead of Ready while the status query is loading', () => {
     mount({ componentName: 'Crossplane', phase: null, conditions: [], isLoading: true });
 
     cy.contains('Ready').should('not.exist');
-    cy.get('ui5-icon').should('have.attr', 'name', 'sap-icon://pending');
+    cy.get('svg[data-name="sap-icon://pending"]').should('exist');
   });
 
   it('renders the warning visual instead of Ready when the status query errored', () => {
@@ -82,6 +84,6 @@ describe('ComponentHealthPopoverButton', () => {
 
     cy.contains('Ready').should('not.exist');
     cy.contains('Unknown').should('be.visible');
-    cy.get('ui5-icon').should('have.attr', 'name', 'sap-icon://question-mark');
+    cy.get('svg[data-name="sap-icon://question-mark"]').should('exist');
   });
 });

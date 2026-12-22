@@ -21,24 +21,24 @@ describe('ComponentsDashboard', () => {
   it('renders all component cards with names, descriptions, and versions', () => {
     mount();
 
-    cy.get('.ui5-card-header').should('have.length', 4);
+    cy.get('[data-cy="card-header"]').should('have.length', 4);
 
-    cy.get('.ui5-card-header')
+    cy.get('[data-cy="card-header"]')
       .eq(0)
       .should('contain.text', 'Crossplane')
       .and('contain.text', 'Compose cloud infrastructure');
 
-    cy.get('.ui5-card-header')
+    cy.get('[data-cy="card-header"]')
       .eq(1)
       .should('contain.text', 'Flux')
       .and('contain.text', 'Synchronize resources from Git repositories');
 
-    cy.get('.ui5-card-header')
+    cy.get('[data-cy="card-header"]')
       .eq(2)
       .should('contain.text', 'Kyverno')
       .and('contain.text', 'Enforce policies for secure and compliant resources');
 
-    cy.get('.ui5-card-header')
+    cy.get('[data-cy="card-header"]')
       .eq(3)
       .should('contain.text', 'External Secrets Operator')
       .and('contain.text', 'Manage credentials from your secret store');
@@ -47,8 +47,8 @@ describe('ComponentsDashboard', () => {
   it('renders the Landscaper card when the feature toggle is on', () => {
     mount(undefined, true);
 
-    cy.get('.ui5-card-header').should('have.length', 5);
-    cy.get('.ui5-card-header')
+    cy.get('[data-cy="card-header"]').should('have.length', 5);
+    cy.get('[data-cy="card-header"]')
       .eq(2)
       .should('contain.text', 'Landscaper')
       .and('contain.text', 'Orchestrate cross-dependent deployments');
@@ -59,16 +59,16 @@ describe('ComponentsDashboard', () => {
       onInstallButtonClick: cy.stub().as('onInstall'),
     });
 
-    cy.contains('ui5-card', 'Crossplane').within(() => {
+    cy.contains('[data-cy="component-card"]', 'Crossplane').within(() => {
       cy.contains('Install').click();
     });
-    cy.contains('ui5-card', 'Flux').within(() => {
+    cy.contains('[data-cy="component-card"]', 'Flux').within(() => {
       cy.contains('Install').click();
     });
-    cy.contains('ui5-card', 'Kyverno').within(() => {
+    cy.contains('[data-cy="component-card"]', 'Kyverno').within(() => {
       cy.contains('Install').click();
     });
-    cy.contains('ui5-card', 'External Secrets Operator').within(() => {
+    cy.contains('[data-cy="component-card"]', 'External Secrets Operator').within(() => {
       cy.contains('Install').click();
     });
 

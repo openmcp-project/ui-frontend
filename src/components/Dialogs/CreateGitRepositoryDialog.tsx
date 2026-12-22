@@ -191,7 +191,7 @@ export function CreateGitRepositoryDialog({
                   }}
                 >
                   {refTypeOptions.map(({ value, labelKey }) => (
-                    <Option key={value} data-value={value} selected={field.value === value}>
+                    <Option key={value} data-value={value} value={value} selected={field.value === value}>
                       {t(labelKey)}
                     </Option>
                   ))}

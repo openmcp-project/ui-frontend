@@ -16,6 +16,7 @@ export interface ToolbarButtonProps {
   onClick?: MouseEventHandler<HTMLButtonElement>;
   text?: string;
   tooltip?: string;
+  [key: `data-${string}`]: string | undefined;
 }
 
 export function ToolbarButton({
@@ -27,9 +28,18 @@ export function ToolbarButton({
   onClick,
   text,
   tooltip,
+  ...dataProps
 }: ToolbarButtonProps) {
   return (
-    <Button className={className} design={design} disabled={disabled} icon={icon} tooltip={tooltip} onClick={onClick}>
+    <Button
+      className={className}
+      design={design}
+      disabled={disabled}
+      icon={icon}
+      tooltip={tooltip}
+      onClick={onClick}
+      {...dataProps}
+    >
       {text}
     </Button>
   );

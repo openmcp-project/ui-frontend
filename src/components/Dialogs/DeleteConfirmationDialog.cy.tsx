@@ -25,7 +25,7 @@ describe('DeleteConfirmationDialog', () => {
   it('should display dialog when isOpen is true', () => {
     mountDialog();
 
-    cy.get('ui5-dialog').should('be.visible').should('have.attr', 'open');
+    cy.get('dialog').should('be.visible').should('have.attr', 'open');
 
     cy.contains('Delete test-resource').should('be.visible');
 
@@ -36,13 +36,13 @@ describe('DeleteConfirmationDialog', () => {
   it('should not be visible when isOpen is false', () => {
     mountDialog({ isOpen: false });
 
-    cy.get('ui5-dialog').should('not.have.attr', 'open');
+    cy.get('dialog').should('not.have.attr', 'open');
   });
 
   it('should disable Delete button by default', () => {
     mountDialog();
 
-    cy.get('ui5-button').contains('Delete').should('have.attr', 'disabled');
+    cy.contains('button', 'Delete').should('have.attr', 'disabled');
   });
 
   it('should enable Delete button when correct resource name is typed', () => {
@@ -50,7 +50,7 @@ describe('DeleteConfirmationDialog', () => {
 
     cy.get('ui5-input[id*="delete-confirm-input"]').find(' input[id*="inner"]').type('test-resource', { force: true });
 
-    cy.get('ui5-button').contains('Delete').should('not.have.attr', 'disabled');
+    cy.contains('button', 'Delete').should('not.have.attr', 'disabled');
   });
 
   it('should keep Delete button disabled when incorrect name is typed', () => {
@@ -58,13 +58,13 @@ describe('DeleteConfirmationDialog', () => {
 
     cy.get('ui5-input[id*="delete-confirm-input"]').find(' input[id*="inner"]').type('wrong-name', { force: true });
 
-    cy.get('ui5-button').contains('Delete').should('have.attr', 'disabled');
+    cy.contains('button', 'Delete').should('have.attr', 'disabled');
   });
 
   it('should call onCanceled and setIsOpen when Cancel is clicked', () => {
     mountDialog();
 
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.contains('button', 'Cancel').click();
 
     cy.get('@setIsOpen').should('have.been.calledWith', false);
 
@@ -76,7 +76,7 @@ describe('DeleteConfirmationDialog', () => {
 
     cy.get('ui5-input[id*="delete-confirm-input"]').find(' input[id*="inner"]').type('test-resource');
 
-    cy.get('ui5-button').contains('Delete').click();
+    cy.contains('button', 'Delete').click();
 
     cy.get('@setIsOpen').should('have.been.calledWith', false);
 
@@ -91,7 +91,7 @@ describe('DeleteConfirmationDialog', () => {
     cy.get('ui5-input[id*="delete-confirm-input"]').find(' input[id*="inner"]').type('test-resource', { force: true });
 
     // Close dialog
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.contains('button', 'Cancel').click();
 
     // Reopen dialog
     mountDialog();
@@ -120,7 +120,7 @@ describe('DeleteConfirmationDialog', () => {
 
     mountDialog({ resourceName: 'custom-resource' });
 
-    cy.get('ui5-button[icon="copy"]').click();
+    cy.get('button[data-icon="copy"]').click();
 
     cy.window().then((win) => {
       expect(win.navigator.clipboard.writeText).to.have.been.calledWith('custom-resource');
@@ -140,11 +140,11 @@ describe('DeleteConfirmationDialog', () => {
         />,
       );
 
-      cy.get('ui5-dialog[open]').should('have.length', 1);
-      cy.get('ui5-dialog[open]').contains('Delete a Workspace').should('not.exist');
-      cy.get('ui5-button').contains('Learn how to do this in code').should('be.visible').click();
-      cy.get('ui5-dialog[open]').should('have.length', 2);
-      cy.get('ui5-dialog[open]').contains('Delete a Workspace').should('be.visible');
+      cy.get('dialog[open]').should('have.length', 1);
+      cy.get('dialog[open]').contains('Delete a Workspace').should('not.exist');
+      cy.contains('button', 'Learn how to do this in code').should('be.visible').click();
+      cy.get('dialog[open]').should('have.length', 2);
+      cy.get('dialog[open]').contains('Delete a Workspace').should('be.visible');
     });
 
     it('opens Delete MCP kubectl dialog only after clicking Learn button', () => {
@@ -165,11 +165,11 @@ describe('DeleteConfirmationDialog', () => {
         />,
       );
 
-      cy.get('ui5-dialog[open]').should('have.length', 1);
-      cy.get('ui5-dialog[open]').contains('Delete a Control Plane').should('not.exist');
-      cy.get('ui5-button').contains('Learn how to do this in code').should('be.visible').click();
-      cy.get('ui5-dialog[open]').should('have.length', 2);
-      cy.get('ui5-dialog[open]').contains('Delete a Control Plane').should('be.visible');
+      cy.get('dialog[open]').should('have.length', 1);
+      cy.get('dialog[open]').contains('Delete a Control Plane').should('not.exist');
+      cy.contains('button', 'Learn how to do this in code').should('be.visible').click();
+      cy.get('dialog[open]').should('have.length', 2);
+      cy.get('dialog[open]').contains('Delete a Control Plane').should('be.visible');
     });
 
     it('opens Delete Project kubectl dialog only after clicking Learn button', () => {
@@ -184,11 +184,11 @@ describe('DeleteConfirmationDialog', () => {
         />,
       );
 
-      cy.get('ui5-dialog[open]').should('have.length', 1);
-      cy.get('ui5-dialog[open]').contains('Delete a Project').should('not.exist');
-      cy.get('ui5-button').contains('Learn how to do this in code').should('be.visible').click();
-      cy.get('ui5-dialog[open]').should('have.length', 2);
-      cy.get('ui5-dialog[open]').contains('Delete a Project').should('be.visible');
+      cy.get('dialog[open]').should('have.length', 1);
+      cy.get('dialog[open]').contains('Delete a Project').should('not.exist');
+      cy.contains('button', 'Learn how to do this in code').should('be.visible').click();
+      cy.get('dialog[open]').should('have.length', 2);
+      cy.get('dialog[open]').contains('Delete a Project').should('be.visible');
     });
   });
 });

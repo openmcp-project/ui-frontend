@@ -58,13 +58,12 @@ describe('CreateWorkspaceDialogContainer', () => {
 
   const fillMetadata = () => {
     cy.get('#name').typeIntoUi5Input('test-workspace');
-    cy.get('#chargingTargetType').openDropDownByClick();
-    cy.get('#chargingTargetType').clickDropdownMenuItemByText<Cypress.TriggerOptions>('BTP');
+    cy.get('#chargingTargetType').select('btp');
     cy.get('#chargingTarget').typeIntoUi5Input('12345678-1234-1234-1234-123456789abc').type('{enter}');
   };
 
-  const goToMembers = () => cy.get('ui5-button').contains('Next').click();
-  const goToSupportInfo = () => cy.get('ui5-button').contains('Next').click();
+  const goToMembers = () => cy.contains('button', 'Next').click();
+  const goToSupportInfo = () => cy.contains('button', 'Next').click();
 
   it('creates a workspace with valid data', () => {
     const setIsOpen = cy.stub();
@@ -83,13 +82,12 @@ describe('CreateWorkspaceDialogContainer', () => {
 
     cy.get('#name').typeIntoUi5Input('test-workspace');
     cy.get('#displayName').typeIntoUi5Input('Test Workspace Display Name');
-    cy.get('#chargingTargetType').openDropDownByClick();
-    cy.get('#chargingTargetType').clickDropdownMenuItemByText<Cypress.TriggerOptions>('BTP');
+    cy.get('#chargingTargetType').select('btp');
     cy.get('#chargingTarget').typeIntoUi5Input('12345678-1234-1234-1234-123456789abc').type('{enter}');
 
     goToMembers();
     goToSupportInfo();
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.then(() => cy.wrap(createWorkspacePayload).deepEqualJson(expectedPayload));
     cy.wrap(setIsOpen).should('have.been.calledWith', false);
@@ -100,7 +98,7 @@ describe('CreateWorkspaceDialogContainer', () => {
     mountWorkspace(setIsOpen);
 
     // Next is disabled until metadata is valid
-    cy.get('ui5-button').contains('Next').should('have.attr', 'disabled');
+    cy.contains('button', 'Next').should('have.attr', 'disabled');
     cy.wrap(setIsOpen).should('not.have.been.called');
   });
 
@@ -109,13 +107,12 @@ describe('CreateWorkspaceDialogContainer', () => {
     mountWorkspace(setIsOpen);
 
     cy.get('#name').typeIntoUi5Input('test-workspace');
-    cy.get('#chargingTargetType').openDropDownByClick();
-    cy.get('#chargingTargetType').clickDropdownMenuItemByText<Cypress.TriggerOptions>('BTP');
+    cy.get('#chargingTargetType').select('btp');
 
     cy.get('#chargingTarget').should('not.have.attr', 'disabled');
     cy.get('#chargingTarget').shadow().find('input').should('not.have.attr', 'disabled');
     cy.get('#chargingTarget').typeIntoUi5Input('invalid-format').type('{enter}');
-    cy.get('ui5-button').contains('Next').should('have.attr', 'disabled');
+    cy.contains('button', 'Next').should('have.attr', 'disabled');
     cy.get('#chargingTarget').should('have.attr', 'value-state', 'Negative');
     cy.wrap(setIsOpen).should('not.have.been.called');
   });
@@ -132,15 +129,14 @@ describe('CreateWorkspaceDialogContainer', () => {
     mountWorkspace(setIsOpen, failingUseCreateWorkspace);
 
     cy.get('#name').typeIntoUi5Input('test-workspace');
-    cy.get('#chargingTargetType').openDropDownByClick();
-    cy.get('#chargingTargetType').clickDropdownMenuItemByText<Cypress.TriggerOptions>('BTP');
+    cy.get('#chargingTargetType').select('btp');
     cy.get('#chargingTarget').should('not.have.attr', 'disabled');
     cy.get('#chargingTarget').shadow().find('input').should('not.have.attr', 'disabled');
     cy.get('#chargingTarget').typeIntoUi5Input('12345678-1234-1234-1234-123456789abc').type('{enter}');
 
     goToMembers();
     goToSupportInfo();
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.wrap(setIsOpen).should('not.have.been.called');
     cy.contains('Creation failed').should('be.visible');
@@ -188,8 +184,7 @@ describe('CreateWorkspaceDialogContainer', () => {
     goToMembers();
     goToSupportInfo();
 
-    cy.get('[data-testid="support-landscape"]').openDropDownByClick();
-    cy.get('[data-testid="support-landscape"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>('Staging');
+    cy.get('[data-testid="support-landscape"]').select('staging');
 
     cy.get('[data-testid="support-info-form-inherited"]')
       .should('have.attr', 'data-active', 'false')

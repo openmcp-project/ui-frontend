@@ -53,6 +53,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       data-cy={dataCy}
       data-name={dataName}
       data-testid={dataTestId}
+      data-value-state={_valueState}
       disabled={disabled}
       id={id}
       name={name}

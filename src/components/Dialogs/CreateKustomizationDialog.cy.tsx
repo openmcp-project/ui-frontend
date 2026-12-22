@@ -86,11 +86,10 @@ describe('CreateKustomizationDialog', () => {
 
     cy.get('[name="name"]').typeIntoUi5Input('test-kustomization');
     cy.get('[name="interval"]').find('input').clear().type('5m0s');
-    cy.get('[ui5-select][data-cy="sourceRefName-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="sourceRefName-select"]').clickDropdownMenuItemByText('test-repo');
+    cy.get('select[data-cy="sourceRefName-select"]').select('test-repo');
     cy.get('[name="path"]').find('input').clear().type('./deploy');
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.then(() => cy.wrap(capturedData).deepEqualJson(expectedPayload));
     cy.wrap(onClose).should('have.been.called');
@@ -112,14 +111,13 @@ describe('CreateKustomizationDialog', () => {
     };
 
     cy.get('[name="name"]').typeIntoUi5Input('test-kustomization');
-    cy.get('[ui5-select][data-cy="sourceRefName-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="sourceRefName-select"]').clickDropdownMenuItemByText('test-repo');
+    cy.get('select[data-cy="sourceRefName-select"]').select('test-repo');
 
-    cy.get('ui5-button').contains('Add Substitution').click();
+    cy.contains('button', 'Add Substitution').click();
     cy.get('[name="substitutions.0.key"]').typeIntoUi5Input('key1');
     cy.get('[name="substitutions.0.value"]').typeIntoUi5Input('value1');
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.then(() => cy.wrap(capturedData).deepEqualJson(expectedPayload));
     cy.wrap(onClose).should('have.been.called');
@@ -129,11 +127,11 @@ describe('CreateKustomizationDialog', () => {
     const onClose = cy.stub();
     mount({ onClose });
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.get('[name="name"]').should('have.attr', 'value-state', 'Negative');
     cy.contains('This field is required').should('exist');
-    cy.get('[data-testid="sourceRefName-select"]').should('have.attr', 'value-state', 'Negative');
+    cy.get('[data-testid="sourceRefName-select"]').should('have.attr', 'data-value-state', 'Negative');
 
     cy.wrap(onClose).should('not.have.been.called');
   });
@@ -143,7 +141,7 @@ describe('CreateKustomizationDialog', () => {
     mount({ onClose });
 
     cy.get('[name="name"]').typeIntoUi5Input('test-kustomization');
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.contains('button', 'Cancel').click();
 
     cy.wrap(onClose).should('have.been.called');
   });
@@ -167,7 +165,7 @@ describe('CreateKustomizationDialog', () => {
     mount({ useListGitRepositories: fakeUseListGitRepositoriesEmpty });
 
     cy.get('[data-testid="sourceRefName-select"]').should('exist');
-    cy.get('[data-testid="sourceRefName-select"] ui5-option[data-value]').should('have.length', 1);
+    cy.get('[data-testid="sourceRefName-select"] option[data-value]').should('have.length', 1);
   });
 
   it('should not close dialog when creation fails', () => {
@@ -189,10 +187,9 @@ describe('CreateKustomizationDialog', () => {
     );
 
     cy.get('[name="name"]').typeIntoUi5Input('test-kustomization');
-    cy.get('[ui5-select][data-cy="sourceRefName-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="sourceRefName-select"]').clickDropdownMenuItemByText('test-repo');
+    cy.get('select[data-cy="sourceRefName-select"]').select('test-repo');
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.wrap(onClose).should('not.have.been.called');
     cy.contains('Create Kustomization').should('be.visible');

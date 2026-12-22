@@ -57,6 +57,7 @@ export function ComponentCard({
 
   return (
     <Card
+      data-cy="component-card"
       header={
         <CardHeader
           titleText={name}

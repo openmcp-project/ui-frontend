@@ -90,14 +90,11 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v1.20.1-1',
-    );
+    cy.get('select[data-cy="crossplane-version-select"]').select('v1.20.1-1');
 
     cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.contains('button', 'Install Crossplane').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -132,7 +129,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.contains('button', 'Install Crossplane').click();
 
     cy.then(() => cy.wrap(createPayload).should('be.null'));
     cy.wrap(onClose).should('not.have.been.called');
@@ -151,7 +148,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').should('contain.text', 'v2.0.2-1');
+    cy.get('select[data-cy="crossplane-version-select"]').should('have.value', 'v2.0.2-1');
   });
 
   it('preselects the highest version for a provider when its checkbox is checked', () => {
@@ -167,14 +164,11 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v1.20.1-1',
-    );
+    cy.get('select[data-cy="crossplane-version-select"]').select('v1.20.1-1');
 
     cy.get('[ui5-checkbox][text="vault"]').toggleUi5Checkbox();
 
-    cy.get('[ui5-select][data-cy="provider-version-select-provider-vault"]').should('contain.text', '2.2.1');
+    cy.get('select[data-cy="provider-version-select-provider-vault"]').should('have.value', '2.2.1');
   });
 
   it('keeps a manually selected provider version after unchecking and rechecking', () => {
@@ -190,23 +184,17 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v1.20.1-1',
-    );
+    cy.get('select[data-cy="crossplane-version-select"]').select('v1.20.1-1');
 
     cy.get('[ui5-checkbox][text="vault"]').toggleUi5Checkbox();
-    cy.get('[ui5-select][data-cy="provider-version-select-provider-vault"]').should('contain.text', '2.2.1');
+    cy.get('select[data-cy="provider-version-select-provider-vault"]').should('have.value', '2.2.1');
 
-    cy.get('[ui5-select][data-cy="provider-version-select-provider-vault"]').openDropDownByClick();
-    cy.get(
-      '[ui5-select][data-cy="provider-version-select-provider-vault"]',
-    ).clickDropdownMenuItemByText<Cypress.TriggerOptions>('1.0.0');
+    cy.get('select[data-cy="provider-version-select-provider-vault"]').select('1.0.0');
 
     cy.get('[ui5-checkbox][text="vault"]').toggleUi5Checkbox();
     cy.get('[ui5-checkbox][text="vault"]').toggleUi5Checkbox();
 
-    cy.get('[ui5-select][data-cy="provider-version-select-provider-vault"]').should('contain.text', '1.0.0');
+    cy.get('select[data-cy="provider-version-select-provider-vault"]').should('have.value', '1.0.0');
   });
 
   it('installs Crossplane with multiple providers', () => {
@@ -224,15 +212,12 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v1.20.1-1',
-    );
+    cy.get('select[data-cy="crossplane-version-select"]').select('v1.20.1-1');
 
     cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
     cy.get('[ui5-checkbox][text="helm"]').toggleUi5Checkbox();
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.contains('button', 'Install Crossplane').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -267,12 +252,9 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v1.20.1-1',
-    );
+    cy.get('select[data-cy="crossplane-version-select"]').select('v1.20.1-1');
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.contains('button', 'Install Crossplane').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -309,7 +291,7 @@ describe('CrossplaneInstallDialog', () => {
     );
 
     cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({
@@ -345,7 +327,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({
@@ -379,18 +361,15 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v1.20.1-1',
-    );
+    cy.get('select[data-cy="crossplane-version-select"]').select('v1.20.1-1');
 
     cy.get('[ui5-checkbox][text="no-versions"]').toggleUi5Checkbox();
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.contains('button', 'Install Crossplane').click();
 
-    cy.get('[ui5-select][data-cy="provider-version-select-provider-no-versions"]').should(
+    cy.get('select[data-cy="provider-version-select-provider-no-versions"]').should(
       'have.attr',
-      'value-state',
+      'data-value-state',
       'Negative',
     );
 
@@ -419,10 +398,10 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').should('contain.text', 'v1.20.1-1');
+    cy.get('select[data-cy="crossplane-version-select"]').should('have.value', 'v1.20.1-1');
     cy.get('[ui5-checkbox][text="btp"]').should('have.attr', 'checked');
     cy.get('[ui5-checkbox][text="helm"]').should('not.have.attr', 'checked');
-    cy.get('[ui5-select][data-cy="provider-version-select-provider-btp"]').should('contain.text', '1.3.0');
+    cy.get('select[data-cy="provider-version-select-provider-btp"]').should('have.value', '1.3.0');
   });
 
   it('shows an error toast and keeps the dialog open when the mutation fails', () => {
@@ -447,12 +426,9 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="crossplane-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v1.20.1-1',
-    );
+    cy.get('select[data-cy="crossplane-version-select"]').select('v1.20.1-1');
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.contains('button', 'Install Crossplane').click();
 
     cy.contains(
       'Failed to install Crossplane. Check your connection and try again, or contact your administrator.',
@@ -489,7 +465,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.contains(
       'Failed to update Crossplane. Check your connection and try again, or contact your administrator.',
@@ -512,7 +488,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.contains('button', 'Cancel').click();
 
     cy.wrap(onClose).should('have.been.called');
     cy.then(() => cy.wrap(createPayload).should('be.null'));

@@ -257,11 +257,11 @@ describe('ControlPlaneCard', () => {
     );
 
     cy.get("[data-testid='ControlPlaneCardMenu-opener']").click();
-    cy.get('ui5-menu[open]').should('exist');
-    cy.contains('Delete').click({ force: true });
-    cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5Input('mcp-name');
+    cy.get('[role="menu"]').should('exist');
+    cy.get('[data-action="deleteMcp"]').click({ force: true });
+    cy.get('dialog[open]').find('ui5-input').typeIntoUi5Input('mcp-name');
     cy.then(() => cy.wrap(deleteCalled).should('equal', false));
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').click();
+    cy.get('dialog[open]').find('button').contains('Delete').click();
     cy.then(() => cy.wrap(deleteCalled).should('equal', true));
   });
 
@@ -551,8 +551,8 @@ describe('ControlPlaneCard', () => {
           </MemoryRouter>
         </MockedProvider>,
       );
-      cy.get('[data-testid="service-status-Crossplane"]').should('have.attr', 'name', 'synchronize');
-      cy.get('[data-testid="service-status-Flux"]').should('have.attr', 'name', 'delete');
+      cy.get('[data-testid="service-status-Crossplane"]').should('have.attr', 'data-name', 'synchronize');
+      cy.get('[data-testid="service-status-Flux"]').should('have.attr', 'data-name', 'delete');
     });
 
     it('shows no badge when every installed service is Ready', () => {
@@ -819,7 +819,7 @@ describe('ControlPlaneCard', () => {
       mountCard(v2ControlPlane);
       // no landscape → no purpose label, just the question-mark hover tag
       cy.get('[data-testid="mcp-support-info-tag"]').should('not.exist');
-      cy.get('ui5-icon[name="question-mark"]').should('exist');
+      cy.get('svg[data-name="question-mark"]').should('exist');
     });
 
     it('opens the edit wizard on the Support Info step when the "add info" tag is clicked', () => {
@@ -850,17 +850,17 @@ describe('ControlPlaneCard', () => {
           </MemoryRouter>
         </MockedProvider>,
       );
-      cy.get('ui5-busy-indicator').should('not.exist');
-      // The only tag on an annotation-free v2 card is the "add info" support hover tag.
-      cy.get('ui5-tag').click();
+      cy.get('[role="progressbar"]').should('not.exist');
+      // The only tag on an annotation-free v2 card is the "add info" support hover tag (HoverRevealTag).
+      cy.get('button:has(svg[data-name="question-mark"])').click();
       // The edit wizard data loader mounted and is fetching the CP to seed the Support Info step.
-      cy.get('ui5-busy-indicator').should('exist');
+      cy.get('[role="progressbar"]').should('exist');
     });
 
     it('does not render a support tag on a v1 card', () => {
       mountCard(v1ControlPlane);
       cy.get('[data-testid="mcp-support-info-tag"]').should('not.exist');
-      cy.get('ui5-icon[name="question-mark"]').should('not.exist');
+      cy.get('svg[data-name="question-mark"]').should('not.exist');
     });
   });
 });

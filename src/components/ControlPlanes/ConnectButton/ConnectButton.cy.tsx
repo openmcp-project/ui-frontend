@@ -69,7 +69,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').should('not.have.attr', 'disabled');
+    cy.get('[data-testid="connect-button"]').should('not.have.attr', 'disabled');
     cy.then(() => expect(requestCount).to.equal(0));
   });
 
@@ -85,7 +85,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').click();
+    cy.get('[data-testid="connect-button"]').click();
 
     cy.get('@navigateSpy').should('have.been.calledOnce');
     cy.get('@navigateSpy').should(
@@ -106,7 +106,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').click();
+    cy.get('[data-testid="connect-button"]').click();
 
     cy.get('@navigateSpy').should('have.been.calledOnce');
     cy.get('@navigateSpy').should(
@@ -127,14 +127,14 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').click();
+    cy.get('[data-testid="connect-button"]').click();
 
-    cy.get('ui5-menu[open]').within(() => {
+    cy.get('[role="menu"]').within(() => {
       cy.contains('openmcp').should('be.visible');
       cy.contains('custom-user').should('be.visible');
     });
 
-    cy.get('ui5-menu-item').eq(0).click();
+    cy.get('[role="menuitem"]').eq(0).click();
     cy.get('@navigateSpy').should('have.been.calledOnce');
     cy.get('@navigateSpy').should(
       'have.been.calledWith',
@@ -143,9 +143,9 @@ describe('ConnectButton', () => {
 
     cy.get('@navigateSpy').invoke('resetHistory');
 
-    cy.get('ui5-button').click();
-    cy.get('ui5-menu[open]').should('exist');
-    cy.get('ui5-menu-item').eq(1).click();
+    cy.get('[data-testid="connect-button"]').click();
+    cy.get('[role="menu"]').should('exist');
+    cy.get('[role="menuitem"]').eq(1).click();
     cy.get('@navigateSpy').should('have.been.calledOnce');
     cy.get('@navigateSpy').should(
       'have.been.calledWith',
@@ -162,7 +162,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').should('have.attr', 'disabled');
+    cy.get('[data-testid="connect-button"]').should('have.attr', 'disabled');
   });
 
   describe('telemetry', () => {
@@ -192,7 +192,7 @@ describe('ConnectButton', () => {
         </MockedProvider>,
       );
 
-      cy.get('ui5-button').click();
+      cy.get('[data-testid="connect-button"]').click();
 
       cy.get('@trackSpy').should('have.been.calledOnce');
       cy.get('@trackSpy').should('have.been.calledWith', {
@@ -218,7 +218,7 @@ describe('ConnectButton', () => {
         </MockedProvider>,
       );
 
-      cy.get('ui5-button').click();
+      cy.get('[data-testid="connect-button"]').click();
 
       cy.get('@trackSpy').should('have.been.calledOnce');
       cy.get('@trackSpy').should('have.been.calledWith', {
@@ -244,9 +244,9 @@ describe('ConnectButton', () => {
         </MockedProvider>,
       );
 
-      cy.get('ui5-button').click();
-      cy.get('ui5-menu[open]').should('exist');
-      cy.get('ui5-menu-item').eq(0).click();
+      cy.get('[data-testid="connect-button"]').click();
+      cy.get('[role="menu"]').should('exist');
+      cy.get('[role="menuitem"]').eq(0).click();
       cy.get('@trackSpy').should('have.been.calledOnce');
       cy.get('@trackSpy').should('have.been.calledWith', {
         category: 'controlplane',
@@ -254,9 +254,9 @@ describe('ConnectButton', () => {
         idp: 'system',
       });
 
-      cy.get('ui5-button').click();
-      cy.get('ui5-menu[open]').should('exist');
-      cy.get('ui5-menu-item').eq(1).click();
+      cy.get('[data-testid="connect-button"]').click();
+      cy.get('[role="menu"]').should('exist');
+      cy.get('[role="menuitem"]').eq(1).click();
       cy.get('@trackSpy').should('have.been.calledTwice');
       cy.get('@trackSpy').should('have.been.calledWith', {
         category: 'controlplane',

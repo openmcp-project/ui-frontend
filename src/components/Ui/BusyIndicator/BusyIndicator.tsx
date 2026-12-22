@@ -53,6 +53,7 @@ export function BusyIndicator({
       <div
         aria-label={text}
         className={cx(styles.standalone, styles[`size${size}`], className)}
+        data-active={active ? 'true' : undefined}
         data-cy={dataCy}
         data-testid={dataTestId}
         role="progressbar"
@@ -62,7 +63,13 @@ export function BusyIndicator({
   }
 
   return (
-    <div className={cx(styles.wrapper, className)} data-cy={dataCy} data-testid={dataTestId} style={style}>
+    <div
+      className={cx(styles.wrapper, className)}
+      data-active={active ? 'true' : undefined}
+      data-cy={dataCy}
+      data-testid={dataTestId}
+      style={style}
+    >
       {children}
       {visible && (
         <div className={styles.overlay}>

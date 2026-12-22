@@ -227,8 +227,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           className,
         )}
         data-cy={dataCy}
+        data-design={design}
         data-icon={icon}
         data-testid={dataTestId}
+        data-tooltip={tooltipText || undefined}
         disabled={disabled}
         form={form}
         id={id}

@@ -272,6 +272,7 @@ export function ControlPlaneListWorkspaceGridTile({
                   </Title>
                 </button>
                 <Popover
+                  data-testid="forbidden-popover"
                   open={forbiddenPopoverOpen}
                   opener={forbiddenButtonId}
                   placement={PopoverPlacement.Bottom}

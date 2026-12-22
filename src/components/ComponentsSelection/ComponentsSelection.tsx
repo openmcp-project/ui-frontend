@@ -136,7 +136,7 @@ export const ComponentsSelection: React.FC<ComponentsSelectionProps> = ({
                     <Select
                       value={component.selectedVersion}
                       disabled={!component.isSelected || providerDisabled}
-                      aria-label={`${component.name} version`}
+                      accessibleName={`${component.name} version`}
                       valueState={component.isSelected && !component.selectedVersion ? 'Negative' : 'None'}
                       valueStateMessage={
                         component.isSelected && !component.selectedVersion ? (

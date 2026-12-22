@@ -41,8 +41,8 @@ describe('<IllustratedBanner />', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Need Help?').should('be.visible');
-    cy.get('ui5-button').should('have.attr', 'icon', 'sap-icon://question-mark');
+    cy.contains('button', 'Need Help?').should('be.visible');
+    cy.get('button').should('have.attr', 'data-icon', 'sap-icon://question-mark');
   });
 
   it('renders a link with correct attributes', () => {

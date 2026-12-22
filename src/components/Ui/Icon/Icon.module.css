@@ -12,6 +12,12 @@
   color: var(--sapContent_IconColor);
 }
 
+.icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Design variants */
 .designPositive {
   color: var(--sapPositiveElementColor);

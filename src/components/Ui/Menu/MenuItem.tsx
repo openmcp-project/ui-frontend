@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { type MouseEventHandler, type ReactNode, useContext, useRef } from 'react';
+import { type MouseEventHandler, type ReactNode, useContext, useRef, useState } from 'react';
 
 import { type IconData, getIconDataSync } from '@ui5/webcomponents-base/dist/asset-registries/Icons.js';
 
@@ -33,6 +33,8 @@ export function MenuItem({
 }: MenuItemProps) {
   const { onItemClick, onClose, registerItem } = useContext(MenuContext);
   const btnRef = useRef<HTMLButtonElement | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const hasChildren = Boolean(children);
 
   let paths: string[] | null = null;
   let viewBox = '0 0 512 512';
@@ -47,35 +49,43 @@ export function MenuItem({
 
   const handleClick: MouseEventHandler<HTMLButtonElement> = (e) => {
     if (disabled || !btnRef.current) return;
+    if (hasChildren) {
+      setExpanded((prev) => !prev);
+      return;
+    }
     onClick?.(e);
     onItemClick?.({ detail: { item: btnRef.current }, stopPropagation: () => {}, stopImmediatePropagation: () => {} });
     onClose?.();
   };
 
   return (
-    <button
-      ref={(el) => {
-        btnRef.current = el;
-        registerItem(el);
-      }}
-      className={styles.item}
-      disabled={disabled}
-      role="menuitem"
-      title={tooltip}
-      type="button"
-      onClick={handleClick}
-      {...dataProps}
-    >
-      {paths && (
-        <svg aria-hidden className={styles.icon} viewBox={viewBox}>
-          {paths.map((d, i) => (
-            <path key={i} d={d} />
-          ))}
-        </svg>
-      )}
-      {text}
-      {children}
-      {additionalText && <span className={styles.additionalText}>{additionalText}</span>}
-    </button>
+    <>
+      <button
+        ref={(el) => {
+          btnRef.current = el;
+          registerItem(el);
+        }}
+        aria-expanded={hasChildren ? expanded : undefined}
+        className={styles.item}
+        disabled={disabled}
+        role="menuitem"
+        title={tooltip}
+        type="button"
+        onClick={handleClick}
+        {...dataProps}
+      >
+        {paths && (
+          <svg aria-hidden className={styles.icon} viewBox={viewBox}>
+            {paths.map((d, i) => (
+              <path key={i} d={d} />
+            ))}
+          </svg>
+        )}
+        {text}
+        {additionalText && <span className={styles.additionalText}>{additionalText}</span>}
+        {hasChildren && <span className={styles.expandArrow}>{expanded ? '▲' : '▼'}</span>}
+      </button>
+      {hasChildren && expanded && <div className={styles.submenu}>{children}</div>}
+    </>
   );
 }

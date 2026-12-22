@@ -46,20 +46,22 @@ export function Icon({
   const viewBox = iconData.viewBox ?? '0 0 512 512';
 
   return (
-    <svg
+    <span
       aria-hidden={accessibleName ? undefined : true}
       aria-label={accessibleName}
       className={cx(styles.icon, design !== 'Default' && styles[`design${design}`], className)}
+      data-name={name}
       data-testid={dataTestId}
       role={accessibleName ? 'img' : undefined}
       slot={slot}
       style={style}
-      viewBox={viewBox}
     >
-      {showTooltip && accessibleName && <title>{accessibleName}</title>}
-      {paths.map((d, i) => (
-        <path key={i} d={d} />
-      ))}
-    </svg>
+      <svg data-name={name} fill="currentColor" viewBox={viewBox}>
+        {showTooltip && accessibleName && <title>{accessibleName}</title>}
+        {paths.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </svg>
+    </span>
   );
 }

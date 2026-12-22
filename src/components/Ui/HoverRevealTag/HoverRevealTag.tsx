@@ -13,6 +13,7 @@ interface HoverRevealTagProps {
   design?: ComponentProps<typeof Tag>['design'];
   className?: string;
   onClick?: () => void;
+  'data-testid'?: string;
 }
 
 export function HoverRevealTag({
@@ -24,6 +25,7 @@ export function HoverRevealTag({
   design,
   className,
   onClick,
+  'data-testid': dataTestId,
 }: HoverRevealTagProps) {
   const [isHinted, setIsHinted] = useState(false);
   const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -52,6 +54,7 @@ export function HoverRevealTag({
     <Tag
       className={className}
       colorScheme={colorScheme}
+      data-testid={dataTestId}
       design={design}
       id={id}
       interactive

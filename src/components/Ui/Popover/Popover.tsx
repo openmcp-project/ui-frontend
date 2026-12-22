@@ -85,6 +85,7 @@ export const Popover = forwardRef<PopoverHandle, PopoverProps>(function Popover(
   const imperativeOpenerRef = useRef<HTMLElement | null>(null);
   const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const resolvedOpenerRef = useRef<HTMLElement | null>(null);
 
   useImperativeHandle(fwdRef, () => ({
     get opener() {
@@ -97,6 +98,7 @@ export const Popover = forwardRef<PopoverHandle, PopoverProps>(function Popover(
   }));
 
   const resolvedOpener = resolveOpener(openerProp, imperativeOpenerRef.current);
+  resolvedOpenerRef.current = resolvedOpener;
   const pos = open && resolvedOpener ? calcPosition(resolvedOpener, placement) : null;
 
   const handleClose = useCallback(() => onClose?.(), [onClose]);
@@ -132,7 +134,12 @@ export const Popover = forwardRef<PopoverHandle, PopoverProps>(function Popover(
     };
 
     const handleClickOutside = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+      const opener = resolvedOpenerRef.current;
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(e.target as Node) &&
+        (!opener || !opener.contains(e.target as Node))
+      ) {
         handleClose();
       }
     };

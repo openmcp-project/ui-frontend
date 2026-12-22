@@ -25,14 +25,14 @@ describe('WorkspaceSupportInfoTag', () => {
       },
     });
 
-    cy.get('ui5-tag').should('contain', 'Production');
+    cy.get('[data-testid="workspace-support-info-tag"]').should('contain', 'Production');
     cy.get('[data-testid="workspace-support-info-tag"]').should('not.have.attr', 'data-inherited');
   });
 
   it('opens the support-info popover with an Edit action when the purpose tag is clicked', () => {
     mountTag({ info: { supportLandscape: 'production', supportServiceIds: 'ID-1' } });
 
-    cy.get('ui5-tag').contains('Production').click();
+    cy.get('[data-testid="workspace-support-info-tag"]').click();
     cy.contains('ID-1').should('exist');
     cy.get('[data-testid="support-info-inherited-from"]').should('not.exist');
     cy.get('[data-testid="support-info-edit-button"]').should('contain', 'Edit');
@@ -42,8 +42,8 @@ describe('WorkspaceSupportInfoTag', () => {
     mountTag({ info: {} });
 
     // no landscape → no purpose label, just the question-mark hover tag
-    cy.get('ui5-tag').should('exist').and('not.contain', 'Production');
-    cy.get('ui5-icon[name="question-mark"]').should('exist');
+    cy.get('[data-testid="workspace-support-info-tag"]').should('exist').and('not.contain', 'Production');
+    cy.get('svg[data-name="question-mark"]').should('exist');
   });
 
   it('marks inherited values and names the source project', () => {
@@ -58,7 +58,7 @@ describe('WorkspaceSupportInfoTag', () => {
     cy.get('[data-testid="workspace-support-info-tag"]')
       .invoke('attr', 'title')
       .should('match', /parent-project/);
-    cy.get('ui5-icon[name="sys-help"]').should('not.exist');
+    cy.get('svg[data-name="sys-help"]').should('not.exist');
     cy.get('[data-testid="workspace-support-info-tag"]').click();
     cy.get('[data-testid="support-info-inherited-from"]').should('contain', 'parent-project');
     cy.contains('PARENT-ID').should('exist');

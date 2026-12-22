@@ -93,7 +93,12 @@ export const ManagedResourceDeleteDialog: FC<Props> = ({ open, onClose, item, on
           <Button design="Transparent" onClick={handleClose}>
             {t('buttons.cancel')}
           </Button>
-          <Button design={ButtonDesign.Negative} disabled={!isConfirmed} onClick={handleDelete}>
+          <Button
+            data-testid="confirm-delete-button"
+            design={ButtonDesign.Negative}
+            disabled={!isConfirmed}
+            onClick={handleDelete}
+          >
             {t('DeleteConfirmationDialog.deleteButton')}
           </Button>
         </FlexBox>

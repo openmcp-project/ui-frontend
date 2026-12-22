@@ -44,6 +44,7 @@ export function CardHeader({
   return (
     <div
       className={cx(styles.cardHeader, className)}
+      data-cy="card-header"
       role={isInteractive ? 'button' : undefined}
       style={style}
       tabIndex={isInteractive ? 0 : undefined}

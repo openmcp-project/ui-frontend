@@ -44,7 +44,7 @@ describe('IdentityProvidersStep', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('custom');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('https://example.com');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-1');
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.contains('custom').should('exist');
   });
@@ -77,8 +77,8 @@ describe('IdentityProvidersStep', () => {
     cy.get('[data-testid="provider-custom-member-email-input"]').typeIntoUi5Input('bob@example.com');
     cy.get('[data-testid="provider-custom-add-member-submit-button"]').click();
 
-    cy.contains('ui5-panel', 'custom').should('contain', 'bob@example.com');
-    cy.contains('ui5-panel', 'Default identity provider').should('not.contain', 'bob@example.com');
+    cy.contains('section', 'custom').should('contain', 'bob@example.com');
+    cy.contains('section', 'Default identity provider').should('not.contain', 'bob@example.com');
   });
 
   it('renaming a provider re-tags its existing members onto the new name', () => {
@@ -94,7 +94,7 @@ describe('IdentityProvidersStep', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('renamed');
     cy.get('[data-testid="save-provider-button"]').click();
 
-    cy.contains('ui5-panel', 'renamed').should('contain', 'bob@example.com');
+    cy.contains('section', 'renamed').should('contain', 'bob@example.com');
     cy.contains('custom').should('not.exist');
   });
 

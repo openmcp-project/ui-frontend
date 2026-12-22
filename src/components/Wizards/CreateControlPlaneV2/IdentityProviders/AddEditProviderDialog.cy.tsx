@@ -31,7 +31,7 @@ describe('AddEditProviderDialog', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('custom');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('https://example.com');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-1');
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.then(() => {
       cy.wrap(savedProvider).should('not.be.null');
@@ -49,7 +49,7 @@ describe('AddEditProviderDialog', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('system');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('https://example.com');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-1');
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.contains("'system' is a reserved identity provider name.").should('exist');
   });
@@ -66,7 +66,7 @@ describe('AddEditProviderDialog', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('custom');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('https://example.com');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-2');
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.contains('An identity provider with this name already exists.').should('exist');
   });
@@ -77,7 +77,7 @@ describe('AddEditProviderDialog', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('custom');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('not-a-url');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-1');
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.contains('Must be a valid URL (e.g. https://example.com)').should('exist');
   });
@@ -88,7 +88,7 @@ describe('AddEditProviderDialog', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('Custom-IDP');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('https://example.com');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-1');
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.contains('Use lowercase letters, numbers, hyphens (-), and dots (.)').should('exist');
   });
@@ -200,7 +200,7 @@ describe('AddEditProviderDialog', () => {
     cy.get('[data-testid="provider-add-scope-button"]').click();
     cy.get('[data-testid="provider-extra-scope-input-0"]').typeIntoUi5Input('offline_access');
 
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.then(() => {
       cy.wrap(savedProvider).should('not.be.null');
@@ -232,7 +232,7 @@ describe('AddEditProviderDialog', () => {
     cy.get('[data-testid="provider-disable-username-prefix-checkbox"]').click();
     cy.get('[data-testid="provider-disable-groups-prefix-checkbox"]').click();
 
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.then(() => {
       cy.wrap(savedProvider).should('not.be.null');

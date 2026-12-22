@@ -241,6 +241,7 @@ function ControlPlaneInfoPopover({
 
   return (
     <Popover
+      data-testid="info-popover"
       ref={ref}
       placement={PopoverPlacement.Bottom}
       open={open}
@@ -502,6 +503,7 @@ const ProfilePopover = ({
   return (
     <>
       <Popover
+        data-testid="profile-popover"
         ref={popoverRef}
         placement={PopoverPlacement.Bottom}
         open={open}

@@ -29,11 +29,11 @@ describe('CreateProjectDialogContainer', () => {
   };
 
   const goToMembers = () => {
-    cy.get('ui5-button').contains('Next').click();
+    cy.contains('button', 'Next').click();
   };
 
   const goToSupportInfo = () => {
-    cy.get('ui5-button').contains('Next').click();
+    cy.contains('button', 'Next').click();
   };
 
   it('creates a project with valid data', () => {
@@ -69,7 +69,7 @@ describe('CreateProjectDialogContainer', () => {
     goToMembers();
     goToSupportInfo();
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.then(() => cy.wrap(createProjectPayload).deepEqualJson(expectedPayload));
     cy.wrap(setIsOpen).should('have.been.calledWith', false);
@@ -88,7 +88,7 @@ describe('CreateProjectDialogContainer', () => {
     );
 
     // Next is disabled until metadata is valid — button should be disabled
-    cy.get('ui5-button').contains('Next').should('have.attr', 'disabled');
+    cy.contains('button', 'Next').should('have.attr', 'disabled');
 
     // Should show validation state on name field
     cy.get('#name').should('have.attr', 'value-state', 'None');
@@ -113,7 +113,7 @@ describe('CreateProjectDialogContainer', () => {
 
     // Invalid format — Next should remain disabled
     cy.get('#chargingTarget').typeIntoUi5Input('invalid-format').type('{enter}');
-    cy.get('ui5-button').contains('Next').should('have.attr', 'disabled');
+    cy.contains('button', 'Next').should('have.attr', 'disabled');
 
     // Should show validation error
     cy.get('#chargingTarget').should('have.attr', 'value-state', 'Negative');
@@ -146,7 +146,7 @@ describe('CreateProjectDialogContainer', () => {
 
     goToMembers();
     goToSupportInfo();
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.wrap(setIsOpen).should('not.have.been.called');
 
