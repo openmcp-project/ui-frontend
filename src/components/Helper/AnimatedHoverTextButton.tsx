@@ -17,6 +17,7 @@ type HoverTextButtonProps = {
   // status vocabulary/palette that the icon they pass is already colored with).
   textClassName?: string;
   'data-testid'?: string;
+  'data-cy'?: string;
 };
 
 export const AnimatedHoverTextButton = forwardRef<HTMLButtonElement, HoverTextButtonProps>(
@@ -30,6 +31,7 @@ export const AnimatedHoverTextButton = forwardRef<HTMLButtonElement, HoverTextBu
       alwaysShowText = false,
       textClassName,
       'data-testid': dataTestId,
+      'data-cy': dataCy,
     }: HoverTextButtonProps,
     ref,
   ) => {
@@ -59,6 +61,7 @@ export const AnimatedHoverTextButton = forwardRef<HTMLButtonElement, HoverTextBu
           ref={ref}
           id={id}
           data-testid={dataTestId}
+          data-cy={dataCy}
           design={'Transparent'}
           className={cx(styles.link, colorClassName)}
           onClick={onClick}
@@ -69,7 +72,7 @@ export const AnimatedHoverTextButton = forwardRef<HTMLButtonElement, HoverTextBu
     }
 
     return (
-      <Button ref={ref} id={id} data-testid={dataTestId} design={'Transparent'} onClick={onClick}>
+      <Button ref={ref} id={id} data-testid={dataTestId} data-cy={dataCy} design={'Transparent'} onClick={onClick}>
         {content}
       </Button>
     );

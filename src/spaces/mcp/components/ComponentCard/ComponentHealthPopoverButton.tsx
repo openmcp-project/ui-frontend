@@ -75,6 +75,7 @@ export function ComponentHealthPopoverButton({
     <ClickBoundary data-cy="component-health-button">
       <AnimatedHoverTextButton
         ref={buttonRef}
+        data-cy="health-toggle-button"
         icon={<Icon className={colorClassName} name={`sap-icon://${visual.icon}`} />}
         text={displayPhase}
         alwaysShowText

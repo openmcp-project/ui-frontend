@@ -751,11 +751,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       notInstalledMetricsOperatorMock,
     ]);
 
-    cy.get('#chargingTargetType').then(($el) => {
-      const fakeOption = document.createElement('div');
-      fakeOption.dataset.value = 'btp';
-      $el[0].dispatchEvent(new CustomEvent('change', { detail: { selectedOption: fakeOption }, bubbles: true }));
-    });
+    cy.get('#chargingTargetType').select('btp');
     cy.get('#chargingTarget').typeIntoUi5Input('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
     cy.contains('button', 'Next').click(); // metadata → members
     cy.contains('button', 'Next').click(); // members → componentSelection

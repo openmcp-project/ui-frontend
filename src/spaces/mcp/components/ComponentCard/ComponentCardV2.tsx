@@ -97,7 +97,7 @@ export function ComponentCardV2({
   onEditButtonClick,
   onDeleteButtonClick,
   yamlViewButton,
-  'data-cy': dataCy,
+  'data-cy': dataCy = 'component-card',
 }: ComponentCardV2Props) {
   const { t } = useTranslation();
   const menuRef = useRef<MenuHandle>(null);
@@ -109,6 +109,7 @@ export function ComponentCardV2({
   const hasActions = !!(onEditButtonClick || onDeleteButtonClick);
 
   const handleMenuOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     e.nativeEvent?.stopImmediatePropagation();
     if (menuRef.current && e.currentTarget) {
       menuRef.current.opener = e.currentTarget as HTMLElement;

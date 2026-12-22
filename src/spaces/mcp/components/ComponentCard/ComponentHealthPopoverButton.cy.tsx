@@ -32,9 +32,9 @@ describe('ComponentHealthPopoverButton', () => {
     cy.contains('Ready').should('be.visible');
     cy.get('svg[data-name="sap-icon://accept"]').should('exist');
 
-    // Scoped to the toggle button specifically: once the popover is open, its content (e.g. the
-    // condition's "Copy" toolbar button) also matches "button" within this same boundary.
-    cy.get('[data-cy="component-health-button"] button').first().click();
+    // Scoped to the toggle button specifically via data-cy to avoid ambiguity once
+    // the popover is open (its content adds more buttons to the document).
+    cy.get('[data-cy="health-toggle-button"]').click();
     cy.get('@onCardClick').should('not.have.been.called');
     cy.contains('Available').should('be.visible');
 
@@ -45,7 +45,7 @@ describe('ComponentHealthPopoverButton', () => {
     cy.get('@onCardClick').should('not.have.been.called');
 
     // Use force because in the small Cypress viewport the popover clamps down and covers the button.
-    cy.get('[data-cy="component-health-button"] button').first().click({ force: true });
+    cy.get('[data-cy="health-toggle-button"]').click({ force: true });
     cy.contains('Available').should('not.exist');
   });
 
@@ -53,7 +53,7 @@ describe('ComponentHealthPopoverButton', () => {
     cy.stub(telemetry(), 'track').as('track');
     mount({ componentName: 'Crossplane', phase: 'Ready', conditions: [] });
 
-    cy.get('[data-cy="component-health-button"] button').click();
+    cy.get('[data-cy="health-toggle-button"]').click();
     cy.get('@track').should('have.been.calledOnceWith', {
       category: 'component',
       action: 'status-viewed',
@@ -61,7 +61,7 @@ describe('ComponentHealthPopoverButton', () => {
     });
 
     // Use force because in the small Cypress viewport the popover clamps down and covers the button.
-    cy.get('[data-cy="component-health-button"] button').click({ force: true });
+    cy.get('[data-cy="health-toggle-button"]').click({ force: true });
     cy.get('@track').should('have.been.calledOnce');
   });
 
