@@ -1,7 +1,7 @@
 import type { Event } from '@sentry/node';
 import * as Sentry from '@sentry/node';
 import { ApplicationError } from '../../errors.js';
-import { sanitizeHttpBreadcrumb, sanitizeHttpSpan, sanitizeSentryEvent } from '../auth-secrets.js';
+import { sanitizeHttpBreadcrumb, sanitizeHttpStreamedSpan, sanitizeSentryEvent } from '../auth-secrets.js';
 
 // Params fed to the SDK's `urlQueryParams.deny` list.
 const SENSITIVE_QUERY_PARAMS = ['code', 'state', 'token', 'apiKey'];
@@ -107,11 +107,6 @@ export function initSentry(): void {
       return sanitized;
     },
     beforeSendTransaction: sanitizeSentryEvent,
-    beforeSendSpan(span) {
-      // StreamedSpanJSON (Sentry v11) stores attributes under `attributes`, not `data`.
-      // Delegate mutation to sanitizeHttpSpan by adapting the shape in place.
-      sanitizeHttpSpan({ data: span.attributes as Record<string, unknown> });
-      return span;
-    },
+    beforeSendSpan: sanitizeHttpStreamedSpan,
   });
 }

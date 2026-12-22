@@ -1,4 +1,5 @@
 import type { Breadcrumb, Event, EventHint } from '@sentry/node';
+import type { StreamedSpanJSON } from '@sentry/core';
 import type { ReadableSpan } from '@opentelemetry/sdk-trace-base';
 import type { FastifyServerOptions } from 'fastify';
 import { AuthConfigurationError, AuthUpstreamError, ExpectedAuthError } from '../auth/errors.js';
@@ -155,6 +156,11 @@ function sanitizeHttpAttributes<T extends Record<string, unknown>>(data: T): T {
 
 export function sanitizeHttpSpan<T extends { data: Record<string, unknown> }>(span: T): T {
   sanitizeHttpAttributes(span.data);
+  return span;
+}
+
+export function sanitizeHttpStreamedSpan(span: StreamedSpanJSON): StreamedSpanJSON {
+  sanitizeHttpAttributes(span.attributes as Record<string, unknown>);
   return span;
 }
 
