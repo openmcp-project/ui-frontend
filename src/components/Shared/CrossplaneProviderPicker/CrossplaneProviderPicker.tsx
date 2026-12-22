@@ -1,7 +1,6 @@
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
 import { CheckBox, IllustratedMessage, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
-import { Icon } from '../../Ui/Icon';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ToggleButton } from '../../Ui/Button';
 import { useTranslation } from 'react-i18next';
@@ -178,7 +177,6 @@ export function CrossplaneProviderPicker({
           placeholder={t('ComponentInstallDialog.searchProviders')}
           data-testid="provider-search"
           showClearIcon
-          icon={<Icon name="search" />}
           value={searchTerm}
           className={styles.providerSearch}
           aria-label={t('ComponentInstallDialog.searchProviders')}
