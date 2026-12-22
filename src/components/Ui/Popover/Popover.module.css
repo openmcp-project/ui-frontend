@@ -21,7 +21,15 @@
 
 .header {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
   border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  font-family: var(--sapFontHeaderFamily);
+  font-size: var(--sapFontSize);
+  font-weight: 600;
+  color: var(--sapGroup_TitleTextColor);
 }
 
 .body {

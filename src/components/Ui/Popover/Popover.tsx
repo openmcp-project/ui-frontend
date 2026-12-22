@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useReducer,
   useRef,
 } from 'react';
@@ -100,6 +101,26 @@ export const Popover = forwardRef<PopoverHandle, PopoverProps>(function Popover(
 
   const handleClose = useCallback(() => onClose?.(), [onClose]);
 
+  /* After the popover renders, clamp it inside the viewport with a translate.
+     Direct DOM mutation avoids a setState → re-render → re-measure loop. */
+  useLayoutEffect(() => {
+    if (!open || !popoverRef.current) return;
+    const el = popoverRef.current;
+    el.style.transform = '';
+    const r = el.getBoundingClientRect();
+    const margin = 8;
+    let dx = 0;
+    let dy = 0;
+
+    if (r.right > window.innerWidth - margin) dx = -(r.right - (window.innerWidth - margin));
+    if (r.left + dx < margin) dx = margin - r.left;
+
+    if (r.top < margin) dy = margin - r.top;
+    else if (r.bottom > window.innerHeight - margin) dy = -(r.bottom - (window.innerHeight - margin));
+
+    if (dx !== 0 || dy !== 0) el.style.transform = `translate(${dx}px,${dy}px)`;
+  }, [open, pos]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -132,7 +153,7 @@ export const Popover = forwardRef<PopoverHandle, PopoverProps>(function Popover(
     left: pos.left,
   };
 
-  const resolvedHeader = header ?? (headerText ? <div>{headerText}</div> : null);
+  const resolvedHeader = header ?? (headerText ? <span>{headerText}</span> : null);
 
   return createPortal(
     <div

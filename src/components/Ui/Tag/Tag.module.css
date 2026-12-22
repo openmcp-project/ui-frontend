@@ -26,6 +26,11 @@ button.tag:focus-visible {
   outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
 }
 
+.tag svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
 .designNeutral {
   background: var(--sapNeutralBackground);
   color: var(--sapNeutralTextColor, var(--sapTextColor));
