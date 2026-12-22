@@ -1,9 +1,6 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import styles from './ImportMembersDialog.module.css';
 import {
-  Dialog,
-  Option,
-  Select,
   AnalyticalTable,
   AnalyticalTablePropTypes,
   SegmentedButton,
@@ -26,6 +23,8 @@ import { useTelemetry } from '../../lib/telemetry/telemetry.ts';
 import { FlexBox } from '../Ui/FlexBox';
 import { Label } from '../Ui/Label';
 import { Icon } from '../Ui/Icon';
+import { Dialog } from '../Ui/Dialog';
+import { Option, Select } from '../Ui/Select';
 
 type FilteredFor = 'All' | 'Users' | 'Groups' | 'ServiceAccounts';
 type SourceType = 'Workspace' | 'Project';
@@ -206,7 +205,7 @@ export const ImportMembersDialog: FC<ImportMembersDialogProps> = ({
               <Select
                 value={sourceType}
                 onChange={(e) => {
-                  setSourceType(e.detail.selectedOption?.value as SourceType);
+                  setSourceType(e.target.value as SourceType);
                   setSelectedRowIds({});
                 }}
               >

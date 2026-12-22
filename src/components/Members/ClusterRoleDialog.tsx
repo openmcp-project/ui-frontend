@@ -1,5 +1,5 @@
 import '@ui5/webcomponents-icons/dist/edit';
-import { Dialog } from '@ui5/webcomponents-react';
+
 import { Bar } from '../Ui/Bar';
 import { MessageStrip } from '../Ui/MessageStrip';
 import { Button } from '../Ui/Button';
@@ -22,6 +22,7 @@ import {
 } from './clusterRoleDialog.ts';
 import { BusyIndicator } from '../Ui/BusyIndicator';
 import { FlexBox } from '../Ui/FlexBox';
+import { Dialog } from '../Ui/Dialog';
 
 export type ClusterRoleDialogMode = 'view' | 'edit' | 'create';
 

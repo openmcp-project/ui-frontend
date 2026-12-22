@@ -1,7 +1,8 @@
 import { MouseEvent, useRef, useState } from 'react';
-import { Menu, MenuItem, MenuDomRef } from '@ui5/webcomponents-react';
+
 import { Button } from '../Ui/Button';
 import type {} from '@ui5/webcomponents-react';
+import { Menu, MenuItem, type MenuHandle } from '../Ui/Menu';
 
 export type ActionItem<T> = {
   key: string;
@@ -18,7 +19,7 @@ export type ActionsMenuProps<T> = {
 };
 
 export function ActionsMenu<T>({ item, actions }: ActionsMenuProps<T>) {
-  const popoverRef = useRef<MenuDomRef>(null);
+  const popoverRef = useRef<MenuHandle>(null);
   const [open, setOpen] = useState(false);
 
   const handleOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {

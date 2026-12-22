@@ -2,16 +2,22 @@ import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
 
+import '@ui5/webcomponents-icons/dist/accept';
+import '@ui5/webcomponents-icons/dist/activities';
+import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/add-product';
+import '@ui5/webcomponents-icons/dist/create-form';
 import '@ui5/webcomponents-icons/dist/decline';
+import '@ui5/webcomponents-icons/dist/message-success';
 import '@ui5/webcomponents-icons/dist/navigation-left-arrow';
 import '@ui5/webcomponents-icons/dist/navigation-right-arrow';
-import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/save';
+import '@ui5/webcomponents-icons/dist/user-edit';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { Dialog, SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
+import { SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
 import { Bar } from '../../Ui/Bar';
 import { Button } from '../../Ui/Button';
 
@@ -106,6 +112,7 @@ import { BusyIndicator } from '../../Ui/BusyIndicator';
 import { Icon } from '../../Ui/Icon';
 import { Text } from '../../Ui/Text';
 import { Title } from '../../Ui/Title';
+import { Dialog } from '../../Ui/Dialog';
 
 type CreateManagedControlPlaneV2WizardContainerProps = {
   isOpen: boolean;

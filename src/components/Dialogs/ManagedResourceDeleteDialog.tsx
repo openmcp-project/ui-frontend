@@ -1,5 +1,5 @@
 import { FC, useState } from 'react';
-import { CheckBox, Dialog, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { CheckBox, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import { MessageStrip } from '../Ui/MessageStrip';
 import { Panel } from '../Ui/Panel';
 import { Button } from '../Ui/Button';
@@ -9,6 +9,7 @@ import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { DeleteConfirmationForm } from './DeleteConfirmationForm.tsx';
 import styles from './ManagedResourceDeleteDialog.module.css';
 import { FlexBox } from '../Ui/FlexBox';
+import { Dialog } from '../Ui/Dialog';
 
 type Props = {
   open: boolean;

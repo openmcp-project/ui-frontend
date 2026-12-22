@@ -1,5 +1,5 @@
-import { CheckBox, Option, Select, SelectDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
-import { ReactNode, useEffect, useMemo, useRef } from 'react';
+import { CheckBox } from '@ui5/webcomponents-react';
+import React, { ReactNode, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   CrossplaneProviderPicker,
@@ -17,6 +17,7 @@ import styles from './ServiceSelectionStep.module.css';
 import Loading from '../../Shared/Loading.tsx';
 import { FlexBox } from '../../Ui/FlexBox';
 import { Label } from '../../Ui/Label';
+import { Option, Select } from '../../Ui/Select';
 
 interface ServiceSelectionStepProps {
   services: ServiceSelection;
@@ -217,9 +218,7 @@ export function ServiceSelectionStep({
                     accessibleName={t('ServiceSelectionStep.versionLabel')}
                     value={entry?.version ?? ''}
                     className={styles.versionSelect}
-                    onChange={(e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) =>
-                      setVersion(key, e.detail.selectedOption.getAttribute('value') ?? '')
-                    }
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setVersion(key, e.target.value)}
                   >
                     {versionOptions.map(({ version: v }) => (
                       <Option key={v} value={v}>

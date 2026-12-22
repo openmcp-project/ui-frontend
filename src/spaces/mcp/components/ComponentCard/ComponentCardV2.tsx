@@ -1,7 +1,7 @@
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
 import '@ui5/webcomponents-icons/dist/overflow';
-import { Menu, MenuDomRef, MenuItem } from '@ui5/webcomponents-react';
+
 import { Card, CardHeader } from '../../../../components/Ui/Card';
 import { Button } from '../../../../components/Ui/Button';
 import { clsx } from 'clsx';
@@ -13,6 +13,7 @@ import type { ControlPlaneStatusCondition } from '../../../../lib/api/types/crat
 import { getVersionDiff } from '../../../../utils/componentsVersions.ts';
 import styles from './ComponentCard.module.css';
 import { ComponentHealthPopoverButton } from './ComponentHealthPopoverButton.tsx';
+import { Menu, type MenuHandle, MenuItem } from '../../../../components/Ui/Menu';
 
 const prefixVersion = (version: string) => (version.includes('v') ? version : `v${version}`);
 
@@ -99,7 +100,7 @@ export function ComponentCardV2({
   'data-cy': dataCy,
 }: ComponentCardV2Props) {
   const { t } = useTranslation();
-  const menuRef = useRef<MenuDomRef>(null);
+  const menuRef = useRef<MenuHandle>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isInstalled = status.kind !== 'uninstalled';

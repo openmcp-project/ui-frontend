@@ -1,13 +1,16 @@
-import { Dialog, SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
+import { SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
 import { Bar } from '../Ui/Bar';
 import { MessageStrip } from '../Ui/MessageStrip';
 import { Button } from '../Ui/Button';
 
-import '@ui5/webcomponents-icons/dist/decline';
-import '@ui5/webcomponents-icons/dist/save';
-import '@ui5/webcomponents-icons/dist/navigation-right-arrow';
-import '@ui5/webcomponents-icons/dist/navigation-left-arrow';
+import '@ui5/webcomponents-icons/dist/activities';
 import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/create-form';
+import '@ui5/webcomponents-icons/dist/decline';
+import '@ui5/webcomponents-icons/dist/navigation-left-arrow';
+import '@ui5/webcomponents-icons/dist/navigation-right-arrow';
+import '@ui5/webcomponents-icons/dist/save';
+import '@ui5/webcomponents-icons/dist/user-edit';
 
 import { Member } from '../../lib/api/types/shared/members';
 import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
@@ -31,6 +34,7 @@ import { ProjectWorkspaceYamlPreview } from './ProjectWorkspaceYamlPreview.tsx';
 import { DiscardChangesConfirmationDialog } from '../Wizards/DiscardChangesConfirmationDialog.tsx';
 import { BusyIndicator } from '../Ui/BusyIndicator';
 import { Title } from '../Ui/Title';
+import { Dialog } from '../Ui/Dialog';
 
 export type OnCreatePayload = Omit<CreateDialogProps, 'componentsList'>;
 

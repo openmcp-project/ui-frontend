@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { useId, useState } from 'react';
-import { ResponsivePopover } from '@ui5/webcomponents-react';
+
 import { Link } from '../Link';
 import { Button } from '../Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useFrontendConfig } from '../../../context/FrontendConfigContext';
 import styles from './DeprecatedLabel.module.css';
 import { Text } from '../Text';
+import { ResponsivePopover } from '../Popover';
 
 export const DeprecatedLabel = () => {
   const { t } = useTranslation();

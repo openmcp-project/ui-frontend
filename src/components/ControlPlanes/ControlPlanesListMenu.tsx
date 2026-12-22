@@ -1,10 +1,11 @@
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
-import { Menu, MenuDomRef, MenuItem } from '@ui5/webcomponents-react';
+
 import { Button } from '../Ui/Button';
 import { MouseEvent, Dispatch, FC, SetStateAction, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Menu, type MenuHandle, MenuItem } from '../Ui/Menu';
 
 type ControlPlanesListMenuProps = {
   setDialogDeleteWsIsOpen: Dispatch<SetStateAction<boolean>>;
@@ -21,7 +22,7 @@ export const ControlPlanesListMenu: FC<ControlPlanesListMenuProps> = ({
   showCreateActions = false,
   onCreate,
 }) => {
-  const popoverRef = useRef<MenuDomRef>(null);
+  const popoverRef = useRef<MenuHandle>(null);
   const [open, setOpen] = useState(false);
 
   const { t } = useTranslation();

@@ -1,4 +1,3 @@
-import { Menu, MenuItem, MenuDomRef } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { MouseEvent, FC, useRef, useState } from 'react';
 import '@ui5/webcomponents-icons/dist/copy';
@@ -14,6 +13,7 @@ import { useUpdateProject as _useUpdateProject } from '../../spaces/onboarding/h
 import { useGetProject as _useGetProject } from '../../spaces/onboarding/hooks/useGetProject.ts';
 import { KubectlDeleteProjectDialog } from '../Dialogs/KubectlCommandInfo/KubectlDeleteProjectDialog.tsx';
 import { useTelemetry } from '../../lib/telemetry/telemetry.ts';
+import { Menu, MenuItem, type MenuHandle } from '../Ui/Menu';
 
 type ProjectsListItemMenuProps = {
   projectName: string;
@@ -28,7 +28,7 @@ export const ProjectsListItemMenu: FC<ProjectsListItemMenuProps> = ({
   useUpdateProject = _useUpdateProject,
   useGetProject = _useGetProject,
 }) => {
-  const popoverRef = useRef<MenuDomRef>(null);
+  const popoverRef = useRef<MenuHandle>(null);
   const [open, setOpen] = useState(false);
   const [dialogDeleteProjectIsOpen, setDialogDeleteProjectIsOpen] = useState(false);
   const [dialogEditProjectIsOpen, setDialogEditProjectIsOpen] = useState(false);

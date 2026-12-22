@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckBox, Dialog, Form, FormGroup, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { CheckBox, Form, FormGroup, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import { Bar } from '../../../Ui/Bar';
 import { MessageStrip } from '../../../Ui/MessageStrip';
 import { Panel } from '../../../Ui/Panel';
@@ -18,6 +18,7 @@ import styles from './IdentityProviders.module.css';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/add';
 import { Label } from '../../../Ui/Label';
+import { Dialog } from '../../../Ui/Dialog';
 
 interface AddEditProviderDialogProps {
   open: boolean;

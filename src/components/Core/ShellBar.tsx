@@ -12,8 +12,6 @@ import {
   ListItemStandard,
   ListItemStandardDomRef,
   ObjectStatus,
-  Popover,
-  PopoverDomRef,
   ShellBar,
   ShellBarDomRef,
   ShellBarSpacer,
@@ -55,6 +53,7 @@ import styles from './ShellBar.module.css';
 import { Label } from '../Ui/Label';
 import { Text } from '../Ui/Text';
 import { Title, TitleLevel } from '../Ui/Title';
+import { Popover, type PopoverHandle } from '../Ui/Popover';
 
 export function ShellBarComponent({
   useAuthOnboarding = _useAuthOnboarding,
@@ -64,10 +63,10 @@ export function ShellBarComponent({
   const auth = useAuthOnboarding();
   const { t } = useTranslation();
   const { branding } = useFrontendConfig();
-  const profilePopoverRef = useRef<PopoverDomRef>(null);
+  const profilePopoverRef = useRef<PopoverHandle>(null);
   const [profilePopoverOpen, setProfilePopoverOpen] = useState(false);
   const infoButtonRef = useRef<HTMLButtonElement | null>(null);
-  const infoPopoverRef = useRef<PopoverDomRef>(null);
+  const infoPopoverRef = useRef<PopoverHandle>(null);
   const [infoPopoverOpen, setInfoPopoverOpen] = useState(false);
   const { mode, setMode, headlampAvailable } = useViewMode();
   const telemetry = useTelemetry();
@@ -196,7 +195,7 @@ function ControlPlaneInfoPopover({
   open,
   setOpen,
 }: {
-  ref: RefObject<PopoverDomRef | null>;
+  ref: RefObject<PopoverHandle | null>;
   open: boolean;
   setOpen: (v: boolean) => void;
 }) {
@@ -436,13 +435,13 @@ const ProfilePopover = ({
 }: {
   open: boolean;
   setOpen: (arg0: boolean) => void;
-  popoverRef: RefObject<PopoverDomRef | null>;
+  popoverRef: RefObject<PopoverHandle | null>;
   useAuthOnboarding?: typeof _useAuthOnboarding;
 }) => {
   const auth = useAuthOnboarding();
   const telemetry = useTelemetry();
   const { t } = useTranslation();
-  const feedbackPopoverRef = useRef<PopoverDomRef>(null);
+  const feedbackPopoverRef = useRef<PopoverHandle>(null);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackPopoverOpen, setFeedbackPopoverOpen] = useState(false);

@@ -1,6 +1,6 @@
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
-import { Popover } from '@ui5/webcomponents-react';
+
 import { Bar } from '../../Ui/Bar';
 import { Button } from '../../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
@@ -15,6 +15,7 @@ import { BusyIndicator } from '../../Ui/BusyIndicator';
 import { Label } from '../../Ui/Label';
 import { Text } from '../../Ui/Text';
 import { Title } from '../../Ui/Title';
+import { Popover } from '../../Ui/Popover';
 
 interface Props {
   opener: string;

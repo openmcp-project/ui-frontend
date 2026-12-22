@@ -1,4 +1,4 @@
-import { Input, InputDomRef, Ui5CustomEvent, Dialog } from '@ui5/webcomponents-react';
+import { Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import { MessageStrip } from '../../Ui/MessageStrip';
 import { Link } from '../../Ui/Link';
 import { Panel } from '../../Ui/Panel';
@@ -10,6 +10,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useLink } from '../../../lib/shared/useLink.ts';
 import { FlexBox } from '../../Ui/FlexBox';
 import { Text } from '../../Ui/Text';
+import { Dialog } from '../../Ui/Dialog';
 
 export interface FormField {
   id: string;
@@ -74,7 +75,7 @@ export const KubectlBaseDialog = ({
   return (
     <Dialog
       headerText={title}
-      open={open}
+      open={open ?? false}
       style={{ width: '550px' }}
       footer={<Bar endContent={<Button onClick={onClose}>{t('common.close')}</Button>} />}
       onClose={onClose}

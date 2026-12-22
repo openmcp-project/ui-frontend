@@ -1,4 +1,3 @@
-import { Menu, MenuItem } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 
 import { useTranslation } from 'react-i18next';
@@ -7,6 +6,7 @@ import { useAuthOnboarding } from '../../spaces/onboarding/auth/AuthContextOnboa
 import { SearchParamToggleVisibility } from '../Helper/FeatureToggleExistance.tsx';
 import { PathAwareBreadcrumbs } from './PathAwareBreadcrumbs/PathAwareBreadcrumbs.tsx';
 import { FlexBox, FlexBoxAlignItems } from '../Ui/FlexBox';
+import { Menu, MenuItem } from '../Ui/Menu';
 
 export function BreadcrumbFeedbackHeader() {
   return (

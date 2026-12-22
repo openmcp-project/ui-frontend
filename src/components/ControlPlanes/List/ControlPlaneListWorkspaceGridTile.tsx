@@ -5,7 +5,7 @@ import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/locked.js';
 import '@ui5/webcomponents-icons/dist/product';
 import '@ui5/webcomponents-icons/dist/slim-arrow-right';
-import { ObjectPageSection, Popover } from '@ui5/webcomponents-react';
+import { ObjectPageSection } from '@ui5/webcomponents-react';
 import { Button } from '../../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -39,6 +39,7 @@ import { BusyIndicator } from '../../Ui/BusyIndicator';
 import { FlexBox } from '../../Ui/FlexBox';
 import { Icon } from '../../Ui/Icon';
 import { Title } from '../../Ui/Title';
+import { Popover } from '../../Ui/Popover';
 
 interface Props {
   projectName: string;

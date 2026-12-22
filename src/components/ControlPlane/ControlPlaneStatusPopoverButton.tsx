@@ -8,7 +8,7 @@ import '@ui5/webcomponents-icons/dist/slim-arrow-down.js';
 import '@ui5/webcomponents-icons/dist/slim-arrow-right.js';
 import '@ui5/webcomponents-icons/dist/synchronize.js';
 import '@ui5/webcomponents-icons/dist/sys-enter.js';
-import { PopoverDomRef, ResponsivePopover } from '@ui5/webcomponents-react';
+
 import { Button } from '../Ui/Button';
 import type {} from '@ui5/webcomponents-react-base';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
@@ -36,6 +36,7 @@ import styles from './ControlPlaneStatusPopoverButton.module.css';
 import { FlexBox, FlexBoxAlignItems, FlexBoxJustifyContent } from '../Ui/FlexBox';
 import { Icon } from '../Ui/Icon';
 import { Text } from '../Ui/Text';
+import { type PopoverHandle, ResponsivePopover } from '../Ui/Popover';
 
 export interface ControlPlaneStatusPopoverButtonProps {
   phase?: string | null;
@@ -100,7 +101,7 @@ export function ControlPlaneStatusPopoverButton({
   const telemetry = useTelemetry();
   const { githubIssuesSupportTicket } = useLink();
   const { copyToClipboard } = useCopyToClipboard();
-  const popoverRef = useRef<PopoverDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);

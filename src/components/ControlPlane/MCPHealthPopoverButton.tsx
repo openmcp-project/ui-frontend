@@ -1,4 +1,4 @@
-import { ResponsivePopover, PopoverDomRef, LinkDomRef } from '@ui5/webcomponents-react';
+import { LinkDomRef } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import '@ui5/webcomponents-icons/dist/copy';
@@ -16,6 +16,7 @@ import { ConditionsMessageListView } from './ConditionsMessageListView';
 import { getIconForOverallStatus } from './statusUtils.tsx';
 import { buildSupportTicketLink } from './supportTicketLink.ts';
 import { FlexBox, FlexBoxAlignItems, FlexBoxJustifyContent } from '../Ui/FlexBox';
+import { ResponsivePopover, type PopoverHandle } from '../Ui/Popover';
 
 type MCPHealthPopoverButtonProps = {
   mcpStatus:
@@ -43,7 +44,7 @@ const MCPHealthPopoverButton = ({
   source,
   creationTimestamp,
 }: MCPHealthPopoverButtonProps) => {
-  const popoverRef = useRef<PopoverDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const { githubIssuesSupportTicket } = useLink();

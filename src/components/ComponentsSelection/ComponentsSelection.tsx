@@ -7,9 +7,6 @@ import {
   InputDomRef,
   List,
   ListItemStandard,
-  Option,
-  Select,
-  SelectDomRef,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
@@ -22,6 +19,7 @@ import IllustratedError from '../Shared/IllustratedError.tsx';
 import { FlexBox } from '../Ui/FlexBox';
 import { Icon } from '../Ui/Icon';
 import { Text } from '../Ui/Text';
+import { Option, Select } from '../Ui/Select';
 
 export interface ComponentsSelectionProps {
   componentsList: ComponentsListItem[];
@@ -63,10 +61,10 @@ export const ComponentsSelection: React.FC<ComponentsSelectionProps> = ({
   }, []);
 
   const handleVersionChange = useCallback(
-    (e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) => {
-      const selectedOption = e.detail.selectedOption as HTMLElement;
-      const name = selectedOption.dataset.name;
-      const version = selectedOption.dataset.version;
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const selectedOpt = e.target.options[e.target.selectedIndex];
+      const name = selectedOpt.dataset.name;
+      const version = selectedOpt.dataset.version;
       if (!name) return;
       setComponentsList(
         componentsList.map((component) =>

@@ -1,4 +1,3 @@
-import { Menu, MenuItem, MenuSeparator } from '@ui5/webcomponents-react';
 import { Button } from '../../Ui/Button';
 import '@ui5/webcomponents-icons/dist/download';
 import { Dispatch, FC, SetStateAction, useId, useState } from 'react';
@@ -6,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useKubeconfigQuery } from '../../../spaces/onboarding/hooks/useKubeconfigQuery.ts';
 import { DownloadKubeconfig } from '../CopyKubeconfigButton.tsx';
 import { useTelemetry } from '../../../lib/telemetry/telemetry.ts';
+import { Menu, MenuItem, MenuSeparator } from '../../Ui/Menu';
 
 type ControlPlanesListMenuProps = {
   setDialogDeleteMcpIsOpen: Dispatch<SetStateAction<boolean>>;

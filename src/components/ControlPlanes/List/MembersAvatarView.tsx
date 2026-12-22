@@ -1,4 +1,4 @@
-import { Avatar, AvatarGroup, ResponsivePopover } from '@ui5/webcomponents-react';
+import { Avatar, AvatarGroup } from '@ui5/webcomponents-react';
 import AvatarGroupType from '@ui5/webcomponents/dist/types/AvatarGroupType.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { lazy, Suspense, useId, useMemo, useState } from 'react';
@@ -8,6 +8,7 @@ import { useTelemetry } from '../../../lib/telemetry/telemetry.ts';
 import { avatarColorSchemeForEmail, generateInitialsForEmail } from '../../Helper/generateInitialsForEmail.ts';
 import styles from './MembersAvatarView.module.css';
 import { BusyIndicator } from '../../Ui/BusyIndicator';
+import { ResponsivePopover } from '../../Ui/Popover';
 
 const MemberTable = lazy(() => import('../../Members/MemberTable.tsx').then((m) => ({ default: m.MemberTable })));
 

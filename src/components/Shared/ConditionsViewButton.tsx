@@ -1,4 +1,4 @@
-import { ResponsivePopover, PopoverDomRef, Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
+import { Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 
 import { MouseEvent, useState, useRef } from 'react';
@@ -9,12 +9,13 @@ import { LinkClickEventDetail } from '@ui5/webcomponents/dist/Link.js';
 import { ConditionMessageItem } from '../ControlPlane/ConditionMessageItem.tsx';
 import { ConditionsMessageListView } from '../ControlPlane/ConditionsMessageListView.tsx';
 import { Icon } from '../Ui/Icon';
+import { ResponsivePopover, type PopoverHandle } from '../Ui/Popover';
 export interface ConditionsViewButtonProps {
   isOk: boolean;
   conditions: ControlPlaneStatusCondition[];
 }
 export const ConditionsViewButton = ({ isOk, conditions }: ConditionsViewButtonProps) => {
-  const popoverRef = useRef<PopoverDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 

@@ -1,4 +1,3 @@
-import { Menu, MenuItem } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { useRef, useState } from 'react';
@@ -7,6 +6,7 @@ import '@ui5/webcomponents-icons/dist/accept';
 import { useMcp } from '../../lib/shared/McpContext.tsx';
 import { useTranslation } from 'react-i18next';
 import { telemetry, useTelemetry } from '../../lib/telemetry/telemetry.ts';
+import { Menu, MenuItem } from '../Ui/Menu';
 
 export default function CopyKubeconfigButton() {
   const popoverRef = useRef(null);

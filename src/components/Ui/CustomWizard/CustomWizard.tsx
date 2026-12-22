@@ -1,5 +1,6 @@
 import { Children, FC, ReactElement, useCallback } from 'react';
 
+import { type IconData, getIconDataSync } from '@ui5/webcomponents-base/dist/asset-registries/Icons.js';
 import cx from 'clsx';
 
 import { type CustomWizardStepProps } from './CustomWizardStep.tsx';
@@ -17,6 +18,11 @@ interface CustomWizardProps {
   /** Called after navigation is committed. Set the new selected step here. */
   onStepChange: (toStep: string) => void;
   children: ReactElement<CustomWizardStepProps> | ReactElement<CustomWizardStepProps>[];
+}
+
+function isIconRegistered(name: string): boolean {
+  const data = getIconDataSync(name);
+  return !!data && 'pathData' in data && !!(data as IconData).pathData;
 }
 
 export const CustomWizard: FC<CustomWizardProps> = ({ selectedStep, onBeforeStepChange, onStepChange, children }) => {
@@ -64,7 +70,7 @@ export const CustomWizard: FC<CustomWizardProps> = ({ selectedStep, onBeforeStep
                 onClick={() => void handleStepClick(stepKey)}
               >
                 <div className={styles.stepCircle}>
-                  {icon ? (
+                  {icon && isIconRegistered(icon) ? (
                     <Icon className={styles.stepIcon} name={icon} />
                   ) : (
                     <span className={styles.stepNumber}>{i + 1}</span>

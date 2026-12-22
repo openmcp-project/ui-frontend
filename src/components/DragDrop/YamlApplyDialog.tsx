@@ -11,7 +11,7 @@ import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/copy';
 import '@ui5/webcomponents-icons/dist/download';
-import { Dialog, ObjectStatus, ProgressIndicator, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { ObjectStatus, ProgressIndicator, Tab, TabContainer } from '@ui5/webcomponents-react';
 import { Bar } from '../Ui/Bar';
 import { MessageStrip } from '../Ui/MessageStrip';
 import { Button } from '../Ui/Button';
@@ -51,6 +51,7 @@ import { BusyIndicator } from '../Ui/BusyIndicator';
 import { FlexBox } from '../Ui/FlexBox';
 import { Icon } from '../Ui/Icon';
 import { Text } from '../Ui/Text';
+import { Dialog } from '../Ui/Dialog';
 
 type ItemState = 'checking' | 'idle' | 'unsupported' | 'applying';
 type ItemStatus = 'pending' | 'applied' | 'failed';

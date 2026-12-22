@@ -1,7 +1,6 @@
 import '@ui5/webcomponents-icons/dist/headset';
 import '@ui5/webcomponents-icons/dist/world';
-import { Option, Select, SelectDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
-import { MessageStrip } from '../Ui/MessageStrip';
+import { type ChangeEvent } from 'react';
 import { UseFormRegister, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { SUPPORT_LANDSCAPE_VALUES } from '../../lib/api/types/shared/keyNames.ts';
@@ -14,6 +13,8 @@ import { CreateDialogProps } from './CreateWorkspaceDialogContainer.tsx';
 import styles from './SupportInfoForm.module.css';
 import { TagListInput } from './TagListInput.tsx';
 import { Label } from '../Ui/Label';
+import { MessageStrip } from '../Ui/MessageStrip';
+import { Option, Select } from '../Ui/Select';
 
 interface SupportInfoFormProps {
   register: UseFormRegister<CreateDialogProps>;
@@ -123,8 +124,8 @@ export function SupportInfoForm({
   const supportSecurityContacts = watch('supportSecurityContacts') ?? '';
   const supportOpsContacts = watch('supportOpsContacts') ?? '';
 
-  const handleLandscapeChange = (e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) => {
-    const value = (e.detail.selectedOption as HTMLElement).dataset.value ?? '';
+  const handleLandscapeChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
     setValue('supportLandscape', value, { shouldDirty: true, shouldValidate: true });
     onAnyFieldChange?.();
   };

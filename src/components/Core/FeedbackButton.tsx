@@ -1,8 +1,6 @@
 import {
-  PopoverDomRef,
   Ui5CustomEvent,
   TextAreaDomRef,
-  Popover,
   Form,
   FormGroup,
   FormItem,
@@ -19,11 +17,12 @@ import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useFrontendConfig } from '../../context/FrontendConfigContext';
 import { Label } from '../Ui/Label';
+import { type PopoverHandle, Popover } from '../Ui/Popover';
 
 type UI5RatingIndicatorElement = HTMLElement & { value: number };
 
 export function FeedbackButton() {
-  const feedbackPopoverRef = useRef<PopoverDomRef>(null);
+  const feedbackPopoverRef = useRef<PopoverHandle>(null);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackPopoverOpen, setFeedbackPopoverOpen] = useState(false);
@@ -103,7 +102,7 @@ export const FeedbackPopover = ({
 }: {
   open: boolean;
   setOpen: (arg0: boolean) => void;
-  popoverRef: RefObject<PopoverDomRef | null>;
+  popoverRef: RefObject<PopoverHandle | null>;
   setRating: Dispatch<SetStateAction<number>>;
   rating: number;
   onFeedbackSent: () => void;

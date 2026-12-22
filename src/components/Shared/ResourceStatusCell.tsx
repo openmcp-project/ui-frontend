@@ -1,4 +1,4 @@
-import { ResponsivePopover, PopoverDomRef, Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
+import { Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
 import { Button } from '../Ui/Button';
 import { formatDateAsTimeAgo } from '../../utils/i18n/timeAgo';
 import { MouseEvent, useState, useRef } from 'react';
@@ -9,6 +9,7 @@ import type { ControlPlaneStatusCondition } from '../../lib/api/types/crate/cont
 
 import { LinkClickEventDetail } from '@ui5/webcomponents/dist/Link.js';
 import { Icon } from '../Ui/Icon';
+import { ResponsivePopover, type PopoverHandle } from '../Ui/Popover';
 export interface ResourceStatusCellProps {
   isOk: boolean;
   transitionTime: string;
@@ -25,7 +26,7 @@ export const ResourceStatusCell = ({
   negativeText,
   hideOnHoverEffect,
 }: ResourceStatusCellProps) => {
-  const popoverRef = useRef<PopoverDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const timeAgo = transitionTime ? formatDateAsTimeAgo(transitionTime) : '-';

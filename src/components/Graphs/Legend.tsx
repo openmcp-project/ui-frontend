@@ -1,10 +1,12 @@
 import React, { useId, useState } from 'react';
-import { Popover, Select, Option } from '@ui5/webcomponents-react';
+
 import { Button } from '../Ui/Button';
 import { useTranslation } from 'react-i18next';
 import { ColorBy } from './types';
 import type { LayoutDirection } from './Graph.model';
 import styles from './Legend.module.css';
+import { Popover } from '../Ui/Popover';
+import { Select, Option } from '../Ui/Select';
 
 export interface LegendItem {
   name: string;
@@ -89,13 +91,13 @@ export const Legend: React.FC<LegendProps> = ({
             {colorBy === 'label' && availableLabelKeys && availableLabelKeys.length > 0 && (
               <div className={styles.popoverButtonContainer} style={{ marginTop: 8 }}>
                 <Select
+                  value={labelKey}
                   onChange={(e) => {
-                    const v = (e.detail.selectedOption as HTMLElement | null)?.dataset?.value;
-                    onLabelKeyChange?.(v);
+                    onLabelKeyChange?.(e.target.value || undefined);
                   }}
                 >
                   {availableLabelKeys.map((k) => (
-                    <Option key={k} data-value={k} selected={k === labelKey}>
+                    <Option key={k} value={k}>
                       {k}
                     </Option>
                   ))}

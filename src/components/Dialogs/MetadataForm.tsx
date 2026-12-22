@@ -1,19 +1,12 @@
-import {
-  Form,
-  FormItem,
-  Input,
-  InputDomRef,
-  Option,
-  Select,
-  SelectDomRef,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
+import { Form, FormItem, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { type ChangeEvent } from 'react';
 import { FieldErrors, UseFormRegister, UseFormSetValue, UseFormWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { CreateDialogProps } from './CreateWorkspaceDialogContainer.tsx';
 
 import styles from './MetadataForm.module.css';
 import { Label } from '../Ui/Label';
+import { Option, Select } from '../Ui/Select';
 
 export interface MetadataFormProps {
   register: UseFormRegister<CreateDialogProps>;
@@ -52,9 +45,8 @@ export function MetadataForm({
 }: MetadataFormProps) {
   const { t } = useTranslation();
 
-  const handleChargingTargetTypeChange = (event: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) => {
-    const selectedOption = event.detail.selectedOption as HTMLElement;
-    const value = selectedOption.dataset.value ?? '';
+  const handleChargingTargetTypeChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const value = event.target.value;
     setValue('chargingTargetType', value, { shouldValidate: true, shouldDirty: true });
     if (value === '') {
       setValue('chargingTarget', '', { shouldValidate: true, shouldDirty: true });

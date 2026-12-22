@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Dialog } from '@ui5/webcomponents-react';
+
 import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
 import styles from './DialogLoading.module.css';
 import { extractErrorMessage } from '../../lib/api/error.ts';
@@ -13,6 +13,7 @@ import { useProjectMembers as _useProjectMembers } from '../../spaces/onboarding
 import { useTelemetry } from '../../lib/telemetry/telemetry.ts';
 import { useProjectForm } from './useProjectForm.ts';
 import { BusyIndicator } from '../Ui/BusyIndicator';
+import { Dialog } from '../Ui/Dialog';
 
 function EditWorkspaceForm({
   workspaceData,

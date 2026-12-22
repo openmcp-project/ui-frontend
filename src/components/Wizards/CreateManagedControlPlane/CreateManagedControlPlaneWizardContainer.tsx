@@ -2,16 +2,21 @@ import { FC, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState }
 
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
 
+import '@ui5/webcomponents-icons/dist/accept';
+import '@ui5/webcomponents-icons/dist/activities';
+import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/add-product';
+import '@ui5/webcomponents-icons/dist/create-form';
 import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/navigation-left-arrow';
 import '@ui5/webcomponents-icons/dist/navigation-right-arrow';
-import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/save';
+import '@ui5/webcomponents-icons/dist/user-edit';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
-import { Dialog, SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
+import { SplitterElement, SplitterLayout } from '@ui5/webcomponents-react';
 import { Bar } from '../../Ui/Bar';
 import { Button } from '../../Ui/Button';
 
@@ -63,6 +68,7 @@ import { CustomWizardStep } from '../../Ui/CustomWizard/CustomWizardStep.tsx';
 import { BusyIndicator } from '../../Ui/BusyIndicator';
 import { Icon } from '../../Ui/Icon';
 import { Text } from '../../Ui/Text';
+import { Dialog } from '../../Ui/Dialog';
 
 const YamlBlock = lazy(() => import('../../Yaml/YamlBlock.tsx').then((m) => ({ default: m.YamlBlock })));
 const YamlDiff = lazy(() => import('../../Yaml/YamlDiff.tsx').then((m) => ({ default: m.YamlDiff })));
