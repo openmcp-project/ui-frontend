@@ -26,7 +26,7 @@ export const ControlPlanePageMenu: FC<ControlPlanesListMenuProps> = ({
 
   return (
     <>
-      <Button id={openerId} design="Transparent" icon="overflow" icon-end onClick={handleOpenerClick} />
+      <Button id={openerId} design="Transparent" icon="overflow" onClick={handleOpenerClick} />
       <Menu
         open={menuIsOpen}
         opener={openerId}

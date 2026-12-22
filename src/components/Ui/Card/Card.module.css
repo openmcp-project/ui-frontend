@@ -7,6 +7,7 @@
   background: var(--sapTile_Background);
   border: 1px solid var(--sapTile_BorderColor);
   border-radius: 0.5rem;
+  box-shadow: var(--sapContent_Shadow0);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -34,6 +35,12 @@
 
 .avatar {
   flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .textBlock {
@@ -61,4 +68,12 @@
 .action {
   flex: 0 0 auto;
   margin-left: auto;
+}
+
+.additionalText {
+  flex: 0 0 auto;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  color: var(--sapContent_LabelColor);
+  white-space: nowrap;
 }

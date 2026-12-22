@@ -41,7 +41,6 @@ export const ControlPlanesListMenu: FC<ControlPlanesListMenuProps> = ({
         design="Transparent"
         disabled={disabled}
         icon="overflow"
-        icon-end
         onClick={handleOpenerClick}
       />
       <Menu

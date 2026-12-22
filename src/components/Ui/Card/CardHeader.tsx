@@ -54,8 +54,8 @@ export function CardHeader({
       <div className={styles.textBlock}>
         {titleText && <div className={styles.titleText}>{titleText}</div>}
         {subtitleText && <div className={styles.subtitleText}>{subtitleText}</div>}
-        {additionalText && <div className={styles.additionalText}>{additionalText}</div>}
       </div>
+      {additionalText && <div className={styles.additionalText}>{additionalText}</div>}
       {action && <div className={styles.action}>{action}</div>}
     </div>
   );

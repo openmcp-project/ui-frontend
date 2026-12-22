@@ -10,13 +10,17 @@
   min-height: 0;
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Same shadow DOM fix as YamlSidePanel */
-.panel::part(content) {
+/* The custom Panel renders section > div.header + div.content.
+   Make the content div fill remaining height. */
+.panel > div:last-child {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  padding: 0;
 }
 
 .content {

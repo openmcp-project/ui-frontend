@@ -3,6 +3,7 @@ import {
   CheckBox,
   CheckBoxDomRef,
   Grid,
+  Icon,
   Input,
   InputDomRef,
   List,
@@ -17,7 +18,6 @@ import { ComponentsListItem } from '../../lib/api/types/crate/createManagedContr
 import { getSelectedComponents } from './ComponentsSelectionContainer.tsx';
 import IllustratedError from '../Shared/IllustratedError.tsx';
 import { FlexBox } from '../Ui/FlexBox';
-import { Icon } from '../Ui/Icon';
 import { Text } from '../Ui/Text';
 import { Option, Select } from '../Ui/Select';
 

@@ -48,7 +48,7 @@ export const ProjectsListItemMenu: FC<ProjectsListItemMenuProps> = ({
 
   return (
     <div>
-      <Button design="Transparent" icon="overflow" icon-end onClick={handleOpenerClick} />
+      <Button design="Transparent" icon="overflow" onClick={handleOpenerClick} />
       <Menu
         ref={popoverRef}
         open={open}

@@ -47,7 +47,6 @@ export const ControlPlaneCardMenu: FC<ControlPlanesListMenuProps> = ({
         id={openerId}
         design="Transparent"
         icon="overflow"
-        icon-end
         data-testid="ControlPlaneCardMenu-opener"
         onClick={handleOpenerClick}
       />

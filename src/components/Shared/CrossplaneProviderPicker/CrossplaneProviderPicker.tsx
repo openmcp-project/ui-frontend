@@ -1,6 +1,6 @@
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
-import { CheckBox, IllustratedMessage, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { CheckBox, Icon, IllustratedMessage, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ToggleButton } from '../../Ui/Button';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,6 @@ import type { CrossplaneProvider } from '../../../spaces/mcp/hooks/useManagedSer
 import { getVersionDiff, latestAvailableVersion } from '../../../utils/componentsVersions.ts';
 import styles from './CrossplaneProviderPicker.module.css';
 import { FlexBox } from '../../Ui/FlexBox';
-import { Icon } from '../../Ui/Icon';
 import { Text } from '../../Ui/Text';
 import { Option, Select, type SelectHandle } from '../../Ui/Select';
 

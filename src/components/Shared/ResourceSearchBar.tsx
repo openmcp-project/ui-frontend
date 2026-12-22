@@ -1,11 +1,10 @@
 import '@ui5/webcomponents-icons/dist/search';
-import { Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Icon, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
 
 import cx from 'clsx';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './ResourceSearchBar.module.css';
-import { Icon } from '../Ui/Icon';
 
 interface Props {
   className?: string;

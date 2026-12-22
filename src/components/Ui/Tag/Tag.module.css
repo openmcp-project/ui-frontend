@@ -18,8 +18,8 @@
 }
 
 button.tag {
+  appearance: none;
   cursor: pointer;
-  background: none;
 }
 
 button.tag:focus-visible {
