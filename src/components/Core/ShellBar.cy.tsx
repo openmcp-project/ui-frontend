@@ -328,7 +328,9 @@ describe('ShellBar', () => {
     // YAML stays in the header; Edit moved to the footer bar.
     cy.get('[data-testid="info-popover"]').find('button[aria-label="View resource"]').should('exist');
     cy.get('[data-testid="info-popover"]').find('button[data-icon="edit"]').should('exist');
-    cy.get('[data-testid="info-popover"]').find('button[aria-label="View resource"][data-icon="edit"]').should('not.exist');
+    cy.get('[data-testid="info-popover"]')
+      .find('button[aria-label="View resource"][data-icon="edit"]')
+      .should('not.exist');
   });
 
   it('does not show a YAML button in the info popover when resourceType is not set', () => {

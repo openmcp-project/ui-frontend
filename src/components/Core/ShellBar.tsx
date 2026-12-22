@@ -241,8 +241,8 @@ function ControlPlaneInfoPopover({
 
   return (
     <Popover
-      data-testid="info-popover"
       ref={ref}
+      data-testid="info-popover"
       placement={PopoverPlacement.Bottom}
       open={open}
       preventInitialFocus
@@ -503,8 +503,8 @@ const ProfilePopover = ({
   return (
     <>
       <Popover
-        data-testid="profile-popover"
         ref={popoverRef}
+        data-testid="profile-popover"
         placement={PopoverPlacement.Bottom}
         open={open}
         headerText={t('ShellBar.hello', { name: auth.user?.email?.split('@')[0] ?? '' })}
