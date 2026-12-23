@@ -1,27 +1,25 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Button,
   CheckBox,
   CheckBoxDomRef,
-  FlexBox,
   Grid,
-  Icon,
   Input,
   InputDomRef,
   List,
   ListItemStandard,
-  Option,
-  Select,
-  SelectDomRef,
-  Text,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
+import { Icon } from '../Ui/Icon';
 import styles from './ComponentsSelection.module.css';
 import { Infobox } from '../Ui/Infobox/Infobox.tsx';
 import { useTranslation } from 'react-i18next';
 import { ComponentsListItem } from '../../lib/api/types/crate/createManagedControlPlane.ts';
 import { getSelectedComponents } from './ComponentsSelectionContainer.tsx';
 import IllustratedError from '../Shared/IllustratedError.tsx';
+import { FlexBox } from '../Ui/FlexBox';
+import { Text } from '../Ui/Text';
+import { Option, Select } from '../Ui/Select';
 
 export interface ComponentsSelectionProps {
   componentsList: ComponentsListItem[];
@@ -63,10 +61,10 @@ export const ComponentsSelection: React.FC<ComponentsSelectionProps> = ({
   }, []);
 
   const handleVersionChange = useCallback(
-    (e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) => {
-      const selectedOption = e.detail.selectedOption as HTMLElement;
-      const name = selectedOption.dataset.name;
-      const version = selectedOption.dataset.version;
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const selectedOpt = e.target.options[e.target.selectedIndex];
+      const name = selectedOpt.dataset.name;
+      const version = selectedOpt.dataset.version;
       if (!name) return;
       setComponentsList(
         componentsList.map((component) =>
@@ -138,7 +136,7 @@ export const ComponentsSelection: React.FC<ComponentsSelectionProps> = ({
                     <Select
                       value={component.selectedVersion}
                       disabled={!component.isSelected || providerDisabled}
-                      aria-label={`${component.name} version`}
+                      accessibleName={`${component.name} version`}
                       valueState={component.isSelected && !component.selectedVersion ? 'Negative' : 'None'}
                       valueStateMessage={
                         component.isSelected && !component.selectedVersion ? (

@@ -8,22 +8,12 @@ import '@ui5/webcomponents-icons/dist/slim-arrow-down.js';
 import '@ui5/webcomponents-icons/dist/slim-arrow-right.js';
 import '@ui5/webcomponents-icons/dist/synchronize.js';
 import '@ui5/webcomponents-icons/dist/sys-enter.js';
-import {
-  Button,
-  ButtonDomRef,
-  FlexBox,
-  FlexBoxAlignItems,
-  FlexBoxJustifyContent,
-  Icon,
-  PopoverDomRef,
-  ResponsivePopover,
-  Text,
-} from '@ui5/webcomponents-react';
-import type { Ui5CustomEvent } from '@ui5/webcomponents-react-base';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
+
+import { Button } from '../Ui/Button';
+import type {} from '@ui5/webcomponents-react-base';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import cx from 'clsx';
-import { useMemo, useRef, useState } from 'react';
+import { MouseEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactTimeAgo from 'react-time-ago';
 import { stringify } from 'yaml';
@@ -43,6 +33,10 @@ import {
 } from './controlPlaneHealth.ts';
 import { buildSupportTicketLink } from './supportTicketLink.ts';
 import styles from './ControlPlaneStatusPopoverButton.module.css';
+import { FlexBox, FlexBoxAlignItems, FlexBoxJustifyContent } from '../Ui/FlexBox';
+import { Icon } from '../Ui/Icon';
+import { Text } from '../Ui/Text';
+import { type PopoverHandle, ResponsivePopover } from '../Ui/Popover';
 
 export interface ControlPlaneStatusPopoverButtonProps {
   phase?: string | null;
@@ -107,8 +101,8 @@ export function ControlPlaneStatusPopoverButton({
   const telemetry = useTelemetry();
   const { githubIssuesSupportTicket } = useLink();
   const { copyToClipboard } = useCopyToClipboard();
-  const popoverRef = useRef<PopoverDomRef>(null);
-  const buttonRef = useRef<ButtonDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -159,7 +153,7 @@ export function ControlPlaneStatusPopoverButton({
     conditions,
   ]);
 
-  const handleOpenerClick = (event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
+  const handleOpenerClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (!popoverRef.current) return;
     (popoverRef.current as unknown as { opener: EventTarget | null }).opener = buttonRef.current ?? event.target;
     if (!open) telemetry.track({ category: 'controlplane', action: 'status-viewed', source });

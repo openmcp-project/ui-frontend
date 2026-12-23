@@ -35,7 +35,7 @@ describe('SignInPage', () => {
     );
 
     cy.get('[data-testid="app-icon"]').should('exist');
-    cy.get('ui5-button').should('contain', 'Sign In');
+    cy.contains('button', 'Sign In').should('exist');
   });
 
   it('calls the login function when the user clicks the "Sign In" button', () => {
@@ -49,7 +49,7 @@ describe('SignInPage', () => {
       expect(logInCalled).to.equal(false);
     });
 
-    cy.get('ui5-button').eq(0).should('contain', 'Sign In').click();
+    cy.contains('button', 'Sign In').click();
 
     cy.wrap(null).then(() => {
       expect(logInCalled).to.equal(true);

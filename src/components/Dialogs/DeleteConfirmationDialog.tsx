@@ -1,11 +1,14 @@
 import { ReactNode, useState } from 'react';
-import { Bar, Button, Dialog, InputDomRef } from '@ui5/webcomponents-react';
+import { InputDomRef } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { Button } from '../Ui/Button';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { useTranslation } from 'react-i18next';
 import { KubectlInfoButton } from './KubectlCommandInfo/KubectlInfoButton.tsx';
 
 import type { Ui5CustomEvent } from '@ui5/webcomponents-react-base';
 import { DeleteConfirmationForm } from './DeleteConfirmationForm.tsx';
+import { Dialog } from '../Ui/Dialog';
 
 interface DeleteConfirmationDialogProps {
   isOpen: boolean;

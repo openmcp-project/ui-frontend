@@ -1,4 +1,4 @@
-import { Tag } from '@ui5/webcomponents-react';
+import { Tag } from '../Ui/Tag';
 import { ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { purposeColorScheme, purposeLabel, ResolvedSupportInfo } from '../../lib/supportInfo.ts';
@@ -28,6 +28,7 @@ export function SupportInfoTag({ resolved, testId, renderEditDialog }: Props) {
           className={styles.tag}
           colorScheme={purposeColorScheme(undefined)}
           copy={t('SupportInfo.addButton')}
+          data-testid={testId}
           design="Set2"
           id={openerId}
           onClick={() => setEditOpen(true)}

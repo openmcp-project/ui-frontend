@@ -1,8 +1,12 @@
 import '@ui5/webcomponents-icons/dist/globe';
-import { CheckBox, CheckBoxDomRef, FlexBox, Icon, MessageStrip, Text, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { CheckBox, CheckBoxDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { MessageStrip } from '../../Ui/MessageStrip';
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './StaticEgressIpCheckBox.module.css';
+import { FlexBox } from '../../Ui/FlexBox';
+import { Icon } from '../../Ui/Icon';
+import { Text } from '../../Ui/Text';
 
 interface StaticEgressIpCheckBoxProps {
   checked: boolean;

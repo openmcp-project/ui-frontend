@@ -11,7 +11,7 @@ describe('<NotFoundBanner />', () => {
     );
 
     cy.contains('%entityType% not found').should('be.visible');
-    cy.get('ui5-button').contains('Back to Homepage');
+    cy.contains('button', 'Back to Homepage');
   });
 
   it('navigates to homePath when Back to Homepage is clicked', () => {
@@ -27,7 +27,7 @@ describe('<NotFoundBanner />', () => {
       </MemoryRouter>,
     );
 
-    cy.get('ui5-button').contains('Back to Homepage').click();
+    cy.contains('button', 'Back to Homepage').click();
     cy.get('[data-testid="projects-page"]').should('exist');
   });
 });

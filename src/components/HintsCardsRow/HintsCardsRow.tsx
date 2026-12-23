@@ -1,4 +1,3 @@
-import { FlexBox, FlexBoxDirection } from '@ui5/webcomponents-react';
 import { GenericHintCard } from './GenericHintCard/GenericHintCard';
 import { useCrossplaneHintConfig, useGitOpsHintConfig, useVaultHintConfig } from './GenericHintCard/genericHintConfigs';
 
@@ -9,6 +8,7 @@ import { useApiResource } from '../../lib/api/useApiResource';
 import { ManagedResourceItem } from '../../lib/shared/types';
 import React, { useMemo } from 'react';
 import { McpPageSectionId } from '../../spaces/mcp/pages/ManagedControlPlanePage.tsx';
+import { FlexBox, FlexBoxDirection } from '../Ui/FlexBox';
 
 interface HintsProps {
   mcp: ControlPlaneType;

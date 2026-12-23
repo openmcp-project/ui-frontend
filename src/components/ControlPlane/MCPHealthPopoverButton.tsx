@@ -1,18 +1,9 @@
-import {
-  ResponsivePopover,
-  FlexBox,
-  FlexBoxAlignItems,
-  FlexBoxJustifyContent,
-  Button,
-  PopoverDomRef,
-  ButtonDomRef,
-  LinkDomRef,
-} from '@ui5/webcomponents-react';
+import { LinkDomRef } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import '@ui5/webcomponents-icons/dist/copy';
-import { useRef, useState } from 'react';
+import { MouseEvent, useRef, useState } from 'react';
 import ReactTimeAgo from 'react-time-ago';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
 import type { LinkClickEventDetail } from '@ui5/webcomponents/dist/Link.js';
 import { ControlPlaneCondition, ReadyStatus } from '../../spaces/onboarding/types/ControlPlane';
 import { AnimatedHoverTextButton } from '../Helper/AnimatedHoverTextButton';
@@ -24,6 +15,8 @@ import styles from './MCPHealthPopoverButton.module.css';
 import { ConditionsMessageListView } from './ConditionsMessageListView';
 import { getIconForOverallStatus } from './statusUtils.tsx';
 import { buildSupportTicketLink } from './supportTicketLink.ts';
+import { FlexBox, FlexBoxAlignItems, FlexBoxJustifyContent } from '../Ui/FlexBox';
+import { ResponsivePopover, type PopoverHandle } from '../Ui/Popover';
 
 type MCPHealthPopoverButtonProps = {
   mcpStatus:
@@ -51,15 +44,15 @@ const MCPHealthPopoverButton = ({
   source,
   creationTimestamp,
 }: MCPHealthPopoverButtonProps) => {
-  const popoverRef = useRef<PopoverDomRef>(null);
-  const buttonRef = useRef<ButtonDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const { githubIssuesSupportTicket } = useLink();
   const { t } = useTranslation();
   const telemetry = useTelemetry();
 
   const handleOpenerClick = (
-    event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail> | Ui5CustomEvent<LinkDomRef, LinkClickEventDetail>,
+    event: MouseEvent<HTMLButtonElement> | Ui5CustomEvent<LinkDomRef, LinkClickEventDetail>,
   ) => {
     if (popoverRef.current) {
       // Prefer explicit button ref as opener (works reliably); fall back to event.target

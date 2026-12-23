@@ -100,14 +100,17 @@ describe('ComponentsDashboardV2', () => {
       metricsOperatorData: metricsOperatorInstalled,
     });
 
-    cy.get('.ui5-card-header').should('have.length', 7);
-    cy.get('.ui5-card-header').eq(0).should('contain.text', 'Crossplane').and('contain.text', 'v1.2.3');
-    cy.get('.ui5-card-header').eq(1).should('contain.text', 'Flux').and('contain.text', 'v2.0.0');
-    cy.get('.ui5-card-header').eq(2).should('contain.text', 'Landscaper').and('contain.text', 'v3.0.0');
-    cy.get('.ui5-card-header').eq(3).should('contain.text', 'External Secrets Operator').and('contain.text', 'v4.0.0');
-    cy.get('.ui5-card-header').eq(4).should('contain.text', 'OCM').and('contain.text', 'v5.0.0');
-    cy.get('.ui5-card-header').eq(5).should('contain.text', 'KRO').and('contain.text', 'v6.0.0');
-    cy.get('.ui5-card-header').eq(6).should('contain.text', 'Metrics Operator').and('contain.text', 'v7.0.0');
+    cy.get('[data-cy="card-header"]').should('have.length', 7);
+    cy.get('[data-cy="card-header"]').eq(0).should('contain.text', 'Crossplane').and('contain.text', 'v1.2.3');
+    cy.get('[data-cy="card-header"]').eq(1).should('contain.text', 'Flux').and('contain.text', 'v2.0.0');
+    cy.get('[data-cy="card-header"]').eq(2).should('contain.text', 'Landscaper').and('contain.text', 'v3.0.0');
+    cy.get('[data-cy="card-header"]')
+      .eq(3)
+      .should('contain.text', 'External Secrets Operator')
+      .and('contain.text', 'v4.0.0');
+    cy.get('[data-cy="card-header"]').eq(4).should('contain.text', 'OCM').and('contain.text', 'v5.0.0');
+    cy.get('[data-cy="card-header"]').eq(5).should('contain.text', 'KRO').and('contain.text', 'v6.0.0');
+    cy.get('[data-cy="card-header"]').eq(6).should('contain.text', 'Metrics Operator').and('contain.text', 'v7.0.0');
   });
 
   it('does not render the yamlViewButton slot before the status query has resolved a resource', () => {

@@ -1,14 +1,9 @@
-import {
-  AnalyticalTable,
-  AnalyticalTableColumnDefinition,
-  Panel,
-  Title,
-  Toolbar,
-  ToolbarButton,
-  ToolbarSpacer,
-} from '@ui5/webcomponents-react';
+import { AnalyticalTable, AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarButton, ToolbarSpacer } from '../Ui/Toolbar';
 import { useTranslation } from 'react-i18next';
 import { ControlPlaneType } from '../../lib/api/types/crate/controlPlanes';
+import { Title } from '../Ui/Title';
 
 export default function ComponentList({ mcp, onEditClick }: { mcp?: ControlPlaneType; onEditClick: () => void }) {
   const { t } = useTranslation();

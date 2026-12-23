@@ -1,26 +1,26 @@
-import { Button, ButtonDomRef, FlexBox, FlexBoxAlignItems } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/copy';
-import { JSX, useId, forwardRef } from 'react';
-import type { Ui5CustomEvent } from '@ui5/webcomponents-react-base';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
+import { JSX, MouseEvent, useId, forwardRef } from 'react';
 
 import styles from './AnimatedHoverTextButton.module.css';
 import { getClassNameForOverallStatus } from '../ControlPlane/statusUtils';
 import cx from 'clsx';
+import { FlexBox, FlexBoxAlignItems } from '../Ui/FlexBox';
 type HoverTextButtonProps = {
   id?: string;
   text: string;
   icon: JSX.Element;
-  onClick: (event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   large?: boolean;
   alwaysShowText?: boolean;
   // Overrides the default ReadyStatus-based text color (e.g. for callers with their own
   // status vocabulary/palette that the icon they pass is already colored with).
   textClassName?: string;
   'data-testid'?: string;
+  'data-cy'?: string;
 };
 
-export const AnimatedHoverTextButton = forwardRef<ButtonDomRef, HoverTextButtonProps>(
+export const AnimatedHoverTextButton = forwardRef<HTMLButtonElement, HoverTextButtonProps>(
   (
     {
       id,
@@ -31,6 +31,7 @@ export const AnimatedHoverTextButton = forwardRef<ButtonDomRef, HoverTextButtonP
       alwaysShowText = false,
       textClassName,
       'data-testid': dataTestId,
+      'data-cy': dataCy,
     }: HoverTextButtonProps,
     ref,
   ) => {
@@ -60,6 +61,7 @@ export const AnimatedHoverTextButton = forwardRef<ButtonDomRef, HoverTextButtonP
           ref={ref}
           id={id}
           data-testid={dataTestId}
+          data-cy={dataCy}
           design={'Transparent'}
           className={cx(styles.link, colorClassName)}
           onClick={onClick}
@@ -70,7 +72,7 @@ export const AnimatedHoverTextButton = forwardRef<ButtonDomRef, HoverTextButtonP
     }
 
     return (
-      <Button ref={ref} id={id} data-testid={dataTestId} design={'Transparent'} onClick={onClick}>
+      <Button ref={ref} id={id} data-testid={dataTestId} data-cy={dataCy} design={'Transparent'} onClick={onClick}>
         {content}
       </Button>
     );

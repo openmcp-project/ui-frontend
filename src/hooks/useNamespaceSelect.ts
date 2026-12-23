@@ -1,14 +1,6 @@
-import { useMemo, useState } from 'react';
+import { type ChangeEvent, useMemo, useState } from 'react';
 import { useApiResource as _useApiResource } from '../lib/api/useApiResource.ts';
 import { ListNamespaces } from '../lib/api/types/k8s/listNamespaces.ts';
-
-type Ui5SelectChangeEvent = {
-  detail?: {
-    selectedOption?: {
-      textContent?: string | null;
-    } | null;
-  };
-};
 
 export const useNamespaceSelect = ({
   useApiResource = _useApiResource,
@@ -31,9 +23,8 @@ export const useNamespaceSelect = ({
       ? userSelectedNamespace
       : defaultNamespace;
 
-  const onNamespaceChange = (event: unknown) => {
-    const e = event as Ui5SelectChangeEvent;
-    const next = e.detail?.selectedOption?.textContent?.trim() ?? '';
+  const onNamespaceChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const next = event.target.value.trim();
     if (next) setUserSelectedNamespace(next);
   };
 

@@ -3,11 +3,10 @@ import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/pending';
 import '@ui5/webcomponents-icons/dist/question-mark.js';
 import '@ui5/webcomponents-icons/dist/synchronize';
-import { ButtonDomRef, Icon, PopoverDomRef, ResponsivePopover } from '@ui5/webcomponents-react';
-import type { Ui5CustomEvent } from '@ui5/webcomponents-react-base';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
+
+import type {} from '@ui5/webcomponents-react-base';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
-import { useRef, useState } from 'react';
+import { MouseEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ConditionsMessageListView } from '../../../../components/ControlPlane/ConditionsMessageListView.tsx';
@@ -17,6 +16,8 @@ import type { ControlPlaneStatusCondition } from '../../../../lib/api/types/crat
 import { useTelemetry } from '../../../../lib/telemetry/telemetry.ts';
 import { getComponentPhaseVisual, LOADING_PHASE_VISUAL, UNRECOGNIZED_PHASE_VISUAL } from './ComponentCardV2.tsx';
 import styles from './ComponentHealthPopoverButton.module.css';
+import { Icon } from '../../../../components/Ui/Icon';
+import { type PopoverHandle, ResponsivePopover } from '../../../../components/Ui/Popover';
 
 export interface ComponentHealthPopoverButtonProps {
   componentName: string;
@@ -38,8 +39,8 @@ export function ComponentHealthPopoverButton({
 }: ComponentHealthPopoverButtonProps) {
   const { t } = useTranslation();
   const telemetry = useTelemetry();
-  const popoverRef = useRef<PopoverDomRef>(null);
-  const buttonRef = useRef<ButtonDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
   // `phase` itself is intentionally left untranslated: it's an open backend-reported string (see
@@ -58,7 +59,7 @@ export function ComponentHealthPopoverButton({
       : getComponentPhaseVisual(phase);
   const colorClassName = styles[`status${visual.state}`];
 
-  const handleOpenerClick = (event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
+  const handleOpenerClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (popoverRef.current) {
       // Prefer explicit button ref as opener (works reliably); fall back to event.target
       (popoverRef.current as unknown as { opener: EventTarget | null }).opener = buttonRef.current ?? event.target;
@@ -74,6 +75,7 @@ export function ComponentHealthPopoverButton({
     <ClickBoundary data-cy="component-health-button">
       <AnimatedHoverTextButton
         ref={buttonRef}
+        data-cy="health-toggle-button"
         icon={<Icon className={colorClassName} name={`sap-icon://${visual.icon}`} />}
         text={displayPhase}
         alwaysShowText

@@ -31,7 +31,7 @@ describe('ComponentCard', () => {
     cy.get('[data-cy="uninstalled-container"]').should('not.exist');
 
     // Card is interactive and calls navigate on click
-    cy.get('ui5-card').click();
+    cy.get('[data-cy="component-card"]').click();
     cy.get('@onNavigate').should('have.been.calledOnce');
     cy.get('@onInstall').should('not.have.been.called');
   });
@@ -61,7 +61,7 @@ describe('ComponentCard', () => {
     cy.get('[data-cy="uninstalled-container"]').should('be.visible');
 
     // Card is not interactive and does not call navigate on click
-    cy.get('ui5-card').click();
+    cy.get('[data-cy="component-card"]').click();
     cy.get('@onNavigate').should('not.have.been.called');
     cy.get('@onInstall').should('not.have.been.called');
 

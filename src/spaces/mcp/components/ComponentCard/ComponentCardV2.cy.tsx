@@ -35,7 +35,7 @@ describe('ComponentCardV2', () => {
     cy.get('[data-cy="uninstalled-container"]').should('not.exist');
     cy.get('[data-cy="component-health-button"]').should('be.visible');
 
-    cy.get('ui5-card').click();
+    cy.get('[data-cy="component-card"]').click();
     cy.get('@onNavigate').should('have.been.calledOnce');
     cy.get('@onInstall').should('not.have.been.called');
   });
@@ -56,7 +56,7 @@ describe('ComponentCardV2', () => {
     cy.get('[data-cy="kpi-container"]').should('not.exist');
     cy.get('[data-cy="uninstalled-container"]').should('be.visible');
 
-    cy.get('ui5-card').click();
+    cy.get('[data-cy="component-card"]').click();
     cy.get('@onNavigate').should('not.have.been.called');
 
     cy.get('[data-cy="install-button"]').click();
@@ -84,9 +84,8 @@ describe('ComponentCardV2', () => {
 
     cy.get('@onYamlClick').should('have.been.calledOnce');
     cy.get('@onNavigate').should('not.have.been.called');
-    // The menu item is always mounted once onEditButtonClick is provided - only the enclosing
-    // ui5-menu's open state (not DOM presence) reflects whether the overflow menu is showing.
-    cy.get('[data-cy="edit-menu-item"]').should('not.be.visible');
+    // Menu items are not in the DOM when the overflow menu is closed.
+    cy.get('[data-cy="edit-menu-item"]').should('not.exist');
   });
 
   it('does not render the yamlViewButton slot when the component is not installed', () => {

@@ -1,7 +1,8 @@
 import '@ui5/webcomponents-icons/dist/question-mark';
-import { Icon, Tag } from '@ui5/webcomponents-react';
+import { Tag } from '../Tag';
 import type { ComponentProps } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from '../Icon';
 
 interface HoverRevealTagProps {
   copy: string;
@@ -12,6 +13,7 @@ interface HoverRevealTagProps {
   design?: ComponentProps<typeof Tag>['design'];
   className?: string;
   onClick?: () => void;
+  'data-testid'?: string;
 }
 
 export function HoverRevealTag({
@@ -23,6 +25,7 @@ export function HoverRevealTag({
   design,
   className,
   onClick,
+  'data-testid': dataTestId,
 }: HoverRevealTagProps) {
   const [isHinted, setIsHinted] = useState(false);
   const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,6 +54,7 @@ export function HoverRevealTag({
     <Tag
       className={className}
       colorScheme={colorScheme}
+      data-testid={dataTestId}
       design={design}
       id={id}
       interactive

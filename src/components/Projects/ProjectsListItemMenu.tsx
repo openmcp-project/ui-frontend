@@ -1,6 +1,5 @@
-import { Button, ButtonDomRef, Menu, MenuItem, Ui5CustomEvent, MenuDomRef } from '@ui5/webcomponents-react';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
-import { FC, useRef, useState } from 'react';
+import { Button } from '../Ui/Button';
+import { MouseEvent, FC, useRef, useState } from 'react';
 import '@ui5/webcomponents-icons/dist/copy';
 import '@ui5/webcomponents-icons/dist/accept';
 import '@ui5/webcomponents-icons/dist/edit';
@@ -14,6 +13,7 @@ import { useUpdateProject as _useUpdateProject } from '../../spaces/onboarding/h
 import { useGetProject as _useGetProject } from '../../spaces/onboarding/hooks/useGetProject.ts';
 import { KubectlDeleteProjectDialog } from '../Dialogs/KubectlCommandInfo/KubectlDeleteProjectDialog.tsx';
 import { useTelemetry } from '../../lib/telemetry/telemetry.ts';
+import { Menu, MenuItem, type MenuHandle } from '../Ui/Menu';
 
 type ProjectsListItemMenuProps = {
   projectName: string;
@@ -28,7 +28,7 @@ export const ProjectsListItemMenu: FC<ProjectsListItemMenuProps> = ({
   useUpdateProject = _useUpdateProject,
   useGetProject = _useGetProject,
 }) => {
-  const popoverRef = useRef<MenuDomRef>(null);
+  const popoverRef = useRef<MenuHandle>(null);
   const [open, setOpen] = useState(false);
   const [dialogDeleteProjectIsOpen, setDialogDeleteProjectIsOpen] = useState(false);
   const [dialogEditProjectIsOpen, setDialogEditProjectIsOpen] = useState(false);
@@ -37,8 +37,8 @@ export const ProjectsListItemMenu: FC<ProjectsListItemMenuProps> = ({
 
   const { deleteProject } = useDeleteProject(projectName);
 
-  const handleOpenerClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
-    e.stopImmediatePropagation();
+  const handleOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.nativeEvent?.stopImmediatePropagation();
     e.stopPropagation();
     if (popoverRef.current && e.currentTarget) {
       popoverRef.current.opener = e.currentTarget as HTMLElement;
@@ -48,10 +48,11 @@ export const ProjectsListItemMenu: FC<ProjectsListItemMenuProps> = ({
 
   return (
     <div>
-      <Button design="Transparent" icon="overflow" icon-end onClick={handleOpenerClick} />
+      <Button design="Transparent" icon="overflow" onClick={handleOpenerClick} />
       <Menu
         ref={popoverRef}
         open={open}
+        onClose={() => setOpen(false)}
         onItemClick={(event) => {
           event.stopImmediatePropagation();
           event.stopPropagation();

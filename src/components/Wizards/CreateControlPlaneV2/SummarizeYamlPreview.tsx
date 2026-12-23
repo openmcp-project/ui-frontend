@@ -1,4 +1,5 @@
-import { Button, FlexBox, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { Tab, TabContainer } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { FC, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';
@@ -17,6 +18,7 @@ import { YamlBlock } from '../../Yaml/YamlBlock.tsx';
 import { YamlDiff } from '../../Yaml/YamlDiff.tsx';
 import { type ServicesActiveTab as ActiveTab } from './ServicesYamlPreview.tsx';
 import styles from './SummarizeYamlPreview.module.css';
+import { FlexBox } from '../../Ui/FlexBox';
 
 interface SummarizeYamlPreviewProps {
   cpYamlString: string;

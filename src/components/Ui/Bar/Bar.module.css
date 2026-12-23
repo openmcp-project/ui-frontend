@@ -1,0 +1,47 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.bar {
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  background: var(--sapPageHeader_Background);
+  border-top: 1px solid var(--sapPageHeader_BorderColor);
+}
+
+.barHeader {
+  background: var(--sapPageHeader_Background);
+  border-top: none;
+  border-bottom: 1px solid var(--sapPageHeader_BorderColor);
+}
+
+.barFooter {
+  background: var(--sapPageFooter_Background);
+  border-top: 1px solid var(--sapPageFooter_BorderColor);
+  border-bottom: none;
+}
+
+.start {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+}
+
+.middle {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.end {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}

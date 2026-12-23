@@ -41,9 +41,7 @@ describe('useNamespaceSelect', () => {
     const { result } = renderHook(() => useNamespaceSelect());
 
     act(() => {
-      result.current.onNamespaceChange({
-        detail: { selectedOption: { textContent: 'kube-system' } },
-      });
+      result.current.onNamespaceChange({ target: { value: 'kube-system' } } as React.ChangeEvent<HTMLSelectElement>);
     });
 
     expect(result.current.selectedNamespace).toBe('kube-system');

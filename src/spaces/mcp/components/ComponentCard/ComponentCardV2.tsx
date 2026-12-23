@@ -1,19 +1,11 @@
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/edit';
 import '@ui5/webcomponents-icons/dist/overflow';
-import {
-  Button,
-  ButtonDomRef,
-  Card,
-  CardHeader,
-  Menu,
-  MenuDomRef,
-  MenuItem,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
-import type { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
+
+import { Card, CardHeader } from '../../../../components/Ui/Card';
+import { Button } from '../../../../components/Ui/Button';
 import { clsx } from 'clsx';
-import { ReactNode, useRef, useState } from 'react';
+import { MouseEvent, ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ClickBoundary } from '../../../../components/Ui/ClickBoundary/ClickBoundary.tsx';
@@ -21,6 +13,7 @@ import type { ControlPlaneStatusCondition } from '../../../../lib/api/types/crat
 import { getVersionDiff } from '../../../../utils/componentsVersions.ts';
 import styles from './ComponentCard.module.css';
 import { ComponentHealthPopoverButton } from './ComponentHealthPopoverButton.tsx';
+import { Menu, type MenuHandle, MenuItem } from '../../../../components/Ui/Menu';
 
 const prefixVersion = (version: string) => (version.includes('v') ? version : `v${version}`);
 
@@ -104,10 +97,10 @@ export function ComponentCardV2({
   onEditButtonClick,
   onDeleteButtonClick,
   yamlViewButton,
-  'data-cy': dataCy,
+  'data-cy': dataCy = 'component-card',
 }: ComponentCardV2Props) {
   const { t } = useTranslation();
-  const menuRef = useRef<MenuDomRef>(null);
+  const menuRef = useRef<MenuHandle>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isInstalled = status.kind !== 'uninstalled';
@@ -115,8 +108,9 @@ export function ComponentCardV2({
   const prefixedVersion = version ? prefixVersion(version) : undefined;
   const hasActions = !!(onEditButtonClick || onDeleteButtonClick);
 
-  const handleMenuOpenerClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
-    e.stopImmediatePropagation();
+  const handleMenuOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    e.nativeEvent?.stopImmediatePropagation();
     if (menuRef.current && e.currentTarget) {
       menuRef.current.opener = e.currentTarget as HTMLElement;
       setMenuOpen((prev) => !prev);
@@ -203,6 +197,7 @@ export function ComponentCardV2({
                       <Menu
                         ref={menuRef}
                         open={menuOpen}
+                        onClose={() => setMenuOpen(false)}
                         onItemClick={(event) => {
                           event.stopImmediatePropagation();
                           const action = (event.detail.item as HTMLElement).dataset.action;

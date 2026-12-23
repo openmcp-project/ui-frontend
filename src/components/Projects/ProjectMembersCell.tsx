@@ -1,7 +1,7 @@
-import { BusyIndicator } from '@ui5/webcomponents-react';
 import { useProjectMembers as _useProjectMembers } from '../../spaces/onboarding/hooks/useProjectMembers';
 import { MembersAvatarView } from '../ControlPlanes/List/MembersAvatarView';
 import { FadeIn } from '../Ui/FadeIn/FadeIn';
+import { BusyIndicator } from '../Ui/BusyIndicator';
 
 interface Props {
   projectName: string;

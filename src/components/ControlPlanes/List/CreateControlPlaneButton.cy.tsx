@@ -37,7 +37,7 @@ describe('CreateControlPlaneButton', () => {
   it('renders a plain button (no menu)', () => {
     mountButton();
     cy.get('[data-testid="create-control-plane-button"]').should('exist');
-    cy.get('ui5-menu').should('not.exist');
+    cy.get('[role="menu"]').should('not.exist');
   });
 
   it('calls onCreate when the button is clicked', () => {

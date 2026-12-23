@@ -179,11 +179,11 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard();
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Create').click();
 
     cy.then(() => {
       cy.wrap(createPayload).should('not.be.null');
@@ -200,15 +200,15 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     cy.get('#chargingTarget').should('not.exist');
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
     cy.get('[data-testid="display-name-input"]').typeIntoUi5Input('My Control Plane');
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Back').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Back').click();
     cy.get('[data-testid="display-name-input"]').should('have.value', 'My Control Plane');
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
     cy.get('[data-testid="display-name-summary"]').should('contain.text', 'My Control Plane');
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Create').click();
 
     cy.then(() => {
       cy.wrap(createPayload!.name).should('eq', 'my-new-mcp');
@@ -220,14 +220,14 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard();
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
     cy.get('[data-testid="static-egress-ip-checkbox"]').should('not.have.attr', 'disabled');
     cy.get('[data-testid="static-egress-ip-checkbox"]').toggleUi5Checkbox();
     cy.get('[data-testid="static-egress-ip-checkbox"]').invoke('prop', 'checked').should('equal', true);
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Create').click();
 
     cy.then(() => cy.wrap(createPayload!.staticEgressIp).should('eq', true));
   });
@@ -236,11 +236,11 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard();
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Create').click();
 
     cy.then(() => cy.wrap(createPayload!.staticEgressIp).should('eq', false));
   });
@@ -249,11 +249,11 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard();
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
     cy.get('[data-testid="static-egress-ip-checkbox"]').toggleUi5Checkbox();
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
 
     cy.contains('Static Egress IP').should('be.visible');
   });
@@ -262,10 +262,10 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard();
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
 
     cy.contains('Static Egress IP').should('not.exist');
   });
@@ -274,13 +274,13 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard();
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Next').click();
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Next').click();
+    cy.contains('button', 'Create').click();
 
-    cy.get('ui5-button').contains('Close').should('exist');
+    cy.contains('button', 'Close').should('exist');
   });
 
   // ── Landscaper feature toggle ────────────────────────────────────────────
@@ -289,8 +289,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard({}, [], false);
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
 
     cy.get('[data-testid="service-landscaper-checkbox"]').should('not.exist');
   });
@@ -299,8 +299,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard({}, [], true);
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
 
     cy.get('[data-testid="service-landscaper-checkbox"]').should('exist');
   });
@@ -310,8 +310,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
   describe('services YAML preview', () => {
     const goToServicesStep = () => {
       cy.get('#name').typeIntoUi5Input('my-new-mcp');
-      cy.get('ui5-button').contains('Next').click(); // metadata → members
-      cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+      cy.contains('button', 'Next').click(); // metadata → members
+      cy.contains('button', 'Next').click(); // members → componentSelection
     };
 
     it('shows the control-plane tab by default when no service is selected', () => {
@@ -392,8 +392,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         notInstalledKroMock,
         notInstalledMetricsOperatorMock,
       ]);
-      cy.get('ui5-button').contains('Next').click(); // metadata → members
-      cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+      cy.contains('button', 'Next').click(); // metadata → members
+      cy.contains('button', 'Next').click(); // members → componentSelection
 
       cy.get('[data-testid="summarize-yaml-content-externalSecretsOperator"]').should('exist');
     });
@@ -619,8 +619,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       ],
     );
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
     cy.get('[data-testid="static-egress-ip-checkbox"]').invoke('prop', 'checked').should('equal', true);
     cy.get('[data-testid="static-egress-ip-checkbox"]').invoke('prop', 'disabled').should('equal', true);
   });
@@ -637,7 +637,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     ]);
 
     // navigate to members step
-    cy.get('ui5-button').contains('Next').click();
+    cy.contains('button', 'Next').click();
 
     cy.contains('admin@example.com').should('exist');
     cy.contains('viewer@example.com').should('exist');
@@ -654,13 +654,13 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       notInstalledMetricsOperatorMock,
     ]);
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
     // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
-    cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Update').click();
+    cy.contains('button', 'Next').invoke('prop', 'disabled').should('be.false');
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Update').click();
 
     cy.then(() => {
       cy.wrap(updatePayload).should('not.be.null');
@@ -692,16 +692,16 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       cy.get('[data-testid="display-name-input"]').then(($el) => {
         $el[0].dispatchEvent(new CustomEvent('input', { detail: { value: displayName }, bubbles: true }));
       });
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
       if (displayName) {
         cy.get('[data-testid="display-name-summary"]').should('contain.text', displayName);
       } else {
         cy.get('[data-testid="display-name-summary"]').should('not.exist');
       }
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(updatePayload!.name).should('eq', 'existing-mcp');
@@ -751,18 +751,14 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       notInstalledMetricsOperatorMock,
     ]);
 
-    cy.get('#chargingTargetType').then(($el) => {
-      const fakeOption = document.createElement('div');
-      fakeOption.dataset.value = 'btp';
-      $el[0].dispatchEvent(new CustomEvent('change', { detail: { selectedOption: fakeOption }, bubbles: true }));
-    });
+    cy.get('#chargingTargetType').select('btp');
     cy.get('#chargingTarget').typeIntoUi5Input('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
-    cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Update').click();
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').invoke('prop', 'disabled').should('be.false');
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Update').click();
 
     cy.then(() => {
       cy.wrap(updatePayload!.chargingTargetType).should('eq', 'btp');
@@ -781,15 +777,15 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       notInstalledMetricsOperatorMock,
     ]);
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
     // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
-    cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Update').click();
+    cy.contains('button', 'Next').invoke('prop', 'disabled').should('be.false');
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Update').click();
 
-    cy.get('ui5-button').contains('Close').should('exist');
+    cy.contains('button', 'Close').should('exist');
   });
 
   it('shows an error dialog when updateMcp throws in edit mode', () => {
@@ -814,17 +810,17 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       ],
     );
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
     // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
-    cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Update').click();
+    cy.contains('button', 'Next').invoke('prop', 'disabled').should('be.false');
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Update').click();
 
     // wizard should stay on summarize step and surface the backend error
     cy.contains('Network error').should('exist');
-    cy.get('ui5-button').contains('Update').should('exist');
+    cy.contains('button', 'Update').should('exist');
   });
 
   // ── Landscaper feature toggle in edit mode ──────────────────────────────
@@ -844,8 +840,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       false,
     );
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
 
     cy.get('[data-testid="service-landscaper-checkbox"]').should('not.exist');
   });
@@ -865,8 +861,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
       false,
     );
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
 
     cy.get('[data-testid="service-landscaper-checkbox"]').should('exist').should('have.attr', 'checked');
   });
@@ -961,7 +957,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
   it('pre-fills extra-provider members from initialData in edit mode (regression: previously dropped)', () => {
     mountWizard({ isEditMode: true, initialData: existingMcpWithExtraProvider }, idpKpiMocks);
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // metadata → members
 
     cy.contains('admin@example.com').should('exist');
     cy.contains('custom').should('exist');
@@ -971,13 +967,13 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
   it('includes extraProviders in the update payload on submit (regression: previously dropped)', () => {
     mountWizard({ isEditMode: true, initialData: existingMcpWithExtraProvider }, idpKpiMocks);
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // members → componentSelection
     // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
-    cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Update').click();
+    cy.contains('button', 'Next').invoke('prop', 'disabled').should('be.false');
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Update').click();
 
     cy.then(() => {
       cy.wrap(updatePayload).should('not.be.null');
@@ -993,10 +989,10 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
     mountWizard();
 
     cy.get('#name').typeIntoUi5Input('my-new-mcp');
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // metadata → members
 
     cy.get('[data-testid="add-provider-button"]').click();
-    cy.get('ui5-dialog[open]').should('exist');
+    cy.get('dialog[open]').should('exist');
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('custom');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('https://example.com');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-1');
@@ -1004,10 +1000,10 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
 
     cy.contains('custom').should('exist');
 
-    cy.get('ui5-button').contains('Next').click(); // members → componentSelection
-    cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-    cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Next').click(); // members → componentSelection
+    cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+    cy.contains('button', 'Next').click(); // supportInfo → summarize
+    cy.contains('button', 'Create').click();
 
     cy.then(() => {
       cy.wrap(createPayload).should('not.be.null');
@@ -1020,7 +1016,7 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
   it('deleting a provider with members shows a cascade-delete confirmation and removes both on confirm', () => {
     mountWizard({ isEditMode: true, initialData: existingMcpWithExtraProvider }, idpKpiMocks);
 
-    cy.get('ui5-button').contains('Next').click(); // metadata → members
+    cy.contains('button', 'Next').click(); // metadata → members
 
     cy.contains('custom').should('exist');
     cy.contains('bob@example.com').should('exist');
@@ -1038,12 +1034,12 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
   describe('summarize step in edit mode', () => {
     const navigateToSummarize = (mocks: readonly MockedResponse[]) => {
       mountWizard({ isEditMode: true, initialData: existingMcp }, mocks);
-      cy.get('ui5-button').contains('Next').click(); // metadata → members
-      cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+      cy.contains('button', 'Next').click(); // metadata → members
+      cy.contains('button', 'Next').click(); // members → componentSelection
       // Wait for KPI queries to resolve — Next is disabled until hasPrefilledServices is true
-      cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
-      cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-      cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
+      cy.contains('button', 'Next').invoke('prop', 'disabled').should('be.false');
+      cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+      cy.contains('button', 'Next').click(); // supportInfo → summarize
     };
 
     const allNotInstalled = [
@@ -1058,8 +1054,8 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
 
     it('shows Update button instead of Create on the summarize step', () => {
       navigateToSummarize(allNotInstalled);
-      cy.get('ui5-button').contains('Update').should('exist');
-      cy.get('ui5-button').contains('Create').should('not.exist');
+      cy.contains('button', 'Update').should('exist');
+      cy.contains('button', 'Create').should('not.exist');
     });
 
     it('shows a removed provider in the providers section when it was deselected in edit mode', () => {
@@ -1084,14 +1080,14 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click(); // metadata → members
-      cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+      cy.contains('button', 'Next').click(); // metadata → members
+      cy.contains('button', 'Next').click(); // members → componentSelection
 
       // Deselect provider-btp so it becomes a removal
       cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
 
-      cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-      cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
+      cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+      cy.contains('button', 'Next').click(); // supportInfo → summarize
 
       // Removed provider should appear with its installed version
       cy.contains('provider-btp').should('exist');
@@ -1252,16 +1248,16 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click(); // metadata → members
-      cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+      cy.contains('button', 'Next').click(); // metadata → members
+      cy.contains('button', 'Next').click(); // members → componentSelection
 
       // Flux comes back pre-selected because it was reported as installed.
       cy.get('[data-testid="service-flux-checkbox"]').should('have.attr', 'checked');
       cy.get('[data-testid="service-flux-checkbox"]').toggleUi5Checkbox();
 
-      cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-      cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+      cy.contains('button', 'Next').click(); // supportInfo → summarize
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(deleteFluxPayload).should('deep.equal', {
@@ -1290,18 +1286,15 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
 
       cy.get('[data-testid="service-landscaper-checkbox"]').should('have.attr', 'checked');
-      cy.get('[data-testid="service-landscaper-version"]').openDropDownByClick();
-      cy.get('[data-testid="service-landscaper-version"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-        'v1.2.0',
-      );
+      cy.get('select[data-testid="service-landscaper-version"]').select('v1.2.0');
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(createLandscaperCalled).should('equal', false);
@@ -1328,19 +1321,19 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
 
       // Wait for all KPI queries to resolve (hasPrefilledServices = true) — Next becomes enabled,
       // which also means provider-btp has been prefilled into the services state.
-      cy.get('ui5-button').contains('Next').invoke('prop', 'disabled').should('be.false');
+      cy.contains('button', 'Next').invoke('prop', 'disabled').should('be.false');
       cy.get('[data-testid="service-crossplane-checkbox"]').invoke('prop', 'checked').should('be.true');
       cy.get('[ui5-checkbox][text="btp"]').should('exist');
       cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(updateCrossplanePayload).should('not.be.null');
@@ -1370,15 +1363,15 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
 
       cy.get('[data-testid="service-externalSecretsOperator-checkbox"]').should('not.have.attr', 'checked');
       cy.get('[data-testid="service-externalSecretsOperator-checkbox"]').toggleUi5Checkbox();
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(deleteEsoCalled).should('equal', false);
@@ -1411,16 +1404,16 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click(); // metadata → members
-      cy.get('ui5-button').contains('Next').click(); // members → componentSelection
+      cy.contains('button', 'Next').click(); // metadata → members
+      cy.contains('button', 'Next').click(); // members → componentSelection
 
       // OCM comes back pre-selected because it was reported as installed.
       cy.get('[data-testid="service-ocm-checkbox"]').should('have.attr', 'checked');
       cy.get('[data-testid="service-ocm-checkbox"]').toggleUi5Checkbox();
 
-      cy.get('ui5-button').contains('Next').click(); // componentSelection → supportInfo
-      cy.get('ui5-button').contains('Next').click(); // supportInfo → summarize
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Next').click(); // componentSelection → supportInfo
+      cy.contains('button', 'Next').click(); // supportInfo → summarize
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(deleteOcmPayload).should('deep.equal', {
@@ -1449,15 +1442,15 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
 
       cy.get('[data-testid="service-kro-checkbox"]').should('not.have.attr', 'checked');
       cy.get('[data-testid="service-kro-checkbox"]').toggleUi5Checkbox();
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(deleteKroCalled).should('equal', false);
@@ -1484,15 +1477,15 @@ describe('CreateManagedControlPlaneV2WizardContainer', () => {
         ],
       );
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
 
       // KRO comes back pre-selected because it was reported as installed.
       cy.get('[data-testid="service-kro-checkbox"]').should('have.attr', 'checked');
 
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Next').click();
-      cy.get('ui5-button').contains('Update').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Next').click();
+      cy.contains('button', 'Update').click();
 
       cy.then(() => {
         cy.wrap(createKroCalled).should('equal', false);

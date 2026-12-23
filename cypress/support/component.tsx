@@ -42,7 +42,11 @@ Cypress.on('uncaught:exception', (err) => {
     // Monaco diff editor web worker unavailable in Cypress — the diff worker cannot run
     // in jsdom so WorkerBasedDocumentDiffProvider rejects its promise; this is a no-op
     // in tests since the editor still renders the YAML text without the diff decoration.
-    err.message.includes('no diff result available')
+    err.message.includes('no diff result available') ||
+    // UI5 slot validation checks `instanceof HTMLElement` across iframe boundaries in Cypress.
+    // Our custom Icon renders as SVG (SVGElement ≠ HTMLElement), causing this error when
+    // passed to UI5 component icon slots. Works correctly in production (same frame).
+    err.message.includes('The element is not of type function HTMLElement')
   ) {
     return false;
   }

@@ -72,8 +72,7 @@ describe('McpConfigMaps', () => {
     cy.contains('cm-1').should('be.visible');
 
     // Open dropdown and pick kube-system
-    cy.get('ui5-select').click();
-    cy.contains('ui5-option', 'kube-system').click();
+    cy.get('select').select('kube-system');
 
     cy.then(() => {
       const paths = calls.map((r) => r?.path).filter(Boolean);

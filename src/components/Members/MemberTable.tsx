@@ -3,17 +3,9 @@ import '@ui5/webcomponents-icons/dist/badge';
 import '@ui5/webcomponents-icons/dist/search';
 import '@ui5/webcomponents-icons/dist/shield';
 import '@ui5/webcomponents-icons/dist/show';
-import {
-  AnalyticalTable,
-  Button,
-  FlexBox,
-  Icon,
-  Input,
-  InputDomRef,
-  MessageStrip,
-  Text,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
+import { AnalyticalTable, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { MessageStrip } from '../Ui/MessageStrip';
+import { Button } from '../Ui/Button';
 import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react/wrappers';
 import { FC, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +16,9 @@ import { Infobox } from '../Ui/Infobox/Infobox.tsx';
 import { ACCOUNT_TYPES } from './EditMembers.tsx';
 import { AccountTypeLabel, RoleBadge } from './MemberBadges.tsx';
 import styles from './MemberTable.module.css';
+import { FlexBox } from '../Ui/FlexBox';
+import { Icon } from '../Ui/Icon';
+import { Text } from '../Ui/Text';
 
 type MemberTableRow = {
   email: string;

@@ -1,5 +1,6 @@
 import '@ui5/webcomponents-icons/dist/search';
-import { Icon, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Icon } from '../Ui/Icon';
 
 import cx from 'clsx';
 import { useEffect, useRef } from 'react';

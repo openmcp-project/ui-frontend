@@ -1,25 +1,15 @@
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
-import {
-  Button,
-  CheckBox,
-  FlexBox,
-  Icon,
-  IllustratedMessage,
-  Input,
-  InputDomRef,
-  Option,
-  Select,
-  SelectDomRef,
-  Text,
-  ToggleButton,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckBox, IllustratedMessage, Input, InputDomRef, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, ToggleButton } from '../../Ui/Button';
 import { useTranslation } from 'react-i18next';
 import type { CrossplaneProvider } from '../../../spaces/mcp/hooks/useManagedServicesQuery.ts';
 import { getVersionDiff, latestAvailableVersion } from '../../../utils/componentsVersions.ts';
 import styles from './CrossplaneProviderPicker.module.css';
+import { FlexBox } from '../../Ui/FlexBox';
+import { Text } from '../../Ui/Text';
+import { Option, Select, type SelectHandle } from '../../Ui/Select';
 
 const updateHintClass = (current: string, newer: string) => {
   const diff = getVersionDiff(current, newer);
@@ -67,7 +57,7 @@ export function CrossplaneProviderPicker({
   const [showNeedsUpdateOnly, setShowNeedsUpdateOnly] = useState(false);
   const [requestedPage, setRequestedPage] = useState(1);
 
-  const selectRefsMap = useRef<Map<string, SelectDomRef | null>>(new Map());
+  const selectRefsMap = useRef<Map<string, SelectHandle | null>>(new Map());
   const prevProvidersRef = useRef<ProviderRowState[]>([]);
 
   const displayProviders = useMemo(
@@ -187,7 +177,6 @@ export function CrossplaneProviderPicker({
           placeholder={t('ComponentInstallDialog.searchProviders')}
           data-testid="provider-search"
           showClearIcon
-          icon={<Icon name="search" />}
           value={searchTerm}
           className={styles.providerSearch}
           aria-label={t('ComponentInstallDialog.searchProviders')}
@@ -247,7 +236,7 @@ export function CrossplaneProviderPicker({
                   )}
                   <div className={!provider.isSelected ? styles.versionSelectDisabled : undefined}>
                     <Select
-                      ref={(el: SelectDomRef | null) => {
+                      ref={(el: SelectHandle | null) => {
                         selectRefsMap.current.set(provider.name, el);
                       }}
                       data-cy={`provider-version-select-${provider.name}`}
@@ -258,8 +247,8 @@ export function CrossplaneProviderPicker({
                       value={provider.selectedVersion}
                       valueState={versionError ? 'Negative' : 'None'}
                       valueStateMessage={versionError ? <span>{versionError}</span> : undefined}
-                      onChange={(e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) =>
-                        onVersionChange(provider.name, e.detail.selectedOption.getAttribute('value') ?? '')
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                        onVersionChange(provider.name, e.target.value)
                       }
                     >
                       {versionOptions.map(({ version }) => (

@@ -111,19 +111,19 @@ describe('ManagedResources - Delete Resource', () => {
 
     // Open actions menu and click Delete
     cy.get('[data-testid="ActionsMenu-opener"]').first().click({ force: true });
-    cy.get('ui5-menu[open]').should('exist');
-    cy.contains('Delete').click({ force: true });
+    cy.get('[data-testid="ActionsMenu"]').should('exist');
+    cy.get('[data-action-key="delete"]').click({ force: true });
 
     // Type confirmation text and verify it was accepted
-    cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('test-subaccount');
-    cy.get('ui5-dialog[open]').find('ui5-input').should('have.prop', 'value', 'test-subaccount');
+    cy.get('dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('test-subaccount');
+    cy.get('dialog[open]').find('ui5-input').should('have.prop', 'value', 'test-subaccount');
 
     // Verify delete not called yet
     cy.wrap(null).should(() => expect(deleteCalled).to.equal(false));
 
     // Wait for delete button to become enabled, then click
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').should('not.have.attr', 'disabled');
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').click();
+    cy.get('[data-testid="confirm-delete-button"]').should('not.have.attr', 'disabled');
+    cy.get('[data-testid="confirm-delete-button"]').click();
 
     // Verify delete was called
     cy.wrap(null).should(() => expect(deleteCalled).to.equal(true));
@@ -149,30 +149,30 @@ describe('ManagedResources - Delete Resource', () => {
 
     // Open actions menu and click Delete
     cy.get('[data-testid="ActionsMenu-opener"]').first().click({ force: true });
-    cy.get('ui5-menu[open]').should('exist');
-    cy.contains('Delete').click({ force: true });
+    cy.get('[data-testid="ActionsMenu"]').should('exist');
+    cy.get('[data-action-key="delete"]').click({ force: true });
 
     // Wait for dialog open animation to complete (onOpen fires resetForm which clears state).
     // Assert the input is empty — that confirms onOpen+resetForm have run.
-    cy.get('ui5-dialog[open]').should('be.visible');
-    cy.get('ui5-dialog[open]').find('ui5-input').should('have.prop', 'value', '');
+    cy.get('dialog[open]').should('be.visible');
+    cy.get('dialog[open]').find('ui5-input').should('have.prop', 'value', '');
 
     // Expand Advanced section and enable force deletion checkbox
     cy.contains('Advanced').click();
-    cy.get('ui5-dialog[open]').find('ui5-checkbox').toggleUi5Checkbox();
-    cy.get('ui5-dialog[open]').find('ui5-checkbox').should('have.attr', 'checked');
+    cy.get('dialog[open]').find('ui5-checkbox').toggleUi5Checkbox();
+    cy.get('dialog[open]').find('ui5-checkbox').should('have.attr', 'checked');
 
     // Type confirmation text and verify it was accepted
-    cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('test-subaccount');
-    cy.get('ui5-dialog[open]').find('ui5-input').should('have.prop', 'value', 'test-subaccount');
+    cy.get('dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('test-subaccount');
+    cy.get('dialog[open]').find('ui5-input').should('have.prop', 'value', 'test-subaccount');
 
     // Verify neither delete nor patch called yet
     cy.wrap(null).should(() => expect(deleteCalled).to.equal(false));
     cy.wrap(null).should(() => expect(patchCalled).to.equal(false));
 
     // Wait for delete button to become enabled, then click
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').should('not.have.attr', 'disabled');
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').click();
+    cy.get('[data-testid="confirm-delete-button"]').should('not.have.attr', 'disabled');
+    cy.get('[data-testid="confirm-delete-button"]').click();
 
     // Verify both delete and patch were called
     cy.wrap(null).should(() => expect(deleteCalled).to.equal(true));
@@ -199,24 +199,24 @@ describe('ManagedResources - Delete Resource', () => {
 
     // Open actions menu and click Delete
     cy.get('[data-testid="ActionsMenu-opener"]').first().click({ force: true });
-    cy.get('ui5-menu[open]').should('exist');
-    cy.contains('Delete').click({ force: true });
+    cy.get('[data-testid="ActionsMenu"]').should('exist');
+    cy.get('[data-action-key="delete"]').click({ force: true });
 
     // Delete button should be disabled initially
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').should('have.attr', 'disabled');
+    cy.get('[data-testid="confirm-delete-button"]').should('have.attr', 'disabled');
 
     // Type wrong text
-    cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('wrong-text');
+    cy.get('dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('wrong-text');
 
     // Delete button should still be disabled
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').should('have.attr', 'disabled');
+    cy.get('[data-testid="confirm-delete-button"]').should('have.attr', 'disabled');
 
     // Clear input and type correct text
-    cy.get('ui5-dialog[open]').find('ui5-input').clearUi5Input();
-    cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('test-subaccount');
+    cy.get('dialog[open]').find('ui5-input').clearUi5Input();
+    cy.get('dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('test-subaccount');
 
     // Delete button should now be enabled
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').should('not.have.attr', 'disabled');
+    cy.get('[data-testid="confirm-delete-button"]').should('not.have.attr', 'disabled');
   });
 });
 
@@ -314,8 +314,8 @@ describe('ManagedResources - Edit Resource', () => {
 
     // Open actions menu and click Edit
     cy.get('[data-testid="ActionsMenu-opener"]').first().click({ force: true });
-    cy.get('ui5-menu[open]').should('exist');
-    cy.contains('Edit').click({ force: true });
+    cy.get('[data-testid="ActionsMenu"]').should('exist');
+    cy.get('[data-action-key="edit"]').click({ force: true });
 
     // Wait for YAML panel and Monaco editor to fully load (schema loader async re-renders)
     cy.get('[data-testid="yaml-close-button"]').should('be.visible');
@@ -353,8 +353,8 @@ describe('ManagedResources - Edit Resource', () => {
 
     cy.get('button[aria-label*="xpand"]').first().click({ force: true });
     cy.get('[data-testid="ActionsMenu-opener"]').first().click({ force: true });
-    cy.get('ui5-menu[open]').should('exist');
-    cy.contains('Edit').click({ force: true });
+    cy.get('[data-testid="ActionsMenu"]').should('exist');
+    cy.get('[data-action-key="edit"]').click({ force: true });
 
     cy.get('[data-testid="yaml-close-button"]').should('be.visible');
     cy.get('[data-testid="yaml-copy-button"]').should('exist');
@@ -379,8 +379,8 @@ describe('ManagedResources - Edit Resource', () => {
 
     cy.get('button[aria-label*="xpand"]').first().click({ force: true });
     cy.get('[data-testid="ActionsMenu-opener"]').first().click({ force: true });
-    cy.get('ui5-menu[open]').should('exist');
-    cy.contains('Edit').click({ force: true });
+    cy.get('[data-testid="ActionsMenu"]').should('exist');
+    cy.get('[data-action-key="edit"]').click({ force: true });
 
     cy.get('[data-testid="yaml-close-button"]').should('be.visible').click({ force: true });
     cy.get('[data-testid="yaml-close-button"]').should('not.exist');
@@ -463,8 +463,8 @@ describe('ManagedResources - Without Admin Rights', () => {
     // Open actions menu
     cy.get('[data-testid="ActionsMenu-opener"]').first().click({ force: true });
 
-    // Verify Delete action is disabled by checking the ui5-menu-item element
-    cy.get('ui5-menu-item[data-action-key="delete"]').should('have.attr', 'disabled');
+    // Verify Delete action is disabled
+    cy.get('[data-action-key="delete"]').should('have.attr', 'disabled');
   });
 });
 
@@ -532,9 +532,9 @@ describe('ManagedResources', () => {
     cy.contains('some-resource').should('be.visible');
 
     // Link with label value should be rendered (ui5-link)
-    cy.contains('ui5-link', 'my-kustomization').should('exist');
+    cy.contains('a', 'my-kustomization').should('exist');
 
     // Clicking the link should not throw and triggers navigation handler
-    cy.contains('ui5-link', 'my-kustomization').click();
+    cy.contains('a', 'my-kustomization').click();
   });
 });

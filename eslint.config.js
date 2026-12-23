@@ -174,6 +174,12 @@ const flat = typescriptEslint.config(
           paths: [
             {
               name: '@ui5/webcomponents-react',
+              importNames: ['Button', 'ToggleButton', 'ButtonDomRef', 'ButtonPropTypes'],
+              message:
+                "Use Button / ToggleButton from 'src/components/Ui/Button' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
               importNames: ['Wizard', 'WizardStep', 'WizardDomRef'],
               message:
                 'Use CustomWizard / CustomWizardStep from src/components/Ui/CustomWizard/ instead of UI5 Wizard primitives.',
@@ -182,6 +188,95 @@ const flat = typescriptEslint.config(
               name: '@ui5/webcomponents-fiori/dist/Wizard.js',
               message:
                 'Use CustomWizard / CustomWizardStep from src/components/Ui/CustomWizard/ instead of UI5 Wizard primitives.',
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['FlexBox', 'FlexBoxAlignItems', 'FlexBoxDirection', 'FlexBoxJustifyContent', 'FlexBoxWrap'],
+              message: "Use FlexBox and its enums from 'src/components/Ui/FlexBox' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Icon'],
+              message: "Use Icon from 'src/components/Ui/Icon' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Text'],
+              message: "Use Text from 'src/components/Ui/Text' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Title'],
+              message: "Use Title from 'src/components/Ui/Title' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Label'],
+              message: "Use Label from 'src/components/Ui/Label' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['BusyIndicator'],
+              message: "Use BusyIndicator from 'src/components/Ui/BusyIndicator' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Bar'],
+              message: "Use Bar from 'src/components/Ui/Bar' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['MessageStrip'],
+              message: "Use MessageStrip from 'src/components/Ui/MessageStrip' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Panel'],
+              message: "Use Panel from 'src/components/Ui/Panel' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Link'],
+              message: "Use Link from 'src/components/Ui/Link' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Toolbar', 'ToolbarSpacer', 'ToolbarButton'],
+              message: "Use Toolbar/ToolbarSpacer/ToolbarButton from 'src/components/Ui/Toolbar' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Tag'],
+              message: "Use Tag from 'src/components/Ui/Tag' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Card', 'CardHeader'],
+              message: "Use Card/CardHeader from 'src/components/Ui/Card' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Dialog'],
+              message: "Use Dialog from 'src/components/Ui/Dialog' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Menu', 'MenuItem', 'MenuSeparator'],
+              message: "Use Menu/MenuItem/MenuSeparator from 'src/components/Ui/Menu' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Popover', 'ResponsivePopover'],
+              message: "Use Popover from 'src/components/Ui/Popover' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
+              importNames: ['Select', 'Option'],
+              message: "Use Select/Option from 'src/components/Ui/Select' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents/dist/types/TitleLevel.js',
+              message: "Use TitleLevel from 'src/components/Ui/Title' instead.",
             },
           ],
         },

@@ -68,7 +68,7 @@ describe('DeleteProviderConfirmationDialog', () => {
       />,
     );
 
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Cancel').click();
+    cy.get('dialog[open]').contains('button', 'Cancel').click();
 
     cy.then(() => {
       cy.wrap(cancelled).should('eq', true);

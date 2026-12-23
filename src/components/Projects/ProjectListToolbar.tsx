@@ -1,4 +1,4 @@
-import { Toolbar, ToolbarButton } from '@ui5/webcomponents-react';
+import { Toolbar, ToolbarButton } from '../Ui/Toolbar';
 import { useState } from 'react';
 import { CreateProjectDialogContainer } from '../Dialogs/CreateProjectDialogContainer.tsx';
 

@@ -1,0 +1,80 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.4375rem 0.75rem;
+  border-radius: var(--sapPopover_BorderCornerRadius, 0.5rem);
+  border: var(--sapMessage_BorderWidth, 0.0625rem) solid;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  color: var(--sapTextColor);
+  box-sizing: border-box;
+}
+
+.designInformation {
+  background: var(--sapInformationBackground);
+  border-color: var(--sapMessage_InformationBorderColor);
+}
+
+.designPositive {
+  background: var(--sapSuccessBackground);
+  border-color: var(--sapMessage_SuccessBorderColor);
+}
+
+.designNegative {
+  background: var(--sapErrorBackground);
+  border-color: var(--sapMessage_ErrorBorderColor);
+}
+
+.designCritical {
+  background: var(--sapWarningBackground);
+  border-color: var(--sapMessage_WarningBorderColor);
+}
+
+.iconWrap {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding-top: 0.1rem;
+}
+
+.iconWrapInformation {
+  color: var(--sapInformativeElementColor);
+}
+
+.iconWrapPositive {
+  color: var(--sapPositiveElementColor);
+}
+
+.iconWrapNegative {
+  color: var(--sapNegativeElementColor);
+}
+
+.iconWrapCritical {
+  color: var(--sapCriticalElementColor);
+}
+
+.content {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.closeBtn {
+  flex: 0 0 auto;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--sapContent_IconColor);
+  display: flex;
+  align-items: center;
+}
+
+.closeBtn:hover {
+  color: var(--sapHighlightColor);
+}

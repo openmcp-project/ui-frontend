@@ -10,7 +10,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
-import { Button } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 
 import type { NodeProps } from '@xyflow/react';
 import styles from './Graph.module.css';

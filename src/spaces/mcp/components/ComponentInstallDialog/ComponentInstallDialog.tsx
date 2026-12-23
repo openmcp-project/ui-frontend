@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Bar, Button, Dialog, Option, Select, SelectDomRef, Title, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { Bar } from '../../../../components/Ui/Bar';
+import { Button } from '../../../../components/Ui/Button';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
-import { useCallback, useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';
@@ -12,6 +13,9 @@ import { getHighestVersion } from '../../../../utils/componentsVersions.ts';
 import styles from './ComponentInstallDialog.module.css';
 import { createComponentInstallSchema, ComponentInstallFormValues } from './ComponentInstallDialog.schema.ts';
 import { useTelemetry } from '../../../../lib/telemetry/telemetry.ts';
+import { Title } from '../../../../components/Ui/Title';
+import { Dialog } from '../../../../components/Ui/Dialog';
+import { Option, Select } from '../../../../components/Ui/Select';
 
 export interface UseCreateMutationResult {
   create: (variables: { namespace: string; name: string; object: unknown }) => Promise<unknown>;
@@ -100,8 +104,8 @@ export function ComponentInstallDialog({
   const version = useWatch({ control, name: 'version' });
 
   const handleVersionChange = useCallback(
-    (e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) => {
-      setValue('version', (e.detail.selectedOption as HTMLElement).getAttribute('value') ?? '', {
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      setValue('version', e.target.value, {
         shouldValidate: isSubmitted,
       });
     },
@@ -176,6 +180,7 @@ export function ComponentInstallDialog({
   return (
     <Dialog
       stretch={false}
+      style={{ maxWidth: 'min(96vw, 58rem)' }}
       headerText={
         mode === 'edit'
           ? t('ComponentInstallDialog.titleEdit', { component: componentName })

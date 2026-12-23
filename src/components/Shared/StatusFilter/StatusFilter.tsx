@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Select } from '@ui5/webcomponents-react';
+
 import StatusFilterOption, { StatusFilterOptionProps } from './StatusFilterOption';
+import { Select } from '../../Ui/Select';
 
 interface StatusFilterProps {
   column: {
@@ -29,8 +30,8 @@ const options: Pick<StatusFilterOptionProps, 'value' | 'iconName' | 'color' | 'l
 const StatusFilter: React.FC<StatusFilterProps> = ({ column }) => {
   const { t } = useTranslation();
 
-  const handleChange = (e: CustomEvent<{ selectedOption: { dataset?: { value?: string } } }>) => {
-    const value = e.detail.selectedOption.dataset?.value;
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.options[e.target.selectedIndex].dataset.value;
     column.setFilter?.(value === 'all' ? undefined : value);
   };
 

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import type React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@ui5/webcomponents-react';
+import { Button } from '../../../../components/Ui/Button';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 
 import { OpenControlPlaneIcon } from '../../../../components/Core/OpenControlPlaneIcon';

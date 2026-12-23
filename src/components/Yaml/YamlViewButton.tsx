@@ -1,4 +1,4 @@
-import { Button } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { useTranslation } from 'react-i18next';
 import { Resource } from '../../utils/removeManagedFieldsAndFilterData.ts';
 

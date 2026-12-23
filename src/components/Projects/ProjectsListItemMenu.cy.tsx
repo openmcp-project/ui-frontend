@@ -59,23 +59,23 @@ describe('ProjectsListItemMenu', () => {
       />,
     );
 
-    cy.get('ui5-button[icon="overflow"]').click();
-    cy.get('ui5-menu[open]').should('exist');
+    cy.get('button[data-icon="overflow"]').click();
+    cy.get('[role="menu"]').should('exist');
     cy.contains('Delete project').click({ force: true });
-    cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5Input('test-project');
+    cy.get('dialog[open]').find('ui5-input').typeIntoUi5Input('test-project');
     cy.then(() => cy.wrap(deleteProjectCalled).should('equal', false));
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').click();
+    cy.get('dialog[open]').find('button').contains('Delete').click();
     cy.then(() => cy.wrap(deleteProjectCalled).should('equal', true));
   });
 
   it('opens edit dialog and pre-populates project name', () => {
     mountMenu();
 
-    cy.get('ui5-button[icon="overflow"]').click();
-    cy.get('ui5-menu[open]').should('exist');
+    cy.get('button[data-icon="overflow"]').click();
+    cy.get('[role="menu"]').should('exist');
     cy.contains('Edit project').click({ force: true });
 
-    cy.get('ui5-dialog[open]').should('exist');
+    cy.get('dialog[open]').should('exist');
     cy.get('#name').should('have.attr', 'disabled');
     cy.get('#name').invoke('prop', 'value').should('eq', 'test-project');
   });
@@ -97,14 +97,14 @@ describe('ProjectsListItemMenu', () => {
       />,
     );
 
-    cy.get('ui5-button[icon="overflow"]').click();
-    cy.get('ui5-menu[open]').should('exist');
+    cy.get('button[data-icon="overflow"]').click();
+    cy.get('[role="menu"]').should('exist');
     cy.contains('Edit project').click({ force: true });
 
     // Wait for the dialog form to be fully rendered (not in loading state)
     cy.get('#displayName').should('not.have.attr', 'disabled');
     cy.get('#displayName').find('input[id*="inner"]').clear().type('Updated Display Name');
-    cy.get('ui5-button').contains('Save').click();
+    cy.contains('button', 'Save').click();
 
     cy.then(() => {
       cy.wrap(updatePayload).should('not.be.null');
@@ -139,18 +139,18 @@ describe('ProjectsListItemMenu', () => {
       />,
     );
 
-    cy.get('ui5-button[icon="overflow"]').click();
-    cy.get('ui5-menu[open]').should('exist');
+    cy.get('button[data-icon="overflow"]').click();
+    cy.get('[role="menu"]').should('exist');
     cy.contains('Edit project').click({ force: true });
 
     // CustomWizard only renders the active step; navigate to the members step first
-    cy.get('ui5-button').contains('Next').click();
+    cy.contains('button', 'Next').click();
 
     cy.get('[data-testid="add-member-button"]').click({ force: true });
     cy.get('[data-testid="member-email-input"]').typeIntoUi5Input('new-user@example.com');
     cy.get('[data-testid="add-member-submit-button"]').click({ force: true });
 
-    cy.get('ui5-button').contains('Save').click();
+    cy.contains('button', 'Save').click();
 
     cy.then(() => {
       cy.wrap(updatePayload).should('not.be.null');
