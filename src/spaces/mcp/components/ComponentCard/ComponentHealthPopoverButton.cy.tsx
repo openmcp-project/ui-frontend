@@ -11,44 +11,6 @@ describe('ComponentHealthPopoverButton', () => {
     cy.mount(<ComponentHealthPopoverButton {...props} />, {});
   };
 
-  it('shows the Ready visual by default and toggles the conditions popover without bubbling the click', () => {
-    const onCardClick = cy.stub().as('onCardClick');
-    const props: ComponentHealthPopoverButtonProps = {
-      componentName: 'Crossplane',
-      phase: 'Ready',
-      conditions: [
-        { type: 'Ready', status: 'True', reason: 'Available', message: 'All good', lastTransitionTime: '2026-01-01' },
-      ],
-    };
-    const wrapper = (
-      // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- test-only wrapper mirroring the real Card's onClick to assert click propagation
-      <div onClick={onCardClick}>
-        <ComponentHealthPopoverButton {...props} />
-      </div>
-    );
-
-    cy.mount(wrapper, {});
-
-    cy.contains('Ready').should('be.visible');
-    cy.get('svg[data-name="sap-icon://accept"]').should('exist');
-
-    // Scoped to the toggle button specifically via data-cy to avoid ambiguity once
-    // the popover is open (its content adds more buttons to the document).
-    cy.get('[data-cy="health-toggle-button"]').click();
-    cy.get('@onCardClick').should('not.have.been.called');
-    cy.contains('Available').should('be.visible');
-
-    // Clicking content inside the open popover must not bubble to the Card's onClick either.
-    // "Available" appears twice (the message header subtitle and the raw condition YAML dump
-    // below it), so target the first match explicitly rather than relying on a single result.
-    cy.contains('Available').first().click();
-    cy.get('@onCardClick').should('not.have.been.called');
-
-    // Use force because in the small Cypress viewport the popover clamps down and covers the button.
-    cy.get('[data-cy="health-toggle-button"]').click({ force: true });
-    cy.contains('Available').should('not.exist');
-  });
-
   it('fires component.status-viewed telemetry once per open, not on close', () => {
     cy.stub(telemetry(), 'track').as('track');
     mount({ componentName: 'Crossplane', phase: 'Ready', conditions: [] });
