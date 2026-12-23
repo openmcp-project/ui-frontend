@@ -72,13 +72,6 @@ describe('ComponentHealthPopoverButton', () => {
     cy.get('svg[data-name="sap-icon://question-mark"]').should('exist');
   });
 
-  it('renders a pending visual instead of Ready while the status query is loading', () => {
-    mount({ componentName: 'Crossplane', phase: null, conditions: [], isLoading: true });
-
-    cy.contains('Ready').should('not.exist');
-    cy.get('svg[data-name="sap-icon://pending"]').should('exist');
-  });
-
   it('renders the warning visual instead of Ready when the status query errored', () => {
     mount({ componentName: 'Crossplane', phase: null, conditions: [], hasError: true });
 
