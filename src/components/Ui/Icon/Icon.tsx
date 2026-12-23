@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { type CSSProperties } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 
-import { type IconData, getIconDataSync } from '@ui5/webcomponents-base/dist/asset-registries/Icons.js';
+import { type IconData, getIconData, getIconDataSync } from '@ui5/webcomponents-base/dist/asset-registries/Icons.js';
 import cx from 'clsx';
 
 import styles from './Icon.module.css';
@@ -38,10 +38,26 @@ export function Icon({
   style,
   'data-testid': dataTestId,
 }: IconProps) {
-  if (!name) return null;
-  const data = getIconDataSync(name);
-  if (!data || !('pathData' in data) || !(data as IconData).pathData) return null;
-  const iconData = data as IconData;
+  const [iconData, setIconData] = useState<IconData | null>(() => {
+    if (!name) return null;
+    const d = getIconDataSync(name);
+    return d && 'pathData' in d && (d as IconData).pathData ? (d as IconData) : null;
+  });
+
+  useEffect(() => {
+    if (!name || iconData) return;
+    let cancelled = false;
+    getIconData(name).then((d: unknown) => {
+      if (!cancelled && d && typeof d === 'object' && 'pathData' in d && (d as IconData).pathData) {
+        setIconData(d as IconData);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [name, iconData]);
+
+  if (!iconData) return null;
   const paths = Array.isArray(iconData.pathData) ? iconData.pathData : [iconData.pathData as string];
   const viewBox = iconData.viewBox ?? '0 0 512 512';
 
