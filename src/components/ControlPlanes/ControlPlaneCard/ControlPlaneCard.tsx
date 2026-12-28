@@ -7,7 +7,7 @@ import '@ui5/webcomponents-icons/dist/synchronize.js';
 import '@ui5/webcomponents-icons/dist/add.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
 import '@ui5/webcomponents-icons/dist/edit.js';
-import { Button, Card, FlexBox, Icon, Title } from '@ui5/webcomponents-react';
+import { Card, FlexBox, Icon, Title } from '@ui5/webcomponents-react';
 import ConnectButton from '../ConnectButton/ConnectButton.tsx';
 import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
 import { useContext, useState, useMemo } from 'react';
@@ -23,7 +23,7 @@ import { ControlPlaneStatusPopoverButton } from '../../ControlPlane/ControlPlane
 import { DeleteConfirmationDialog } from '../../Dialogs/DeleteConfirmationDialog.tsx';
 import { KubectlDeleteMcpDialog } from '../../Dialogs/KubectlCommandInfo/KubectlDeleteMcpDialog.tsx';
 import { YamlViewButton } from '../../Yaml/YamlViewButton.tsx';
-import { YamlSidePanelWithGraphqlLoader } from '../../Yaml/YamlSidePanelWithGraphqlLoader.tsx';
+import { YamlMultiTabSidePanel, type ServiceTabDef, type MultiTabKey } from '../../Yaml/YamlMultiTabSidePanel.tsx';
 import { useSplitter } from '../../Splitter/SplitterContext.tsx';
 import { ApiConfigContext } from '../../Shared/k8s';
 import { getControlPlaneV2Service, ServiceKey } from '../../../spaces/controlPlaneV2/helpers/controlPlaneV2Services.ts';
@@ -245,27 +245,36 @@ export const ControlPlaneCard = ({
     setIsEditV2WizardOpen(true);
   };
 
-  const openServiceYamlPanel = (serviceKey: ServiceKey) => {
-    const { yamlComponent } = getControlPlaneV2Service(serviceKey);
-    telemetry.track({ category: 'yaml', action: 'viewed', resourceType: yamlComponent });
+  const v2ServiceTabs = useMemo<ServiceTabDef[]>(
+    () =>
+      installedComponents
+        .filter((c): c is typeof c & { serviceKey: ServiceKey } => !!c.serviceKey)
+        .map((c) => ({
+          yamlComponent: getControlPlaneV2Service(c.serviceKey!).yamlComponent,
+          serviceKey: c.serviceKey!,
+          label: c.name,
+        })),
+    [installedComponents],
+  );
+
+  const openMultiTabYamlPanel = (initialTab: MultiTabKey) => {
+    telemetry.track({ category: 'yaml', action: 'viewed', resourceType: initialTab });
     openInAsideWithApiConfig(
-      <YamlSidePanelWithGraphqlLoader
-        component={yamlComponent}
+      <YamlMultiTabSidePanel
+        initialTab={initialTab}
         mcpName={name}
         mcpNamespace={namespace}
-        toolbarContent={
-          <Button
-            icon="edit"
-            design="Transparent"
-            data-testid="service-yaml-edit-button"
-            onClick={() => openEditV2Wizard(serviceKey)}
-          >
-            {t('buttons.edit')}
-          </Button>
-        }
+        resourceType="controlplanes"
+        serviceTabs={v2ServiceTabs}
+        onEditControlPlane={() => openEditV2Wizard()}
+        onEditService={openEditV2Wizard}
       />,
       apiConfig,
     );
+  };
+
+  const openServiceYamlPanel = (serviceKey: ServiceKey) => {
+    openMultiTabYamlPanel(getControlPlaneV2Service(serviceKey).yamlComponent);
   };
 
   return (
@@ -459,12 +468,22 @@ export const ControlPlaneCard = ({
                 access={controlPlane.status?.access}
               />
             )}
-            <YamlViewButton
-              variant="loader"
-              workspaceName={controlPlane.metadata.namespace}
-              resourceName={controlPlane.metadata.name}
-              resourceType={isV2 ? 'controlplanes' : 'managedcontrolplanes'}
-            />
+            {isV2 ? (
+              <YamlViewButton
+                variant="loader"
+                workspaceName={controlPlane.metadata.namespace}
+                resourceName={controlPlane.metadata.name}
+                resourceType="controlplanes"
+                onOpen={() => openMultiTabYamlPanel('controlplane')}
+              />
+            ) : (
+              <YamlViewButton
+                variant="loader"
+                workspaceName={controlPlane.metadata.namespace}
+                resourceName={controlPlane.metadata.name}
+                resourceType="managedcontrolplanes"
+              />
+            )}
             <McpMembersAvatarView roleBindings={isV2 ? v2RoleBindings : v1RoleBindings} clusterRoles={isV2} compact />
           </div>
 

@@ -21,6 +21,7 @@ vi.mock('@apollo/client/react', () => ({
 
 const validInput: McpV2Input = {
   name: 'my-mcp',
+  displayName: 'My Control Plane',
   namespace: 'test-project--ws-test',
   roleBindings: [],
   extraProviders: [],
@@ -62,6 +63,7 @@ describe('useCreateControlPlaneV2GraphQL', () => {
     const call = mutateMock.mock.calls[0][0];
     expect(call.variables.namespace).toBe('test-project--ws-test');
     expect(call.variables.object).toBeDefined();
+    expect(call.variables.object.metadata.annotations['openmcp.cloud/display-name']).toBe('My Control Plane');
     expect(created).toEqual(createdControlPlane);
     expect(reportMock).not.toHaveBeenCalled();
   });

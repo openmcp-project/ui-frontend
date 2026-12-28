@@ -1,16 +1,10 @@
 import { createContext, useState, useEffect, ReactNode, use, useCallback } from 'react';
 import * as Sentry from '@sentry/react';
 import { MeResponseSchema } from './auth.schemas';
-import {
-  STORAGE_KEY_AUTH_IDP,
-  STORAGE_KEY_AUTH_MCP,
-  STORAGE_KEY_AUTH_NAMESPACE,
-  STORAGE_KEY_AUTH_FLOW,
-  STORAGE_KEY_AUTH_VERSION,
-} from '../../../common/auth/AuthCallbackHandler.tsx';
-import { getRedirectSuffix } from '../../../common/auth/getRedirectSuffix.ts';
+import { redirectToLogin } from '../../../common/auth/redirectToLogin';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { registerRefreshFn, refreshToken } from './tokenRefresh';
+import { registerRefreshFn, refreshToken, type McpTokenRefreshResult } from './tokenRefresh';
+import { refreshToken as refreshOnboardingToken } from '../../onboarding/auth/tokenRefresh';
 
 interface AuthContextMcpType {
   isPending: boolean;
@@ -22,6 +16,15 @@ interface AuthContextMcpType {
 const AuthContextMcp = createContext<AuthContextMcpType | null>(null);
 
 const REFRESH_BUFFER_MS = 55 * 1000; // 55 seconds buffer before token expiry to trigger refresh
+
+async function isConfigurationUnauthorized(response: Response): Promise<boolean> {
+  if (response.status !== 401) return false;
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  return body?.code === 'mcp_configuration_unauthorized';
+}
 
 export function AuthProviderMcp({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -105,7 +108,7 @@ export function AuthProviderMcp({ children }: { children: ReactNode }) {
   }, [refreshAuthStatus]);
 
   const ensureFreshToken = useCallback(
-    async (force = false) => {
+    async (force = false): Promise<McpTokenRefreshResult> => {
       if (!force && (!tokenExpiry || tokenExpiry - Date.now() >= REFRESH_BUFFER_MS)) {
         return true; // Token still valid
       }
@@ -123,7 +126,12 @@ export function AuthProviderMcp({ children }: { children: ReactNode }) {
       const queryString = queryParams.toString() ? `?${queryParams.toString()}` : '';
 
       try {
-        const response = await fetch(`/api/auth/mcp/refresh${queryString}`, { method: 'POST' });
+        let response = await fetch(`/api/auth/mcp/refresh${queryString}`, { method: 'POST' });
+        if (await isConfigurationUnauthorized(response)) {
+          if (!(await refreshOnboardingToken(true))) return 'onboarding';
+          response = await fetch(`/api/auth/mcp/refresh${queryString}`, { method: 'POST' });
+          if (await isConfigurationUnauthorized(response)) return 'onboarding';
+        }
         if (response.ok) {
           await refreshAuthStatus(true);
           return true;
@@ -172,36 +180,11 @@ export function AuthProviderMcp({ children }: { children: ReactNode }) {
   }, [tokenExpiry, isAuthenticated]);
 
   const login = () => {
-    sessionStorage.setItem(STORAGE_KEY_AUTH_FLOW, 'mcp');
-
-    let additionalQuery = '';
-    if (namespace && controlPlaneName && idpName) {
-      // Pass details for custom identity provider and save them for the callback handler
-      sessionStorage.setItem(STORAGE_KEY_AUTH_NAMESPACE, namespace);
-      sessionStorage.setItem(STORAGE_KEY_AUTH_MCP, controlPlaneName);
-      sessionStorage.setItem(STORAGE_KEY_AUTH_IDP, idpName);
-
-      const queryParams = new URLSearchParams({
-        namespace: namespace,
-        mcp: controlPlaneName,
-        idp: idpName,
-      });
-      if (version) {
-        sessionStorage.setItem(STORAGE_KEY_AUTH_VERSION, version);
-        queryParams.set('version', version);
-      } else {
-        sessionStorage.removeItem(STORAGE_KEY_AUTH_VERSION);
-      }
-      additionalQuery = `&${queryParams.toString()}`;
-    } else {
-      sessionStorage.removeItem(STORAGE_KEY_AUTH_NAMESPACE);
-      sessionStorage.removeItem(STORAGE_KEY_AUTH_MCP);
-      sessionStorage.removeItem(STORAGE_KEY_AUTH_IDP);
-      sessionStorage.removeItem(STORAGE_KEY_AUTH_VERSION);
-    }
-
-    window.location.replace(
-      `/api/auth/mcp/login?redirectTo=${encodeURIComponent(getRedirectSuffix())}${additionalQuery}`,
+    redirectToLogin(
+      'mcp',
+      projectName && workspaceName && controlPlaneName && idpName
+        ? { namespace, mcp: controlPlaneName, idp: idpName, version: version ?? undefined }
+        : undefined,
     );
   };
 

@@ -1,0 +1,61 @@
+.panelWrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Same shadow DOM fix as YamlSidePanel */
+.panel::part(content) {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.tabBar {
+  flex: none;
+}
+
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.viewContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.viewActions {
+  padding: 0.25rem 0.5rem 0;
+  flex: none;
+}
+
+.viewEditor {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}

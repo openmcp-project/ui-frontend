@@ -23,6 +23,8 @@ interface SupportInfoFormProps {
   parentWorkspaceName?: string;
   useProjectMembers?: typeof _useProjectMembers;
   useGetWorkspace?: typeof _useGetWorkspace;
+  /** Called whenever the user edits any field, e.g. to sync an external preview. */
+  onAnyFieldChange?: () => void;
 }
 
 function InheritedSupportInfoHint({
@@ -111,6 +113,7 @@ export function SupportInfoForm({
   parentWorkspaceName,
   useProjectMembers,
   useGetWorkspace,
+  onAnyFieldChange,
 }: SupportInfoFormProps) {
   const { t } = useTranslation();
   const supportLandscape = watch('supportLandscape') ?? '';
@@ -121,6 +124,7 @@ export function SupportInfoForm({
   const handleLandscapeChange = (e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) => {
     const value = (e.detail.selectedOption as HTMLElement).dataset.value ?? '';
     setValue('supportLandscape', value, { shouldDirty: true, shouldValidate: true });
+    onAnyFieldChange?.();
   };
 
   const ownIsEmpty = ![supportLandscape, supportServiceIds, supportSecurityContacts, supportOpsContacts].some(
@@ -174,7 +178,10 @@ export function SupportInfoForm({
             data-testid="support-service-ids"
             placeholder={t('SupportInfo.serviceIdsPlaceholder')}
             value={supportServiceIds}
-            onChange={(next) => setValue('supportServiceIds', next, { shouldDirty: true, shouldValidate: true })}
+            onChange={(next) => {
+              setValue('supportServiceIds', next, { shouldDirty: true, shouldValidate: true });
+              onAnyFieldChange?.();
+            }}
           />
         </Field>
 
@@ -191,7 +198,10 @@ export function SupportInfoForm({
             data-testid="support-security-contacts"
             placeholder={t('SupportInfo.securityContactsPlaceholder')}
             value={supportSecurityContacts}
-            onChange={(next) => setValue('supportSecurityContacts', next, { shouldDirty: true, shouldValidate: true })}
+            onChange={(next) => {
+              setValue('supportSecurityContacts', next, { shouldDirty: true, shouldValidate: true });
+              onAnyFieldChange?.();
+            }}
           />
         </Field>
         <Field
@@ -206,7 +216,10 @@ export function SupportInfoForm({
             data-testid="support-ops-contacts"
             placeholder={t('SupportInfo.opsContactsPlaceholder')}
             value={supportOpsContacts}
-            onChange={(next) => setValue('supportOpsContacts', next, { shouldDirty: true, shouldValidate: true })}
+            onChange={(next) => {
+              setValue('supportOpsContacts', next, { shouldDirty: true, shouldValidate: true });
+              onAnyFieldChange?.();
+            }}
           />
         </Field>
       </div>

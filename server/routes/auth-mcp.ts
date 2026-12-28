@@ -3,11 +3,69 @@ import {
   AuthConfigurationError,
   AuthUpstreamError,
   ExpectedAuthError,
+  buildAuthErrorRedirectUrl,
   createMcpConfigurationFetchError,
+  getAuthorizationDeniedError,
   isExpiredSessionError,
 } from '../auth/errors.js';
+import {
+  isMcpCredentialContext,
+  sameMcpContext,
+  type McpContext,
+  type OidcConfiguration,
+} from '../auth/credential-context.js';
+import type { EncryptedSessionData } from '../encrypted-session.js';
 
-const stateSessionKey = 'oauthStateMCP';
+function normalizeMcpContext(query: Record<string, unknown>): McpContext {
+  const { namespace, mcp: mcpName, idp: idpName, version } = query;
+  if (idpName === undefined || idpName === '') return { kind: 'system' };
+  if (
+    typeof idpName !== 'string' ||
+    typeof namespace !== 'string' ||
+    !namespace ||
+    typeof mcpName !== 'string' ||
+    !mcpName ||
+    (version !== undefined && version !== 'v1' && version !== 'v2')
+  ) {
+    throw new ExpectedAuthError('Invalid MCP identity-provider context.', {
+      code: 'invalid_mcp_context',
+      statusCode: 400,
+      publicMessage: 'Invalid MCP identity-provider context.',
+    });
+  }
+  return { kind: 'custom', namespace, mcpName, idpName, version: version === 'v2' ? 'v2' : 'v1' };
+}
+
+function sameScopes(left: string, right: string): boolean {
+  const leftSet = new Set(left.split(' ').filter(Boolean));
+  const rightSet = new Set(right.split(' ').filter(Boolean));
+  return leftSet.size === rightSet.size && [...leftSet].every((scope) => rightSet.has(scope));
+}
+
+function clearMcpCredentials(session: EncryptedSessionData) {
+  for (const key of [
+    'mcp_accessToken',
+    'mcp_refreshToken',
+    'mcp_tokenExpiresAt',
+    'mcp_credentialContext',
+    'mcp_namespace',
+    'mcp_name',
+    'mcp_idp',
+    'headlamp_kubeconfig',
+    'headlamp_kubeconfigTemplate',
+  ]) {
+    session.delete(key);
+  }
+}
+
+function reauthenticationRequired(reason?: string): ExpectedAuthError {
+  return new ExpectedAuthError('The MCP credential context is no longer valid.', {
+    code: 'mcp_reauthentication_required',
+    statusCode: 401,
+    publicMessage: 'MCP authentication required.',
+    ...(reason && { context: { reason } }),
+  });
+}
 
 // @ts-ignore
 async function authPlugin(fastify) {
@@ -21,12 +79,6 @@ async function authPlugin(fastify) {
   const mcpIssuerConfiguration = await fastify.discoverIssuerConfiguration(OIDC_ISSUER);
   fastify.decorate('mcpIssuerConfiguration', mcpIssuerConfiguration);
 
-  /*
-   * Helper function to determine if the request is for the system IdP (in contrast to a custom IdP).
-   * An undefined idpName indicates a system IdP request.
-   */
-  const isSystemIdpRequest = (idpName: string | undefined) => !idpName;
-
   /**
    * Helper function to fetch custom IdP configuration via internal proxy.
    */
@@ -34,8 +86,8 @@ async function authPlugin(fastify) {
   const fetchCustomIdpConfig = async (req, namespace, mcpName, idpName, version) => {
     const isV2 = version === 'v2';
     const url = isV2
-      ? `/api/onboarding/apis/core.open-control-plane.io/v2alpha1/namespaces/${namespace}/controlplanes/${mcpName}`
-      : `/api/onboarding/apis/core.openmcp.cloud/v1alpha1/namespaces/${namespace}/managedcontrolplanes/${mcpName}`;
+      ? `/api/onboarding/apis/core.open-control-plane.io/v2alpha1/namespaces/${encodeURIComponent(namespace)}/controlplanes/${encodeURIComponent(mcpName)}`
+      : `/api/onboarding/apis/core.openmcp.cloud/v1alpha1/namespaces/${encodeURIComponent(namespace)}/managedcontrolplanes/${encodeURIComponent(mcpName)}`;
 
     let proxyResponse;
     try {
@@ -43,7 +95,8 @@ async function authPlugin(fastify) {
         method: 'GET',
         url,
         headers: {
-          ...req.headers, // passing the original headers (cookies), so the proxy can read the session
+          ...(req.headers.cookie && { cookie: req.headers.cookie }),
+          accept: 'application/json',
           'x-use-crate': 'true',
         },
       });
@@ -99,7 +152,7 @@ async function authPlugin(fastify) {
     }
 
     // @ts-ignore
-    const idpConfig = mcpDetails.spec.authentication.identityProviders?.find((config) => config.name === idpName);
+    const idpConfig = mcpDetails.spec?.authentication?.identityProviders?.find((config) => config.name === idpName);
     if (!idpConfig) {
       throw new ExpectedAuthError(`Identity provider '${idpName}' was not found in MCP configuration.`, {
         code: 'identity_provider_not_found',
@@ -127,9 +180,9 @@ async function authPlugin(fastify) {
    * Resolves the IdP configuration (system IdP or a custom IdP).
    */
   // @ts-ignore
-  const resolveIdpConfig = async (req, { namespace, mcpName, idpName, version }) => {
-    const isCustomIdp = !isSystemIdpRequest(idpName);
-    if (isCustomIdp) {
+  const resolveIdpConfig = async (req, context: McpContext): Promise<OidcConfiguration> => {
+    if (context.kind === 'custom') {
+      const { namespace, mcpName, idpName, version } = context;
       const customIdpConfig = await fetchCustomIdpConfig(req, namespace, mcpName, idpName, version);
 
       // Merge default scopes with any extra scopes from custom IdP config
@@ -137,16 +190,20 @@ async function authPlugin(fastify) {
       const mergedScopes = Array.from(new Set([...defaultScopes, ...customIdpConfig.extraScopes]));
 
       return {
+        ...customIdpConfig.issuerConfiguration,
         clientId: customIdpConfig.clientId,
-        issuerConfiguration: customIdpConfig.issuerConfiguration,
+        redirectUri: OIDC_REDIRECT_URI,
         scopes: mergedScopes.join(' '),
+        mcpContext: context,
       };
     } else {
       // Return config of system identity provider
       return {
+        ...mcpIssuerConfiguration,
         clientId: OIDC_CLIENT_ID_MCP,
-        issuerConfiguration: mcpIssuerConfiguration,
+        redirectUri: OIDC_REDIRECT_URI,
         scopes: OIDC_SCOPES,
+        mcpContext: context,
       };
     }
   };
@@ -163,90 +220,51 @@ async function authPlugin(fastify) {
 
   // @ts-ignore
   fastify.get('/auth/mcp/login', { config: authRateLimit }, async function (req, reply) {
-    const { namespace, mcp: mcpName, idp: idpName, version } = req.query;
-
-    const { clientId, issuerConfiguration, scopes } = await resolveIdpConfig(req, {
-      namespace,
-      mcpName,
-      idpName,
-      version,
-    });
-
-    const redirectUri = await fastify.prepareOidcLoginRedirect(
-      req,
-      {
-        clientId: clientId,
-        redirectUri: OIDC_REDIRECT_URI,
-        scopes,
-      },
-      issuerConfiguration.authorizationEndpoint,
-      stateSessionKey,
-    );
-
+    const credentialContext = await resolveIdpConfig(req, normalizeMcpContext(req.query));
+    const redirectUri = await fastify.prepareOidcLoginRedirect(req, credentialContext, 'mcp');
     return reply.redirect(redirectUri);
   });
 
   // @ts-ignore
   fastify.get('/auth/mcp/callback', { config: authRateLimit }, async function (req, reply) {
-    const { namespace, mcp: mcpName, idp: idpName, version } = req.query;
-
-    const { clientId, issuerConfiguration } = await resolveIdpConfig(req, { namespace, mcpName, idpName, version });
-
-    const callbackResult = await fastify.handleOidcCallback(
-      req,
-      {
-        clientId: clientId,
-        redirectUri: OIDC_REDIRECT_URI,
-      },
-      issuerConfiguration.tokenEndpoint,
-      stateSessionKey,
-    );
-
-    // Regenerate session ID and encryption key to prevent session fixation (CWE-384)
-    await req.encryptedSession.regenerate();
-
-    await req.encryptedSession.set('mcp_accessToken', callbackResult.accessToken);
-    await req.encryptedSession.set('mcp_refreshToken', callbackResult.refreshToken);
-
-    // Ensure session keys are deleted if values are undefined (system IdP flow).
-    // This prevents stale custom IdP values from remaining in the session.
-    const updateSessionKey = async (key: string, value: string | undefined) => {
-      if (value) {
-        await req.encryptedSession.set(key, value);
-      } else {
-        await req.encryptedSession.delete(key);
+    let callbackResult;
+    try {
+      callbackResult = await fastify.handleOidcCallback(req, 'mcp');
+    } catch (error) {
+      const deniedError = getAuthorizationDeniedError(error);
+      if (deniedError && error instanceof ExpectedAuthError) {
+        req.log.info({ code: error.code, ...error.context }, error.message);
+        return reply.redirect(buildAuthErrorRedirectUrl(POST_LOGIN_REDIRECT, deniedError));
       }
-    };
-    await updateSessionKey('mcp_namespace', namespace);
-    await updateSessionKey('mcp_name', mcpName);
-    await updateSessionKey('mcp_idp', idpName);
-
-    if (callbackResult.expiresAt) {
-      await req.encryptedSession.set('mcp_tokenExpiresAt', callbackResult.expiresAt);
-    } else {
-      await req.encryptedSession.delete('mcp_tokenExpiresAt');
+      throw error;
     }
+
+    // Publish only while the session that consumed this transaction is still active.
+    await req.encryptedSession.mutate(
+      (session: EncryptedSessionData) => {
+        clearMcpCredentials(session);
+        session.set('mcp_credentialContext', callbackResult.credentialContext);
+        session.set('mcp_accessToken', callbackResult.accessToken);
+        if (callbackResult.refreshToken) session.set('mcp_refreshToken', callbackResult.refreshToken);
+        if (callbackResult.expiresAt) session.set('mcp_tokenExpiresAt', callbackResult.expiresAt);
+      },
+      { regenerate: true },
+    );
 
     return reply.redirect(POST_LOGIN_REDIRECT + callbackResult.postLoginRedirectRoute);
   });
 
   // @ts-expect-error - Fastify plugin route handler typing needs refinement
   fastify.get('/auth/mcp/me', { config: authRateLimit }, async function (req, reply) {
-    const { namespace, mcp, idp } = req.query;
-
+    const context = normalizeMcpContext(req.query);
+    const credentialContext = req.encryptedSession.get('mcp_credentialContext');
     const sessionAccessToken = req.encryptedSession.get('mcp_accessToken');
     const tokenExpiresAt = req.encryptedSession.get('mcp_tokenExpiresAt');
-    const sessionNamespace = req.encryptedSession.get('mcp_namespace');
-    const sessionMcp = req.encryptedSession.get('mcp_name');
-    const sessionIdp = req.encryptedSession.get('mcp_idp');
-
-    const isSystemIdp = isSystemIdpRequest(idp);
-    const isAuthenticated = isSystemIdp
-      ? // For system IdP, we do not compare namespace and mcp because the access token is valid for all MCPs in the cluster
-        !sessionNamespace && !sessionMcp && !sessionIdp && Boolean(sessionAccessToken)
-      : sessionNamespace === namespace && sessionMcp === mcp && sessionIdp === idp && Boolean(sessionAccessToken);
-
-    return reply.send({ isAuthenticated, tokenExpiresAt: tokenExpiresAt ?? null });
+    const isAuthenticated =
+      isMcpCredentialContext(credentialContext) &&
+      sameMcpContext(credentialContext.mcpContext, context) &&
+      Boolean(sessionAccessToken);
+    return reply.send({ isAuthenticated, tokenExpiresAt: isAuthenticated ? (tokenExpiresAt ?? null) : null });
   });
 
   fastify.post(
@@ -254,62 +272,79 @@ async function authPlugin(fastify) {
     { onRequest: fastify.validateCsrfOrigin, config: authRateLimit },
     // @ts-expect-error - Fastify plugin route handler typing needs refinement
     async function (req, reply) {
-      const { namespace, mcp, idp, version } = req.query;
-
-      const refreshToken = req.encryptedSession.get('mcp_refreshToken');
-      if (!refreshToken) {
-        await req.encryptedSession.clear();
-        return reply.unauthorized('Session expired without token refresh capability.');
+      const requestedContext = normalizeMcpContext(req.query);
+      const { credentialContext, refreshToken, accessToken } = await req.encryptedSession.mutate(
+        (session: EncryptedSessionData) => ({
+          credentialContext: session.get('mcp_credentialContext'),
+          refreshToken: session.get('mcp_refreshToken'),
+          accessToken: session.get('mcp_accessToken'),
+        }),
+      );
+      const isCurrentCredential = (session: EncryptedSessionData) =>
+        session.get('mcp_refreshToken') === refreshToken &&
+        session.get('mcp_accessToken') === accessToken &&
+        JSON.stringify(session.get('mcp_credentialContext')) === JSON.stringify(credentialContext);
+      const invalidateCredential = async (reason: string) => {
+        await req.encryptedSession.mutate((session: EncryptedSessionData) => {
+          if (isCurrentCredential(session)) clearMcpCredentials(session);
+        });
+        throw reauthenticationRequired(reason);
+      };
+      if (!refreshToken || !isMcpCredentialContext(credentialContext)) {
+        return invalidateCredential('missing_credential_binding');
+      }
+      if (!sameMcpContext(credentialContext.mcpContext, requestedContext)) {
+        throw reauthenticationRequired();
       }
 
-      const isSystemIdp = isSystemIdpRequest(idp);
-      if (!isSystemIdp && (!namespace || !mcp)) {
-        return reply.badRequest('Missing required query parameters for custom IdP');
+      // Recheck revocation and metadata, but never send an old credential to a new destination.
+      let current: OidcConfiguration;
+      try {
+        current = await resolveIdpConfig(req, credentialContext.mcpContext);
+      } catch (error) {
+        // The configuration proxy's 401 belongs to onboarding, so retain the MCP credential for a retry.
+        if (
+          error instanceof AuthConfigurationError ||
+          (error instanceof ExpectedAuthError && [403, 404].includes(error.statusCode))
+        ) {
+          return invalidateCredential(error.code);
+        }
+        throw error;
       }
-
-      req.log.info({ namespace, mcp, idp }, 'Attempting MCP token refresh');
-
-      const { clientId, issuerConfiguration, scopes } = await resolveIdpConfig(req, {
-        namespace,
-        mcpName: mcp,
-        idpName: idp,
-        version,
-      });
+      if (
+        current.issuer !== credentialContext.issuer ||
+        current.clientId !== credentialContext.clientId ||
+        current.authorizationEndpoint !== credentialContext.authorizationEndpoint ||
+        current.tokenEndpoint !== credentialContext.tokenEndpoint ||
+        !sameScopes(current.scopes, credentialContext.scopes)
+      ) {
+        return invalidateCredential('provider_configuration_changed');
+      }
 
       let refreshedTokenData;
       try {
-        refreshedTokenData = await fastify.refreshAuthTokens(
-          refreshToken,
-          {
-            clientId,
-            scopes,
-          },
-          issuerConfiguration.tokenEndpoint,
-        );
+        refreshedTokenData = await fastify.refreshAuthTokens(refreshToken, credentialContext);
       } catch (error) {
         if (isExpiredSessionError(error)) {
-          await req.encryptedSession.clear();
+          return invalidateCredential('session_expired');
         }
         throw error;
       }
 
-      req.log.info('Token refresh successful; updating the session.');
+      await req.encryptedSession.mutate((session: EncryptedSessionData) => {
+        if (!isCurrentCredential(session)) throw reauthenticationRequired('credential_replaced');
+        session.set('mcp_accessToken', refreshedTokenData.accessToken);
+        if (refreshedTokenData.refreshToken) session.set('mcp_refreshToken', refreshedTokenData.refreshToken);
+        // Retain the template; the proxy fills it with the current access token.
+        session.delete('headlamp_kubeconfig');
+        if (refreshedTokenData.expiresIn) {
+          session.set('mcp_tokenExpiresAt', Date.now() + refreshedTokenData.expiresIn * 1000);
+        } else {
+          session.delete('mcp_tokenExpiresAt');
+        }
+      });
 
-      await req.encryptedSession.set('mcp_accessToken', refreshedTokenData.accessToken);
-      if (refreshedTokenData.refreshToken) {
-        await req.encryptedSession.set('mcp_refreshToken', refreshedTokenData.refreshToken);
-      } else {
-        await req.encryptedSession.delete('mcp_refreshToken');
-      }
-      if (refreshedTokenData.expiresIn) {
-        const newExpiresAt = Date.now() + refreshedTokenData.expiresIn * 1000;
-        await req.encryptedSession.set('mcp_tokenExpiresAt', newExpiresAt);
-      } else {
-        await req.encryptedSession.delete('mcp_tokenExpiresAt');
-      }
-
-      req.log.info('Token refresh successful and session updated; continuing with the HTTP request.');
-
+      req.log.info('MCP token refresh successful and session updated.');
       return reply.send({ success: true });
     },
   );

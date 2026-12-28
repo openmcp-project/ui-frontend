@@ -13,6 +13,29 @@ const mcpIdpHeader = 'X-mcp-idp';
 const jqHeader = 'X-jq';
 const contentTypeHeader = 'Content-Type';
 
+async function refreshApiSession(isMcpRequest: boolean, force = false): Promise<'onboarding' | 'mcp' | null> {
+  if (!(await refreshOnboardingToken(force))) return 'onboarding';
+  if (!isMcpRequest) return null;
+  const result = await refreshMcpToken(force);
+  return result === true ? null : result === 'onboarding' ? 'onboarding' : 'mcp';
+}
+
+function sessionExpired(flow: 'onboarding' | 'mcp', config: ApiConfig): never {
+  const mcp = config.mcpConfig;
+  redirectToLogin(
+    flow,
+    mcp?.idp
+      ? {
+          namespace: `project-${mcp.projectName}--ws-${mcp.workspaceName}`,
+          mcp: mcp.controlPlaneName,
+          idp: mcp.idp,
+          version: mcp.isV2 ? 'v2' : undefined,
+        }
+      : undefined,
+  );
+  throw new APIError('Session expired', 401);
+}
+
 /**
  * Attempts to parse the response body as JSON. If parsing fails, returns the raw text.
  *
@@ -51,11 +74,8 @@ export const fetchApiServer = async (
   contentType?: string,
 ): Promise<Response> => {
   const isMcpRequest = config.mcpConfig !== undefined;
-  const hasValidSession = isMcpRequest ? await refreshMcpToken() : await refreshOnboardingToken();
-  if (!hasValidSession) {
-    redirectToLogin(isMcpRequest ? 'mcp' : 'onboarding');
-    throw new APIError('Session expired', 401);
-  }
+  const requiredLogin = await refreshApiSession(isMcpRequest);
+  if (requiredLogin) sessionExpired(requiredLogin, config);
 
   // The default headers used for the fetch request.
   // The Authorization header is required for both the Crate API and the MCP API and the correct token is passed in the config object that is consumed outside this function from the context that has handled the OIDC flow to get a token.
@@ -97,19 +117,16 @@ export const fetchApiServer = async (
   // skew, backgrounded tab, revoked session). Force a refresh and retry once
   // before giving up and redirecting to sign-in.
   if (res.status === 401) {
-    const refreshed = isMcpRequest ? await refreshMcpToken(true) : await refreshOnboardingToken(true);
-    if (refreshed) {
-      res = await fetch(`/api/onboarding${path}`, {
-        headers,
-        method: httpMethod,
-        body,
-      });
-    }
+    const requiredLogin = await refreshApiSession(isMcpRequest, true);
+    if (requiredLogin) sessionExpired(requiredLogin, config);
+    res = await fetch(`/api/onboarding${path}`, {
+      headers,
+      method: httpMethod,
+      body,
+    });
 
     if (res.status === 401) {
-      redirectToLogin(isMcpRequest ? 'mcp' : 'onboarding');
-      const error = new APIError('Session expired', 401);
-      throw error;
+      sessionExpired(isMcpRequest ? 'mcp' : 'onboarding', config);
     }
   }
 
