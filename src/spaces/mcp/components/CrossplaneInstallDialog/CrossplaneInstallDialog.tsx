@@ -8,6 +8,7 @@ import { stringify } from 'yaml';
 import { CrossplaneProviderPicker } from '../../../../components/Shared/CrossplaneProviderPicker/CrossplaneProviderPicker.tsx';
 import { YamlBlock } from '../../../../components/Yaml/YamlBlock.tsx';
 import { useToast } from '../../../../context/ToastContext.tsx';
+import { useTelemetry } from '../../../../lib/telemetry/telemetry.ts';
 import { useCreateCrossplane as _useCreateCrossplane } from '../../hooks/useCreateCrossplane.ts';
 import { useManagedServicesQuery as _useManagedServicesQuery } from '../../hooks/useManagedServicesQuery.ts';
 import { useUpdateCrossplane as _useUpdateCrossplane } from '../../hooks/useUpdateCrossplane.ts';
@@ -43,6 +44,7 @@ export function CrossplaneInstallDialog({
 }: CrossplaneInstallDialogProps) {
   const { t } = useTranslation();
   const toast = useToast();
+  const telemetry = useTelemetry();
   const { services, crossplaneProviders, isLoading: isServicesLoading } = useManagedServicesQuery();
   const { create, loading: createLoading } = useCreateCrossplane();
   const { update, loading: updateLoading } = useUpdateCrossplane();
@@ -185,7 +187,11 @@ export function CrossplaneInstallDialog({
         );
         onSuccess?.(mode);
         handleClose();
-      } catch {
+      } catch (error) {
+        telemetry.report(error, {
+          message: `Failed to ${mode === 'edit' ? 'update' : 'install'} Crossplane`,
+          context: { mcpName, mcpNamespace, mode },
+        });
         toast.show(
           mode === 'edit'
             ? t('ComponentInstallDialog.errorMessageEdit', { component: 'Crossplane' })
@@ -201,6 +207,7 @@ export function CrossplaneInstallDialog({
       mcpNamespace,
       t,
       toast,
+      telemetry,
       onSuccess,
       handleClose,
       crossplaneApiVersion,
