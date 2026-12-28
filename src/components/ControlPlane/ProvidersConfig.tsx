@@ -3,12 +3,10 @@ import {
   AnalyticalTable,
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
-  Button,
-  Panel,
-  Title,
-  Toolbar,
-  ToolbarSpacer,
 } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarSpacer } from '../Ui/Toolbar';
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/sys-enter-2';
 import '@ui5/webcomponents-icons/dist/sys-cancel-2';
 import { useProvidersConfigResource } from '../../lib/api/useApiResource';
@@ -27,6 +25,7 @@ import { ErrorDialog, ErrorDialogHandle } from '../Shared/ErrorMessageBox.tsx';
 
 import { ApiConfigContext } from '../Shared/k8s';
 import { useHasMcpAdminRights } from '../../spaces/mcp/auth/useHasMcpAdminRights.ts';
+import { Title } from '../Ui/Title';
 
 type Rows = {
   parent: string;

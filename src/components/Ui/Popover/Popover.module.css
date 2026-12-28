@@ -1,0 +1,46 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.popover {
+  position: fixed;
+  z-index: 1000;
+  background: var(--sapList_Background);
+  border: 1px solid var(--sapList_BorderColor);
+  border-radius: var(--sapElement_BorderCornerRadius, 0.5rem);
+  box-shadow: var(--sapContent_Shadow2);
+  min-width: 15rem;
+  max-width: min(90vw, 40rem);
+  max-height: min(80vh, 30rem);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--sapTextColor);
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+}
+
+.header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  font-family: var(--sapFontHeaderFamily);
+  font-size: var(--sapFontSize);
+  font-weight: 600;
+  color: var(--sapGroup_TitleTextColor);
+}
+
+.body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 0.75rem 1rem;
+}
+
+.footer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--sapGroup_ContentBorderColor);
+}

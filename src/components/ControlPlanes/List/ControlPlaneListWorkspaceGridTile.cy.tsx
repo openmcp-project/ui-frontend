@@ -220,10 +220,10 @@ describe('ControlPlaneListWorkspaceGridTile', () => {
     });
 
     cy.get("[data-testid='ControlPlanesListMenu-opener']").click();
-    cy.contains('Delete workspace').click({ force: true });
-    cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5Input('workspaceName');
+    cy.get('[data-action="deleteWorkspace"]').click({ force: true });
+    cy.get('dialog[open]').find('ui5-input').typeIntoUi5Input('workspaceName');
     cy.then(() => cy.wrap(deleteWorkspaceCalled).should('equal', false));
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').click();
+    cy.get('dialog[open]').find('button').contains('Delete').click();
     cy.then(() => cy.wrap(deleteWorkspaceCalled).should('equal', true));
   });
 
@@ -244,7 +244,7 @@ describe('ControlPlaneListWorkspaceGridTile', () => {
     });
 
     cy.get('ui5-illustrated-message').should('have.prop', 'titleText', 'No Control Planes found');
-    cy.get('ui5-illustrated-message').parent().find('ui5-button[icon="add"]').should('not.exist');
+    cy.get('ui5-illustrated-message').parent().find('button[data-icon="add"]').should('not.exist');
     cy.get('ui5-illustrated-message').parent().contains('Help').should('exist');
     cy.get('[data-testid="create-control-plane-button"]').should('exist');
   });
@@ -402,7 +402,7 @@ describe('ControlPlaneListWorkspaceGridTile — access control', () => {
     mountAccessTile({ useAuthOnboardingHook: nonMemberUser });
 
     cy.get('[id^="forbidden-btn"]').click();
-    cy.get('ui5-popover[open]').should('exist');
+    cy.get('[data-testid="forbidden-popover"]').should('exist');
   });
 
   it('does not fire GetMCPsList for non-members even when expanded', () => {
@@ -446,7 +446,7 @@ describe('ControlPlaneListWorkspaceGridTile — access control', () => {
     cy.get('ui5-avatar-group').should('not.exist');
   });
 
-  it('shows member avatars when workspace is expanded', () => {
+  it('shows member avatars in the info popover when expanded', () => {
     cy.mount(
       <MockedProvider mocks={[]}>
         <MemoryRouter>
@@ -469,6 +469,7 @@ describe('ControlPlaneListWorkspaceGridTile — access control', () => {
       </MockedProvider>,
     );
 
+    cy.get('button[data-icon="information"]').click();
     cy.get('ui5-avatar-group').should('exist');
   });
 });

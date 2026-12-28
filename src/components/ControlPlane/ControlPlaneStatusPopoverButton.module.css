@@ -1,7 +1,3 @@
-.popover::part(content) {
-  padding: 0;
-}
-
 .content {
   width: 26rem;
   max-width: 100%;
@@ -221,6 +217,6 @@
 
 .footer {
   width: 100%;
-  padding: 0.25rem 0;
+  padding: 0.5rem 1rem;
   gap: 0.5rem;
 }

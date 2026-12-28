@@ -82,12 +82,9 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="component-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="component-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v2.17.0',
-    );
+    cy.get('select[data-cy="component-version-select"]').select('v2.17.0');
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -121,7 +118,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.then(() => cy.wrap(createPayload).should('be.null'));
     cy.wrap(onClose).should('not.have.been.called');
@@ -142,7 +139,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="component-version-select"]').should('contain.text', 'v2.18.2');
+    cy.get('select[data-cy="component-version-select"]').should('have.value', 'v2.18.2');
   });
 
   it('updates a component with pre-loaded initial version', () => {
@@ -164,7 +161,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({
@@ -198,7 +195,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="component-version-select"]').should('contain.text', 'v2.17.0');
+    cy.get('select[data-cy="component-version-select"]').should('have.value', 'v2.17.0');
   });
 
   it('shows an error toast and keeps the dialog open when the create mutation fails', () => {
@@ -224,12 +221,9 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="component-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="component-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v2.17.0',
-    );
+    cy.get('select[data-cy="component-version-select"]').select('v2.17.0');
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.contains('Failed to install Flux. Check your connection and try again, or contact your administrator.').should(
       'be.visible',
@@ -262,7 +256,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.contains('Failed to update Flux. Check your connection and try again, or contact your administrator.').should(
       'be.visible',
@@ -287,7 +281,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.contains('button', 'Cancel').click();
 
     cy.wrap(onClose).should('have.been.called');
     cy.then(() => cy.wrap(createPayload).should('be.null'));
@@ -312,12 +306,9 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('[ui5-select][data-cy="component-version-select"]').openDropDownByClick();
-    cy.get('[ui5-select][data-cy="component-version-select"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>(
-      'v2.18.2',
-    );
+    cy.get('select[data-cy="component-version-select"]').select('v2.18.2');
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.contains('button', 'Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({

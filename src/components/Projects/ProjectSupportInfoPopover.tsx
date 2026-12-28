@@ -1,13 +1,18 @@
 import '@ui5/webcomponents-icons/dist/edit';
 import '@ui5/webcomponents-icons/dist/headset';
 import '@ui5/webcomponents-icons/dist/world';
-import { Bar, Button, MessageStrip, ResponsivePopover, Tag } from '@ui5/webcomponents-react';
+
+import { Bar } from '../Ui/Bar';
+import { MessageStrip } from '../Ui/MessageStrip';
+import { Tag } from '../Ui/Tag';
+import { Button } from '../Ui/Button';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import { useTranslation } from 'react-i18next';
 import { purposeColorScheme, purposeLabel, SupportInfo, SupportInfoSource } from '../../lib/supportInfo.ts';
 import { SupportInfoListField, SupportInfoSectionHeader } from '../Shared/SupportInfoSection.tsx';
 import { InheritedFromText } from '../Shared/InheritedFromText.tsx';
 import styles from './ProjectSupportInfoPopover.module.css';
+import { ResponsivePopover } from '../Ui/Popover';
 
 interface ProjectSupportInfoPopoverProps extends SupportInfo {
   opener: string;

@@ -20,8 +20,8 @@ describe('McpSupportInfoTag', () => {
   it('renders the "add" hover tag when no landscape and no inherited source', () => {
     mountTag({ info: {} });
 
-    cy.get('ui5-icon[name="question-mark"]').should('exist');
-    cy.get('[data-testid="mcp-support-info-tag"]').should('not.exist');
+    cy.get('svg[data-name="question-mark"]').should('exist');
+    cy.get('[data-testid="mcp-support-info-tag"]').should('exist');
   });
 
   it('opens the support-info popover with an Edit action when clicked', () => {
@@ -42,7 +42,7 @@ describe('McpSupportInfoTag', () => {
     cy.get('[data-testid="mcp-support-info-tag"]')
       .invoke('attr', 'title')
       .should('match', /parent-ws/);
-    cy.get('ui5-icon[name="sys-help"]').should('not.exist');
+    cy.get('svg[data-name="sys-help"]').should('not.exist');
     cy.get('[data-testid="mcp-support-info-tag"]').click();
     cy.get('[data-testid="support-info-inherited-from"]').should('contain', 'parent-ws');
     cy.get('[data-testid="support-info-edit-button"]').should('contain', 'Override');

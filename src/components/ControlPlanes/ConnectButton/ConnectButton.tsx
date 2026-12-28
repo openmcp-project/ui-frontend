@@ -1,4 +1,4 @@
-import { Button, Menu, MenuItem, MenuSeparator } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate as _useNavigate } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { buildConnectOptions, type ConnectOption } from './buildConnectOptions.t
 import { GET_KUBECONFIG_QUERY, decodeKubeconfigYaml } from '../../../spaces/onboarding/hooks/useKubeconfigQuery.ts';
 import { useTelemetry as _useTelemetry } from '../../../lib/telemetry/telemetry.ts';
 import { useToast } from '../../../context/ToastContext.tsx';
+import { Menu, MenuItem, MenuSeparator } from '../../Ui/Menu';
 
 interface ConnectButtonProps {
   projectName: string;
@@ -72,7 +73,7 @@ export default function ConnectButton({
     });
   };
 
-  const handleMenuAction = (event: CustomEvent) => {
+  const handleMenuAction = (event: { detail: { item: HTMLElement } }) => {
     const { target } = event.detail.item.dataset;
     if (!target) return;
     const selected = connectionTargets.find((option) => option.url === target);

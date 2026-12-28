@@ -1,5 +1,5 @@
 import '@ui5/webcomponents-icons/dist/information';
-import { Button } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate as _useNavigate } from 'react-router-dom';

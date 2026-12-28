@@ -1,19 +1,13 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import styles from './ImportMembersDialog.module.css';
 import {
-  Button,
-  Dialog,
-  FlexBox,
-  Label,
-  Option,
-  Select,
   AnalyticalTable,
-  Icon,
   AnalyticalTablePropTypes,
   SegmentedButton,
   SegmentedButtonItem,
-  Bar,
 } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { Button } from '../Ui/Button';
 
 import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react/wrappers';
 import { Member, MemberRolesDetailed } from '../../lib/api/types/shared/members';
@@ -26,6 +20,11 @@ import { useTranslation } from 'react-i18next';
 import IllustratedError from '../Shared/IllustratedError.tsx';
 import { TFunction } from 'i18next';
 import { useTelemetry } from '../../lib/telemetry/telemetry.ts';
+import { FlexBox } from '../Ui/FlexBox';
+import { Label } from '../Ui/Label';
+import { Icon } from '../Ui/Icon';
+import { Dialog } from '../Ui/Dialog';
+import { Option, Select } from '../Ui/Select';
 
 type FilteredFor = 'All' | 'Users' | 'Groups' | 'ServiceAccounts';
 type SourceType = 'Workspace' | 'Project';
@@ -206,7 +205,7 @@ export const ImportMembersDialog: FC<ImportMembersDialogProps> = ({
               <Select
                 value={sourceType}
                 onChange={(e) => {
-                  setSourceType(e.detail.selectedOption?.value as SourceType);
+                  setSourceType(e.target.value as SourceType);
                   setSelectedRowIds({});
                 }}
               >

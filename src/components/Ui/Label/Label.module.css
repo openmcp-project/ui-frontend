@@ -1,0 +1,20 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  color: var(--sapContent_LabelColor);
+  line-height: 1.4;
+  cursor: default;
+}
+
+.asterisk {
+  color: var(--sapField_RequiredColor, var(--sapNegativeElementColor));
+  margin-inline-start: 0.1875rem;
+}

@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Bar, Button, Dialog, Option, Select, SelectDomRef, Title, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { Bar } from '../../../../components/Ui/Bar';
+import { Button } from '../../../../components/Ui/Button';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
-import { useCallback, useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';
@@ -15,6 +16,9 @@ import type { CrossplaneData } from '../../types/Crossplane.ts';
 import { getHighestVersion } from '../../../../utils/componentsVersions.ts';
 import styles from './CrossplaneInstallDialog.module.css';
 import { createCrossplaneInstallSchema, CrossplaneInstallFormValues } from './CrossplaneInstallDialog.schema.ts';
+import { Title } from '../../../../components/Ui/Title';
+import { Dialog } from '../../../../components/Ui/Dialog';
+import { Option, Select } from '../../../../components/Ui/Select';
 
 interface CrossplaneInstallDialogProps {
   open: boolean;
@@ -114,8 +118,8 @@ export function CrossplaneInstallDialog({
   const providerStates = useMemo(() => providerStatesWatch ?? [], [providerStatesWatch]);
 
   const handleVersionChange = useCallback(
-    (e: Ui5CustomEvent<SelectDomRef, { selectedOption: HTMLElement }>) => {
-      setValue('crossplaneVersion', (e.detail.selectedOption as HTMLElement).getAttribute('value') ?? '', {
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      setValue('crossplaneVersion', e.target.value, {
         shouldValidate: isSubmitted,
       });
     },
@@ -235,6 +239,7 @@ export function CrossplaneInstallDialog({
   return (
     <Dialog
       stretch={false}
+      style={{ maxWidth: 'min(96vw, 70rem)' }}
       headerText={
         mode === 'edit'
           ? t('ComponentInstallDialog.titleEdit', { component: 'Crossplane' })

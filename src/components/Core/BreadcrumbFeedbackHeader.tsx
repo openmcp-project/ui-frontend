@@ -1,10 +1,12 @@
-import { Button, FlexBox, FlexBoxAlignItems, Menu, MenuItem } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 
 import { useTranslation } from 'react-i18next';
 import { useId, useState } from 'react';
 import { useAuthOnboarding } from '../../spaces/onboarding/auth/AuthContextOnboarding.tsx';
 import { SearchParamToggleVisibility } from '../Helper/FeatureToggleExistance.tsx';
 import { PathAwareBreadcrumbs } from './PathAwareBreadcrumbs/PathAwareBreadcrumbs.tsx';
+import { FlexBox, FlexBoxAlignItems } from '../Ui/FlexBox';
+import { Menu, MenuItem } from '../Ui/Menu';
 
 export function BreadcrumbFeedbackHeader() {
   return (

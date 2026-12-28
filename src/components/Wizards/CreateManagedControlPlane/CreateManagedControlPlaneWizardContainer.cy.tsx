@@ -342,10 +342,10 @@ describe('CreateManagedControlPlaneWizardContainer', () => {
     };
 
     cy.get('#name').typeIntoUi5Input('mcp-empty');
-    cy.get('ui5-button').contains('Next').click(); // navigate to Members
-    cy.get('ui5-button').contains('Next').click(); // navigate to Component Selection
-    cy.get('ui5-button').contains('Next').click(); // navigate to Summarize
-    cy.get('ui5-button').contains('Create').click();
+    cy.contains('button', 'Next').click(); // navigate to Members
+    cy.contains('button', 'Next').click(); // navigate to Component Selection
+    cy.contains('button', 'Next').click(); // navigate to Summarize
+    cy.contains('button', 'Create').click();
     cy.then(() => cy.wrap(createMutationPayload).deepEqualJson(expMutationPayload));
   });
 
@@ -418,25 +418,23 @@ describe('CreateManagedControlPlaneWizardContainer', () => {
 
     cy.get('#name').typeIntoUi5Input('name');
     cy.get('#displayName').typeIntoUi5Input('displayName');
-    cy.get('#chargingTargetType').openDropDownByClick();
-    cy.get('#chargingTargetType').clickDropdownMenuItemByText<Cypress.TriggerOptions>('BTP');
+    cy.get('#chargingTargetType').select('btp');
     cy.get('#chargingTarget').typeIntoUi5Input('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa').type('{enter}');
 
-    cy.get('ui5-button').contains('Next').click(); // navigate to Members
+    cy.contains('button', 'Next').click(); // navigate to Members
 
-    cy.get('ui5-button').contains('Add User or ServiceAccount').click();
+    cy.contains('button', 'Add User or ServiceAccount').click();
     cy.get('#member-email-input').typeIntoUi5Input('additionalUser');
     cy.get('[data-testid="add-member-submit-button"]').click();
 
-    cy.get('ui5-button').contains('Next').click(); // navigate to Component Selection
+    cy.contains('button', 'Next').click(); // navigate to Component Selection
 
     // Select Crossplane and Flux v2.15.0
     cy.get('[ui5-checkbox][aria-label*="crossplane"]').toggleUi5Checkbox();
     cy.get('[ui5-checkbox][aria-label*="flux"]').toggleUi5Checkbox();
-    cy.get('[ui5-select][aria-label*="flux"]').openDropDownByClick();
-    cy.get('[ui5-select][aria-label*="flux"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>('2.15.0');
-    cy.get('ui5-button').contains('Next').click(); // navigate to Summarize
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('select[aria-label*="flux"]').select('2.15.0');
+    cy.contains('button', 'Next').click(); // navigate to Summarize
+    cy.contains('button', 'Create').click();
     cy.then(() => cy.wrap(createMutationPayload).deepEqualJson(expMutationPayload));
   });
 
@@ -567,10 +565,10 @@ describe('CreateManagedControlPlaneWizardContainer', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Next').click(); // navigate to Members
-    cy.get('ui5-button').contains('Next').click(); // navigate to Component Selection
-    cy.get('ui5-button').contains('Next').click(); // navigate to Summarize
-    cy.get('ui5-button').contains('Update').click();
+    cy.contains('button', 'Next').click(); // navigate to Members
+    cy.contains('button', 'Next').click(); // navigate to Component Selection
+    cy.contains('button', 'Next').click(); // navigate to Summarize
+    cy.contains('button', 'Update').click();
     cy.then(() => cy.wrap(updateMutationPayload).deepEqualJson(expMutationPayload));
   });
 
@@ -686,26 +684,24 @@ describe('CreateManagedControlPlaneWizardContainer', () => {
     );
 
     cy.get('#displayName').typeIntoUi5Input('displayName');
-    cy.get('#chargingTargetType').openDropDownByClick();
-    cy.get('#chargingTargetType').clickDropdownMenuItemByText<Cypress.TriggerOptions>('BTP');
+    cy.get('#chargingTargetType').select('btp');
     cy.get('#chargingTarget').should('not.have.attr', 'disabled');
     cy.get('#chargingTarget').typeIntoUi5Input('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb').type('{enter}');
 
-    cy.get('ui5-button').contains('Next').click(); // navigate to Members
+    cy.contains('button', 'Next').click(); // navigate to Members
 
-    cy.get('ui5-button').contains('Add User or ServiceAccount').click();
+    cy.contains('button', 'Add User or ServiceAccount').click();
     cy.get('#member-email-input').typeIntoUi5Input('additionalUser');
     cy.get('[data-testid="add-member-submit-button"]').click();
 
-    cy.get('ui5-button').contains('Next').click(); // navigate to Component Selection
+    cy.contains('button', 'Next').click(); // navigate to Component Selection
 
     // Select Crossplane and Flux v2.15.0
     cy.get('[ui5-checkbox][aria-label*="crossplane"]').toggleUi5Checkbox();
     cy.get('[ui5-checkbox][aria-label*="flux"]').toggleUi5Checkbox();
-    cy.get('[ui5-select][aria-label*="flux"]').openDropDownByClick();
-    cy.get('[ui5-select][aria-label*="flux"]').clickDropdownMenuItemByText<Cypress.TriggerOptions>('2.15.0');
-    cy.get('ui5-button').contains('Next').click(); // navigate to Summarize
-    cy.get('ui5-button').contains('Update').click();
+    cy.get('select[aria-label*="flux"]').select('2.15.0');
+    cy.contains('button', 'Next').click(); // navigate to Summarize
+    cy.contains('button', 'Update').click();
     cy.then(() => cy.wrap(updateMutationPayload).deepEqualJson(expMutationPayload));
   });
 });

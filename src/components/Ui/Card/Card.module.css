@@ -1,0 +1,79 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.card {
+  background: var(--sapTile_Background);
+  border: 1px solid var(--sapTile_BorderColor);
+  border-radius: 0.5rem;
+  box-shadow: var(--sapContent_Shadow0);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--sapTile_BorderColor);
+}
+
+.cardHeader[role='button'] {
+  cursor: pointer;
+}
+
+.cardHeader[role='button']:hover {
+  background: var(--sapTile_Hover_Background, var(--sapHoverColor));
+}
+
+.cardHeader[role='button']:focus-visible {
+  outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.textBlock {
+  flex: 1;
+  min-width: 0;
+}
+
+.titleText {
+  font-family: var(--sapFontHeaderFamily);
+  font-size: var(--sapFontSize);
+  font-weight: bold;
+  color: var(--sapTile_TitleTextColor, var(--sapGroup_TitleTextColor));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtitleText {
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  color: var(--sapContent_LabelColor);
+  margin-top: 0.125rem;
+}
+
+.action {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.additionalText {
+  flex: 0 0 auto;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSmallSize, 0.75rem);
+  color: var(--sapContent_LabelColor);
+  white-space: nowrap;
+}

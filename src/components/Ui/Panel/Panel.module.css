@@ -1,0 +1,77 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.panel {
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: 0.25rem;
+  background: var(--sapGroup_ContentBackground);
+  overflow: hidden;
+}
+
+.header {
+  background: var(--sapGroup_TitleBackground);
+  border-bottom: 1px solid var(--sapGroup_ContentBorderColor);
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+
+.toggle {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0 0.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-family: var(--sapFontHeaderFamily);
+  font-size: var(--sapFontSize);
+  color: var(--sapGroup_TitleTextColor);
+  box-sizing: border-box;
+}
+
+.toggle:focus-visible {
+  outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
+}
+
+.arrow {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+  flex-shrink: 0;
+}
+
+.arrowOpen {
+  transform: rotate(45deg);
+}
+
+.fixedHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0 0.75rem;
+  min-height: 2.75rem;
+  font-family: var(--sapFontHeaderFamily);
+  font-size: var(--sapFontSize);
+  color: var(--sapGroup_TitleTextColor);
+  box-sizing: border-box;
+}
+
+.headerTitle {
+  flex: 1;
+}
+
+.content {
+  padding: 0.75rem;
+}
+
+.collapsed {
+  display: none;
+}

@@ -1,9 +1,10 @@
-import { FlexBox, Text } from '@ui5/webcomponents-react';
 import { useTranslation } from 'react-i18next';
 import { useClusterRoles } from '../../../spaces/controlPlaneV2/hooks/useClusterRoles.ts';
 import { convertRoleBindingsToMembers } from '../../../utils/convertRoleBindingsToMembers.ts';
 import { MembersAvatarView } from '../List/MembersAvatarView.tsx';
 import styles from './McpMembersAvatarView.module.css';
+import { FlexBox } from '../../Ui/FlexBox';
+import { Text } from '../../Ui/Text';
 
 interface Props {
   roleBindings?: { role: string; subjects: { kind: string; name: string }[]; provider?: string }[];

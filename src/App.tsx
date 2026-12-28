@@ -1,11 +1,12 @@
 import * as Sentry from '@sentry/react';
 import '@ui5/webcomponents-icons/dist/AllIcons.d.ts';
-import { BusyIndicator } from '@ui5/webcomponents-react';
+
 import { useEffect } from 'react';
 import AppRouter from './AppRouter';
 import { useFrontendConfig } from './context/FrontendConfigContext.tsx';
 import { useAuthOnboarding } from './spaces/onboarding/auth/AuthContextOnboarding.tsx';
 import { SignInPage } from './spaces/onboarding/pages/SignInPage/SignInPage.tsx';
+import { BusyIndicator } from './components/Ui/BusyIndicator';
 
 function App() {
   const auth = useAuthOnboarding();

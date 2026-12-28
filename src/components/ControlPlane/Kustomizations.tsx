@@ -1,13 +1,9 @@
 import ConfiguredAnalyticstable from '../Shared/ConfiguredAnalyticsTable.tsx';
-import {
-  AnalyticalTableColumnDefinition,
-  Panel,
-  Title,
-  Toolbar,
-  ToolbarSpacer,
-  Button,
-  Link,
-} from '@ui5/webcomponents-react';
+import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarSpacer } from '../Ui/Toolbar';
+import { Link } from '../Ui/Link';
+import { Button } from '../Ui/Button';
 import IllustratedError from '../Shared/IllustratedError.tsx';
 import { useApiResource } from '../../lib/api/useApiResource';
 import { FluxKustomization } from '../../lib/api/types/flux/listKustomization';
@@ -32,6 +28,7 @@ import styles from './Kustomizations.module.css';
 import StatusFilter from '../Shared/StatusFilter/StatusFilter.tsx';
 import { ResourceStatusCell } from '../Shared/ResourceStatusCell.tsx';
 import { Resource } from '../../utils/removeManagedFieldsAndFilterData.ts';
+import { Title } from '../Ui/Title';
 
 export type KustomizationItem = KustomizationsResponse['items'][0] & {
   apiVersion?: string;

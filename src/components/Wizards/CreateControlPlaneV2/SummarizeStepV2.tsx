@@ -1,4 +1,4 @@
-import { Button, Icon } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import { FC, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { McpV2Input, ServiceSelection } from '../../../spaces/mcp/schemas/mcpV2Input.schema.ts';
@@ -8,6 +8,7 @@ import {
 } from '../../../spaces/mcp/utils/resolveServiceMutationAction.ts';
 import { formatDecodedRoleRef } from '../../../lib/api/types/shared/clusterRoles.ts';
 import styles from '../CreateManagedControlPlane/SummarizeStep.module.css';
+import { Icon } from '../../Ui/Icon';
 
 interface InitialServiceState {
   crossplane: boolean;

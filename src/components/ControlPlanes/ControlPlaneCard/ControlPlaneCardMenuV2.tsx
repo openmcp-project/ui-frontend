@@ -1,4 +1,4 @@
-import { Button, Menu, MenuItem, MenuSeparator } from '@ui5/webcomponents-react';
+import { Button } from '../../Ui/Button';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/download';
 import '@ui5/webcomponents-icons/dist/edit';
@@ -9,6 +9,7 @@ import { buildDownloadKubeconfigOptionsV2 } from './buildDownloadKubeconfigOptio
 import { useDownloadKubeconfig as _useDownloadKubeconfig } from './useDownloadKubeconfig.ts';
 import { useTelemetry as _useTelemetry } from '../../../lib/telemetry/telemetry.ts';
 import { useToast as _useToast } from '../../../context/ToastContext.tsx';
+import { Menu, MenuItem, MenuSeparator } from '../../Ui/Menu';
 
 type ControlPlaneCardMenuV2Props = {
   setDialogDeleteMcpIsOpen: Dispatch<SetStateAction<boolean>>;
@@ -65,7 +66,6 @@ export const ControlPlaneCardMenuV2: FC<ControlPlaneCardMenuV2Props> = ({
         id={openerId}
         design="Transparent"
         icon="overflow"
-        icon-end
         data-testid="ControlPlaneCardMenuV2-opener"
         onClick={() => setMenuIsOpen(true)}
       />

@@ -1,4 +1,4 @@
-import { Button, ButtonPropTypes } from '@ui5/webcomponents-react';
+import { Button, type ButtonProps } from '../Ui/Button';
 import { ThemingParameters } from '@ui5/webcomponents-react-base';
 import { CSSProperties, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,7 @@ import styles from './CopyButton.module.css';
 
 type CopySource = Extract<TelemetryFeature, { category: 'clipboard'; action: 'copied' }>['source'];
 
-interface CopyButtonProps extends Omit<ButtonPropTypes, 'children'> {
+interface CopyButtonProps extends Omit<ButtonProps, 'children'> {
   text: string;
   source: CopySource;
   style?: CSSProperties;

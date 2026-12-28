@@ -1,4 +1,4 @@
-import { Button, Menu, MenuItem } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { useRef, useState } from 'react';
 import '@ui5/webcomponents-icons/dist/copy';
@@ -6,6 +6,7 @@ import '@ui5/webcomponents-icons/dist/accept';
 import { useMcp } from '../../lib/shared/McpContext.tsx';
 import { useTranslation } from 'react-i18next';
 import { telemetry, useTelemetry } from '../../lib/telemetry/telemetry.ts';
+import { Menu, MenuItem } from '../Ui/Menu';
 
 export default function CopyKubeconfigButton() {
   const popoverRef = useRef(null);
@@ -27,12 +28,13 @@ export default function CopyKubeconfigButton() {
 
   return (
     <>
-      <Button icon="slim-arrow-down" icon-end onClick={handleOpenerClick}>
+      <Button endIcon="slim-arrow-down" onClick={handleOpenerClick}>
         {t('CopyKubeconfigButton.kubeconfigButton')}
       </Button>
       <Menu
         ref={popoverRef}
         open={open}
+        onClose={() => setOpen(false)}
         onItemClick={(event) => {
           if (event.detail.item.dataset.action === 'download') {
             DownloadKubeconfig(mcp.kubeconfig, mcp.name);

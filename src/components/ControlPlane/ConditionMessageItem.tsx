@@ -1,4 +1,3 @@
-import { Icon, FlexBox, Text } from '@ui5/webcomponents-react';
 import { useMemo } from 'react';
 import ReactTimeAgo from 'react-time-ago';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +6,9 @@ import type { ControlPlaneStatusCondition } from '../../lib/api/types/crate/cont
 import styles from './ConditionMessageItem.module.css';
 import { YamlBlock } from '../Yaml/YamlBlock.tsx';
 import { stringify } from 'yaml';
+import { Icon } from '../Ui/Icon';
+import { FlexBox } from '../Ui/FlexBox';
+import { Text } from '../Ui/Text';
 
 type ConditionMessageItemProps = {
   condition: ControlPlaneStatusCondition;

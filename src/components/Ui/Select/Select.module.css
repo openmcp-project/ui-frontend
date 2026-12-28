@@ -1,0 +1,39 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  background-color: var(--sapField_Background);
+  border: 1px solid var(--sapField_BorderColor);
+  border-radius: var(--sapField_BorderCornerRadius, 0.25rem);
+  color: var(--sapField_TextColor);
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  padding: 0.4375rem 2rem 0.4375rem 0.75rem;
+  cursor: pointer;
+  min-height: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L2 5h12z' fill='%23666'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 1rem;
+}
+
+.select:hover {
+  border-color: var(--sapField_Hover_BorderColor);
+  background-color: var(--sapField_Hover_Background);
+}
+
+.select:focus {
+  outline: var(--sapContent_FocusWidth, 0.0625rem) var(--sapContent_FocusStyle, dotted) var(--sapContent_FocusColor, #0a6ed1);
+  outline-offset: 0.1875rem;
+}
+
+.select:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

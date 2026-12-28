@@ -1,7 +1,8 @@
 import { KubectlBaseDialog, CustomCommand } from './KubectlBaseDialog';
-import { Text } from '@ui5/webcomponents-react';
+
 import { useTranslation, Trans } from 'react-i18next';
 import { Fragment } from 'react/jsx-runtime';
+import { Text } from '../../Ui/Text';
 
 interface KubectlDeleteProjectDialogProps {
   onClose: () => void;

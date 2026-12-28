@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2025 SAP SE or an SAP affiliate company and ui-frontend contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.title {
+  font-family: var(--sapFontHeaderFamily, var(--sapFontFamily));
+  color: var(--sapGroup_TitleTextColor, var(--sapTextColor));
+  margin: 0;
+  padding: 0;
+  line-height: 1.3;
+}
+
+.sizeH1 {
+  font-size: var(--sapFontHeader1Size, 3rem);
+  font-weight: 300;
+}
+
+.sizeH2 {
+  font-size: var(--sapFontHeader2Size, 2rem);
+  font-weight: 300;
+}
+
+.sizeH3 {
+  font-size: var(--sapFontHeader3Size, 1.5rem);
+  font-weight: 300;
+}
+
+.sizeH4 {
+  font-size: var(--sapFontHeader4Size, 1.25rem);
+  font-weight: 300;
+}
+
+.sizeH5 {
+  font-size: var(--sapFontHeader5Size, 1rem);
+  font-weight: bold;
+}
+
+.sizeH6 {
+  font-size: var(--sapFontHeader6Size, 0.875rem);
+  font-weight: bold;
+}

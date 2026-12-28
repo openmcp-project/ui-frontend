@@ -1,13 +1,7 @@
 import ConfiguredAnalyticstable from '../Shared/ConfiguredAnalyticsTable.tsx';
-import {
-  AnalyticalTableColumnDefinition,
-  Panel,
-  Title,
-  Toolbar,
-  ToolbarSpacer,
-  Select,
-  Option,
-} from '@ui5/webcomponents-react';
+import { AnalyticalTableColumnDefinition } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarSpacer } from '../Ui/Toolbar';
 import { useTranslation } from 'react-i18next';
 import { useApiResource as _useApiResource } from '../../lib/api/useApiResource.ts';
 import { SecretsResource, type SecretListItem } from '../../lib/api/types/k8s/listSecrets.ts';
@@ -17,6 +11,8 @@ import type { Resource } from '../../utils/removeManagedFieldsAndFilterData.ts';
 import { isForbiddenError } from '../../utils/isForbiddenError.ts';
 import { useNamespaceSelect } from '../../hooks/useNamespaceSelect.ts';
 import IllustratedError from '../Shared/IllustratedError.tsx';
+import { Title } from '../Ui/Title';
+import { Select, Option } from '../Ui/Select';
 
 type SecretRow = {
   name: string;

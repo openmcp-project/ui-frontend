@@ -48,7 +48,7 @@ describe('ProjectMembersCell', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-busy-indicator').should('exist');
+    cy.get('[role="progressbar"]').should('exist');
     cy.get('ui5-avatar-group').should('not.exist');
   });
 
@@ -59,7 +59,7 @@ describe('ProjectMembersCell', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-busy-indicator').should('not.exist');
+    cy.get('[role="progressbar"]').should('not.exist');
     cy.get('ui5-avatar-group').should('exist');
     cy.get('ui5-avatar').should('have.length', 2);
   });
@@ -71,7 +71,7 @@ describe('ProjectMembersCell', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-busy-indicator').should('not.exist');
+    cy.get('[role="progressbar"]').should('not.exist');
     cy.get('ui5-avatar').should('have.length', 0);
   });
 });

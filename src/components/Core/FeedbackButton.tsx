@@ -1,32 +1,28 @@
 import {
-  PopoverDomRef,
   Ui5CustomEvent,
   TextAreaDomRef,
-  Button,
-  ButtonDomRef,
-  Popover,
   Form,
   FormGroup,
   FormItem,
-  Label,
-  Link,
   RatingIndicator,
   TextArea,
 } from '@ui5/webcomponents-react';
+import { Link } from '../Ui/Link';
+import { Button } from '../Ui/Button';
 import * as Sentry from '@sentry/react';
-import { Dispatch, RefObject, SetStateAction, useRef, useState } from 'react';
+import { MouseEvent, Dispatch, RefObject, SetStateAction, useRef, useState } from 'react';
 import { useToast } from '../../context/ToastContext';
 import { useTranslation } from 'react-i18next';
-import { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
 import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
-import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { useFrontendConfig } from '../../context/FrontendConfigContext';
+import { Label } from '../Ui/Label';
+import { type PopoverHandle, Popover } from '../Ui/Popover';
 
 type UI5RatingIndicatorElement = HTMLElement & { value: number };
 
 export function FeedbackButton() {
-  const feedbackPopoverRef = useRef<PopoverDomRef>(null);
+  const feedbackPopoverRef = useRef<PopoverHandle>(null);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackPopoverOpen, setFeedbackPopoverOpen] = useState(false);
@@ -34,8 +30,8 @@ export function FeedbackButton() {
   const toast = useToast();
   const { t } = useTranslation();
 
-  const onFeedbackClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
-    feedbackPopoverRef.current!.opener = e.target;
+  const onFeedbackClick = (e: MouseEvent<HTMLButtonElement>) => {
+    feedbackPopoverRef.current!.opener = e.currentTarget as HTMLElement;
     setFeedbackPopoverOpen(!feedbackPopoverOpen);
   };
 
@@ -77,7 +73,7 @@ export function FeedbackButton() {
 
   return (
     <>
-      <Button icon="feedback" tooltip="Feedback" design={ButtonDesign.Transparent} onClick={onFeedbackClick} />
+      <Button icon="feedback" tooltip="Feedback" design="Transparent" onClick={onFeedbackClick} />
       <FeedbackPopover
         open={feedbackPopoverOpen}
         setOpen={setFeedbackPopoverOpen}
@@ -106,7 +102,7 @@ export const FeedbackPopover = ({
 }: {
   open: boolean;
   setOpen: (arg0: boolean) => void;
-  popoverRef: RefObject<PopoverDomRef | null>;
+  popoverRef: RefObject<PopoverHandle | null>;
   setRating: Dispatch<SetStateAction<number>>;
   rating: number;
   onFeedbackSent: () => void;

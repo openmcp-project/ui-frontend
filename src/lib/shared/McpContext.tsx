@@ -1,4 +1,3 @@
-import { BusyIndicator } from '@ui5/webcomponents-react';
 import { createContext, ReactNode, useContext, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ApiConfigProvider } from '../../components/Shared/k8s';
@@ -8,6 +7,7 @@ import { useManagedControlPlaneQuery } from '../../spaces/onboarding/hooks/useMa
 import { useControlPlaneV2Query } from '../../spaces/onboarding/hooks/controlPlaneV2/useControlPlaneV2Query.ts';
 import { RoleBinding } from '../api/types/crate/controlPlanes.ts';
 import type { ApiConfig } from '../api/types/apiConfig.ts';
+import { BusyIndicator } from '../../components/Ui/BusyIndicator';
 
 interface Mcp {
   project: string;

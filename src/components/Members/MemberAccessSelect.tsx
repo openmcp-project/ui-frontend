@@ -1,21 +1,10 @@
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/upload';
-import {
-  BusyIndicator,
-  Button,
-  FlexBox,
-  Label,
-  Link,
-  MessageStrip,
-  MultiInput,
-  MultiInputDomRef,
-  Panel,
-  SuggestionItem,
-  Text,
-  Title,
-  Token,
-  Ui5CustomEvent,
-} from '@ui5/webcomponents-react';
+import { MultiInput, MultiInputDomRef, SuggestionItem, Token, Ui5CustomEvent } from '@ui5/webcomponents-react';
+import { Link } from '../Ui/Link';
+import { MessageStrip } from '../Ui/MessageStrip';
+import { Panel } from '../Ui/Panel';
+import { Button } from '../Ui/Button';
 import type { MultiInputTokenDeleteEventDetail } from '@ui5/webcomponents/dist/MultiInput.js';
 import { FC, ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +17,11 @@ import {
 } from '../../lib/api/types/shared/clusterRoles.ts';
 import { ChoiceOption, RoleBadge } from './MemberBadges.tsx';
 import styles from './Members.module.css';
+import { BusyIndicator } from '../Ui/BusyIndicator';
+import { FlexBox } from '../Ui/FlexBox';
+import { Label } from '../Ui/Label';
+import { Text } from '../Ui/Text';
+import { Title } from '../Ui/Title';
 
 export const KUBERNETES_RBAC_DOCS_URL =
   'https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles';

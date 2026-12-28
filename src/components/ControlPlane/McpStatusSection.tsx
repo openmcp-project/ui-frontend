@@ -1,8 +1,9 @@
-import { FlexBox, Text } from '@ui5/webcomponents-react';
 import { useTranslation } from 'react-i18next';
 import MCPHealthPopoverButton from './MCPHealthPopoverButton.tsx';
 import { ControlPlaneCondition } from '../../spaces/onboarding/types/ControlPlane.ts';
 import styles from './McpStatusSection.module.css';
+import { FlexBox } from '../Ui/FlexBox';
+import { Text } from '../Ui/Text';
 
 interface McpStatusSectionProps {
   mcpStatus:

@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/react';
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
-import { BusyIndicator, ThemeProvider } from '@ui5/webcomponents-react';
+import { ThemeProvider } from '@ui5/webcomponents-react';
 import '@ui5/webcomponents-react/dist/Assets'; //used for loading themes
 import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +22,7 @@ import './utils/i18n/timeAgo';
 import { FeatureToggleProvider } from './context/FeatureToggleContext.tsx';
 import { ViewModeProvider } from './context/ViewModeContext.tsx';
 import { ShellBarMcpActionsProvider } from './context/ShellBarMcpActionsContext.tsx';
+import { BusyIndicator } from './components/Ui/BusyIndicator';
 
 interface SentryErrorFallbackProps {
   error: Error;

@@ -1,6 +1,6 @@
 import { ComponentCard } from '../ComponentCard/ComponentCard.tsx';
 
-import { Panel } from '@ui5/webcomponents-react';
+import { Panel } from '../../../../components/Ui/Panel';
 import LogoCrossplane from '../../../../assets/images/logo-crossplane.svg';
 import LogoEso from '../../../../assets/images/logo-eso.svg';
 import LogoFlux from '../../../../assets/images/logo-flux.svg';

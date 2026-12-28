@@ -1,4 +1,6 @@
-import { Dialog, Bar, Label, Input, Button, Form, FormGroup, Select, Option } from '@ui5/webcomponents-react';
+import { Input, Form, FormGroup } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { Button } from '../Ui/Button';
 import { useForm, Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useId } from 'react';
@@ -6,6 +8,9 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCreateGitRepository as _useCreateGitRepository } from '../../hooks/useCreateGitRepository';
 import styles from './CreateGitRepositoryDialog.module.css';
+import { Label } from '../Ui/Label';
+import { Dialog } from '../Ui/Dialog';
+import { Select, Option } from '../Ui/Select';
 
 interface CreateGitRepositoryDialogProps {
   isOpen: boolean;
@@ -181,12 +186,12 @@ export function CreateGitRepositoryDialog({
                   valueStateMessage={<span>{errors.refType?.message}</span>}
                   className={styles.input}
                   data-testid="git-ref-type"
-                  onChange={({ detail }) => {
-                    field.onChange(detail.selectedOption?.dataset?.value ?? '');
+                  onChange={(e) => {
+                    field.onChange(e.target.options[e.target.selectedIndex].dataset.value ?? '');
                   }}
                 >
                   {refTypeOptions.map(({ value, labelKey }) => (
-                    <Option key={value} data-value={value} selected={field.value === value}>
+                    <Option key={value} data-value={value} value={value} selected={field.value === value}>
                       {t(labelKey)}
                     </Option>
                   ))}

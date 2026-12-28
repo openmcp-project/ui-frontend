@@ -1,32 +1,26 @@
-import {
-  Button,
-  Icon,
-  ResponsivePopover,
-  ButtonDomRef,
-  PopoverDomRef,
-  Ui5CustomEvent,
-  LinkDomRef,
-} from '@ui5/webcomponents-react';
+import { Ui5CustomEvent, LinkDomRef } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 
-import { useState, useRef } from 'react';
+import { MouseEvent, useState, useRef } from 'react';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import type { ControlPlaneStatusCondition } from '../../lib/api/types/crate/controlPlanes.ts';
 
-import { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
 import { LinkClickEventDetail } from '@ui5/webcomponents/dist/Link.js';
 import { ConditionMessageItem } from '../ControlPlane/ConditionMessageItem.tsx';
 import { ConditionsMessageListView } from '../ControlPlane/ConditionsMessageListView.tsx';
+import { Icon } from '../Ui/Icon';
+import { ResponsivePopover, type PopoverHandle } from '../Ui/Popover';
 export interface ConditionsViewButtonProps {
   isOk: boolean;
   conditions: ControlPlaneStatusCondition[];
 }
 export const ConditionsViewButton = ({ isOk, conditions }: ConditionsViewButtonProps) => {
-  const popoverRef = useRef<PopoverDomRef>(null);
-  const buttonRef = useRef<ButtonDomRef>(null);
+  const popoverRef = useRef<PopoverHandle>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
   const handleOpenerClick = (
-    event: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail> | Ui5CustomEvent<LinkDomRef, LinkClickEventDetail>,
+    event: MouseEvent<HTMLButtonElement> | Ui5CustomEvent<LinkDomRef, LinkClickEventDetail>,
   ) => {
     if (popoverRef.current) {
       // Prefer explicit button ref as opener (works reliably); fall back to event.target

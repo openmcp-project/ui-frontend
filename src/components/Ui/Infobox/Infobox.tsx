@@ -1,8 +1,8 @@
 import React, { ReactNode } from 'react';
 import cx from 'clsx';
-import { Icon } from '@ui5/webcomponents-react';
 
 import styles from './Infobox.module.css';
+import { Icon } from '../Icon';
 
 interface LabelProps {
   id?: string;

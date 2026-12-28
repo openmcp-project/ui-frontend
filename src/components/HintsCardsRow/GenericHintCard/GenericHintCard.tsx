@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardHeader } from '@ui5/webcomponents-react';
+import { Card, CardHeader } from '../../Ui/Card';
 import { useTranslation } from 'react-i18next';
 import cx from 'clsx';
 import { MultiPercentageBar } from '../MultiPercentageBar/MultiPercentageBar';

@@ -2,12 +2,14 @@ import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import IllustratedError from '../../../components/Shared/IllustratedError.tsx';
-import { BusyIndicator, Button } from '@ui5/webcomponents-react';
+
+import { Button } from '../../../components/Ui/Button';
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
 import { Routes } from '../../../Routes.ts';
 
 import { Center } from '../../../components/Ui/Center/Center.tsx';
 import { useMcpAuthorizationCheck } from './useMcpAuthorizationCheck.ts';
+import { BusyIndicator } from '../../../components/Ui/BusyIndicator';
 
 export interface ManagedControlPlaneAuthorizationProps {
   children: ReactNode;

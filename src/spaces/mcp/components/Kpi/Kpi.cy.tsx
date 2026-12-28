@@ -16,7 +16,7 @@ describe('<Kpi>', () => {
       });
 
       // BusyIndicator should be inactive
-      cy.get('[data-cy="busy-indicator"]').should('not.have.attr', 'active');
+      cy.get('[data-cy="busy-indicator"]').should('not.have.attr', 'data-active');
 
       // Kpi should be shown
       cy.contains('Healthy: 3 / 4').should('exist');
@@ -32,7 +32,7 @@ describe('<Kpi>', () => {
       });
 
       // BusyIndicator should be present and active
-      cy.get('[data-cy="busy-indicator"]').should('have.attr', 'active');
+      cy.get('[data-cy="busy-indicator"]').should('have.attr', 'data-active', 'true');
 
       // Kpi should be shown
       cy.contains('progressLabel').should('exist');

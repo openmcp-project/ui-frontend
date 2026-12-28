@@ -528,8 +528,8 @@
   "ProjectsPage": {
     "header": "Your instances of <span>Control Plane</span>",
     "projectHeader": "Project:",
-    "pinProject": "Pin to automatically open this project next time you visit",
-    "unpinProject": "Unpin to stop opening this project automatically"
+    "pinProject": "Pin project to open it automatically next time",
+    "unpinProject": "Unpin project to stop opening automatically"
   },
   "ProjectsListView": {
     "pageTitle": "Let's get started",

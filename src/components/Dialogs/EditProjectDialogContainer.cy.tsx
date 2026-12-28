@@ -80,7 +80,7 @@ describe('EditProjectDialogContainer', () => {
     );
 
     cy.get('#displayName').find('input[id*="inner"]').clear().type('Updated Name');
-    cy.get('ui5-button').contains('Save').click();
+    cy.contains('button', 'Save').click();
 
     cy.then(() => {
       cy.wrap(updatePayload).should('not.be.null');
@@ -112,7 +112,7 @@ describe('EditProjectDialogContainer', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Save').click();
+    cy.contains('button', 'Save').click();
     cy.wrap(setIsOpen).should('have.been.calledWith', false);
   });
 
@@ -134,7 +134,7 @@ describe('EditProjectDialogContainer', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Save').click();
+    cy.contains('button', 'Save').click();
 
     cy.wrap(setIsOpen).should('not.have.been.called');
     cy.contains('Update failed').should('be.visible');
@@ -160,8 +160,8 @@ describe('EditProjectDialogContainer', () => {
       />,
     );
 
-    cy.get('ui5-busy-indicator').should('exist');
-    cy.get('ui5-button').contains('Save').should('not.exist');
+    cy.get('[role="progressbar"]').should('exist');
+    cy.contains('button', 'Save').should('not.exist');
   });
 
   it('shows error dialog when project fetch fails', () => {
@@ -219,7 +219,7 @@ describe('EditProjectDialogContainer', () => {
         />,
       );
 
-      cy.get('ui5-button').contains('Save').click();
+      cy.contains('button', 'Save').click();
 
       cy.then(() => {
         cy.wrap(updatePayload).should('not.be.null');
@@ -259,7 +259,7 @@ describe('EditProjectDialogContainer', () => {
       cy.get('[data-testid="support-security-contacts"]').find('input').type('mail:sec@example.com{enter}');
       cy.get('[data-testid="support-ops-contacts"]').find('input').type('mail:ops@example.com{enter}');
 
-      cy.get('ui5-button').contains('Save').click();
+      cy.contains('button', 'Save').click();
 
       cy.then(() => {
         cy.wrap(updatePayload).should('not.be.null');
@@ -304,7 +304,7 @@ describe('EditProjectDialogContainer', () => {
       );
 
       cy.get('#displayName').find('input[id*="inner"]').clear().type('Renamed');
-      cy.get('ui5-button').contains('Save').click();
+      cy.contains('button', 'Save').click();
 
       cy.then(() => {
         cy.wrap(updatePayload).should('not.be.null');

@@ -1,4 +1,3 @@
-import { BusyIndicator } from '@ui5/webcomponents-react';
 import { FC, useState } from 'react';
 import { useManagedControlPlaneEditQuery } from '../../../spaces/onboarding/hooks/useManagedControlPlaneEditQuery.ts';
 import styles from './EditManagedControlPlaneWizardDataLoader.module.css';
@@ -8,6 +7,7 @@ import {
   WizardStepType,
 } from './CreateManagedControlPlaneWizardContainer.tsx';
 import { PROJECT_NAME_LABEL, WORKSPACE_LABEL } from '../../../lib/api/types/shared/keyNames.ts';
+import { BusyIndicator } from '../../Ui/BusyIndicator';
 
 export type EditManagedControlPlaneWizardDataLoaderProps = {
   workspaceName?: string;

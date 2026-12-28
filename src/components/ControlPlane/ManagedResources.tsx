@@ -4,13 +4,11 @@ import {
   AnalyticalTable,
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
-  Button,
-  Panel,
-  Title,
-  Toolbar,
-  ToolbarSpacer,
-  Link,
 } from '@ui5/webcomponents-react';
+import { Panel } from '../Ui/Panel';
+import { Toolbar, ToolbarSpacer } from '../Ui/Toolbar';
+import { Link } from '../Ui/Link';
+import { Button } from '../Ui/Button';
 import {
   useApiResource as _useApiResource,
   useApiResourceMutation as _useApiResourceMutation,
@@ -45,6 +43,7 @@ import { ApiConfigContext } from '../Shared/k8s';
 import { useHasMcpAdminRights as _useHasMcpAdminRights } from '../../spaces/mcp/auth/useHasMcpAdminRights.ts';
 import { useNavigateToTab } from '../../hooks/useNavigateToTab.ts';
 import { deduplicateManagedResources } from '../../utils/managedResourceVersion.ts';
+import { Title } from '../Ui/Title';
 
 interface StatusFilterColumn {
   filterValue?: string;

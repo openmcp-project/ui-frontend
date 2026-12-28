@@ -90,7 +90,7 @@ describe('ControlPlaneCardMenuV2', () => {
     );
 
     openMenu();
-    cy.get('ui5-menu-item[data-idp-key="oidc_openmcp"]').click();
+    cy.get('[data-idp-key="oidc_openmcp"]').click();
 
     cy.get('@createObjectURL').should('have.been.calledOnce');
     cy.then(() => expect(requestCount).to.equal(1));
@@ -111,7 +111,7 @@ describe('ControlPlaneCardMenuV2', () => {
     );
 
     openMenu();
-    cy.get('ui5-menu[open]').should('exist');
+    cy.get('[role="menu"]').should('exist');
     cy.then(() => expect(requestCount).to.equal(0));
   });
 
@@ -155,7 +155,7 @@ describe('ControlPlaneCardMenuV2', () => {
 
     openMenu();
     cy.get('[data-testid="download-kubeconfig-parent"]').click();
-    cy.get('ui5-menu-item[data-idp-key="oidc_my-corp-idp"]').click();
+    cy.get('[data-idp-key="oidc_my-corp-idp"]').click();
 
     cy.get('@createObjectURL').should('have.been.calledOnce');
     cy.then(() => expect(corpRequested).to.equal(true));
@@ -169,7 +169,7 @@ describe('ControlPlaneCardMenuV2', () => {
     });
 
     openMenu();
-    cy.get('ui5-menu-item[data-idp-key="oidc_openmcp"]').click();
+    cy.get('[data-idp-key="oidc_openmcp"]').click();
 
     cy.get('@trackSpy').should('have.been.calledWith', {
       category: 'kubeconfig',
@@ -198,7 +198,7 @@ describe('ControlPlaneCardMenuV2', () => {
     });
 
     openMenu();
-    cy.get('ui5-menu-item[data-idp-key="oidc_openmcp"]').click();
+    cy.get('[data-idp-key="oidc_openmcp"]').click();
 
     cy.get('@showSpy').should('have.been.calledOnce');
     cy.get('@trackSpy').should('not.have.been.called');
@@ -212,7 +212,7 @@ describe('ControlPlaneCardMenuV2', () => {
     });
 
     openMenu();
-    cy.get('ui5-menu-item[data-action="editMcp"]').invoke('prop', 'disabled').should('equal', true);
-    cy.get('ui5-menu-item[data-action="deleteMcp"]').invoke('prop', 'disabled').should('equal', true);
+    cy.get('[data-action="editMcp"]').invoke('prop', 'disabled').should('equal', true);
+    cy.get('[data-action="deleteMcp"]').invoke('prop', 'disabled').should('equal', true);
   });
 });

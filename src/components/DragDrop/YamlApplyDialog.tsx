@@ -11,20 +11,11 @@ import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/copy';
 import '@ui5/webcomponents-icons/dist/download';
-import {
-  Bar,
-  BusyIndicator,
-  Button,
-  Dialog,
-  FlexBox,
-  Icon,
-  MessageStrip,
-  ObjectStatus,
-  ProgressIndicator,
-  Tab,
-  TabContainer,
-  Text,
-} from '@ui5/webcomponents-react';
+import { ObjectStatus, ProgressIndicator, Tab, TabContainer } from '@ui5/webcomponents-react';
+import { Icon } from '../Ui/Icon';
+import { Bar } from '../Ui/Bar';
+import { MessageStrip } from '../Ui/MessageStrip';
+import { Button } from '../Ui/Button';
 import { useApolloClient } from '@apollo/client/react';
 import { parse, stringify } from 'yaml';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -57,6 +48,10 @@ import {
 import styles from './YamlApplyDialog.module.css';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard.ts';
 import { downloadYamlFile } from '../Yaml/downloadYamlFile.ts';
+import { BusyIndicator } from '../Ui/BusyIndicator';
+import { FlexBox } from '../Ui/FlexBox';
+import { Text } from '../Ui/Text';
+import { Dialog } from '../Ui/Dialog';
 
 type ItemState = 'checking' | 'idle' | 'unsupported' | 'applying';
 type ItemStatus = 'pending' | 'applied' | 'failed';

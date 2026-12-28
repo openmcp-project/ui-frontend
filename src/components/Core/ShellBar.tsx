@@ -8,30 +8,24 @@ import '@ui5/webcomponents-icons/dist/nav-back';
 import '@ui5/webcomponents-icons/dist/upload';
 import {
   Avatar,
-  Bar,
-  Button,
-  ButtonDomRef,
-  Label,
   List,
   ListItemStandard,
   ListItemStandardDomRef,
   ObjectStatus,
-  Popover,
-  PopoverDomRef,
   ShellBar,
   ShellBarDomRef,
   ShellBarSpacer,
   Switch,
-  Tag,
-  Text,
   TextAreaDomRef,
-  Title,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { Tag } from '../Ui/Tag';
+import { Button } from '../Ui/Button';
 import { ListItemBaseClickEventDetail } from '@ui5/webcomponents/dist/ListItemBase.js';
 import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
-import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
+
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Routes } from '../../Routes.ts';
@@ -56,6 +50,10 @@ import { useSplitter } from '../Splitter/SplitterContext.tsx';
 import { YamlViewButton } from '../Yaml/YamlViewButton.tsx';
 import { FeedbackPopover } from './FeedbackButton.tsx';
 import styles from './ShellBar.module.css';
+import { Label } from '../Ui/Label';
+import { Text } from '../Ui/Text';
+import { Title, TitleLevel } from '../Ui/Title';
+import { Popover, type PopoverHandle } from '../Ui/Popover';
 
 export function ShellBarComponent({
   useAuthOnboarding = _useAuthOnboarding,
@@ -65,10 +63,10 @@ export function ShellBarComponent({
   const auth = useAuthOnboarding();
   const { t } = useTranslation();
   const { branding } = useFrontendConfig();
-  const profilePopoverRef = useRef<PopoverDomRef>(null);
+  const profilePopoverRef = useRef<PopoverHandle>(null);
   const [profilePopoverOpen, setProfilePopoverOpen] = useState(false);
-  const infoButtonRef = useRef<ButtonDomRef | null>(null);
-  const infoPopoverRef = useRef<PopoverDomRef>(null);
+  const infoButtonRef = useRef<HTMLButtonElement | null>(null);
+  const infoPopoverRef = useRef<PopoverHandle>(null);
   const [infoPopoverOpen, setInfoPopoverOpen] = useState(false);
   const { mode, setMode, headlampAvailable } = useViewMode();
   const telemetry = useTelemetry();
@@ -197,7 +195,7 @@ function ControlPlaneInfoPopover({
   open,
   setOpen,
 }: {
-  ref: RefObject<PopoverDomRef | null>;
+  ref: RefObject<PopoverHandle | null>;
   open: boolean;
   setOpen: (v: boolean) => void;
 }) {
@@ -244,6 +242,7 @@ function ControlPlaneInfoPopover({
   return (
     <Popover
       ref={ref}
+      data-testid="info-popover"
       placement={PopoverPlacement.Bottom}
       open={open}
       preventInitialFocus
@@ -437,13 +436,13 @@ const ProfilePopover = ({
 }: {
   open: boolean;
   setOpen: (arg0: boolean) => void;
-  popoverRef: RefObject<PopoverDomRef | null>;
+  popoverRef: RefObject<PopoverHandle | null>;
   useAuthOnboarding?: typeof _useAuthOnboarding;
 }) => {
   const auth = useAuthOnboarding();
   const telemetry = useTelemetry();
   const { t } = useTranslation();
-  const feedbackPopoverRef = useRef<PopoverDomRef>(null);
+  const feedbackPopoverRef = useRef<PopoverHandle>(null);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [feedbackPopoverOpen, setFeedbackPopoverOpen] = useState(false);
@@ -505,6 +504,7 @@ const ProfilePopover = ({
     <>
       <Popover
         ref={popoverRef}
+        data-testid="profile-popover"
         placement={PopoverPlacement.Bottom}
         open={open}
         headerText={t('ShellBar.hello', { name: auth.user?.email?.split('@')[0] ?? '' })}

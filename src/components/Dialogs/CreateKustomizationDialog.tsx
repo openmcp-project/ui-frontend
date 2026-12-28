@@ -1,4 +1,6 @@
-import { Dialog, Bar, Label, Input, Button, Form, FormGroup, CheckBox, Select, Option } from '@ui5/webcomponents-react';
+import { Input, Form, FormGroup, CheckBox } from '@ui5/webcomponents-react';
+import { Bar } from '../Ui/Bar';
+import { Button } from '../Ui/Button';
 import { useForm, Controller, useFieldArray, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useId } from 'react';
@@ -13,6 +15,9 @@ import { FluxRequest } from '../../lib/api/types/flux/listGitRepo';
 import styles from './CreateKustomizationDialog.module.css';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/add';
+import { Label } from '../Ui/Label';
+import { Dialog } from '../Ui/Dialog';
+import { Select, Option } from '../Ui/Select';
 
 interface CreateKustomizationDialogProps {
   isOpen: boolean;
@@ -237,7 +242,7 @@ export function CreateKustomizationDialog({
                   valueState={errors.sourceRefName ? 'Negative' : 'None'}
                   valueStateMessage={<span>{errors.sourceRefName?.message}</span>}
                   onChange={(e) => {
-                    const selected = (e.detail.selectedOption as HTMLElement).dataset.value ?? '';
+                    const selected = e.target.options[e.target.selectedIndex].dataset.value ?? '';
                     setValue('sourceRefName', selected, { shouldValidate: true });
                   }}
                 >

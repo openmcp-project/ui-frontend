@@ -1,9 +1,11 @@
-import { BusyIndicator, ObjectStatus, ProgressIndicator, Text } from '@ui5/webcomponents-react';
+import { ObjectStatus, ProgressIndicator } from '@ui5/webcomponents-react';
 
 import { APIError } from '../../../../lib/api/error';
 
 import styles from './Kpi.module.css';
 import { useTranslation } from 'react-i18next';
+import { BusyIndicator } from '../../../../components/Ui/BusyIndicator';
+import { Text } from '../../../../components/Ui/Text';
 
 export type KpiPropsProgress = {
   kpiType: 'progress';

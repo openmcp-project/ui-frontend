@@ -1,4 +1,4 @@
-import { Button, FlexBox } from '@ui5/webcomponents-react';
+import { Button } from '../Ui/Button';
 import { clsx } from 'clsx';
 import { TFunction } from 'i18next';
 import { FC, useCallback, useMemo, useState } from 'react';
@@ -20,6 +20,7 @@ import { ImportMembersDialog } from './ImportMembersDialog.tsx';
 import { resolveExistingClusterRoles } from './memberRoles.ts';
 import styles from './Members.module.css';
 import { MemberTable } from './MemberTable.tsx';
+import { FlexBox } from '../Ui/FlexBox';
 
 export interface EditMembersProps {
   members: Member[];
