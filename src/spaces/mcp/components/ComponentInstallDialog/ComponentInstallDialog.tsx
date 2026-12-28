@@ -134,7 +134,11 @@ export function ComponentInstallDialog({
         });
         onSuccess?.(mode);
         handleClose();
-      } catch {
+      } catch (error) {
+        telemetry.report(error, {
+          message: `Failed to ${mode === 'edit' ? 'update' : 'install'} ${componentName}`,
+          context: { mcpName, mcpNamespace, mode, componentName },
+        });
         toast.show(
           mode === 'edit'
             ? t('ComponentInstallDialog.errorMessageEdit', { component: componentName })

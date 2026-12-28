@@ -152,6 +152,7 @@ function OpenSourceHeadlamp({
   const ocmYaml = useOcmYamlQuery(mcpName, mcpNamespace);
   const kroYaml = useKroYamlQuery(mcpName, mcpNamespace);
   const landscaperYaml = useLandscaperYamlQuery(mcpName, mcpNamespace);
+  const { crossplaneData } = useCrossplaneQuery(mcpName, mcpNamespace);
   const { status: crossplaneStatus } = useComponentCardStatus(true, crossplaneYaml);
   const { status: fluxStatus } = useComponentCardStatus(true, fluxYaml);
   const { status: esoStatus } = useComponentCardStatus(true, esoYaml);
@@ -370,7 +371,8 @@ function OpenSourceHeadlamp({
         open={installTarget === 'crossplane'}
         mcpName={mcpName}
         mcpNamespace={mcpNamespace}
-        mode="install"
+        mode={crossplaneData?.version ? 'edit' : 'install'}
+        initialData={crossplaneData ?? undefined}
         onClose={() => setInstallTarget(null)}
         onSuccess={(mode) => mode === 'install' && markInitializing('crossplane')}
       />
