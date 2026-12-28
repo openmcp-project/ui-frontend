@@ -1,0 +1,71 @@
+// Recommended policy from the control-plane audit-logging documentation.
+// Metadata only: request/response bodies (including credentials) are never logged.
+export const DEFAULT_AUDIT_POLICY = `apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+  - RequestReceived
+rules:
+  - level: None
+    users:
+      - gardener
+      - kubelet
+      - etcd-client
+      - vpn-seed
+      - aws-lb-readvertiser
+      - cloud-config-downloader
+      - system:kube-apiserver:kubelet
+      - system:kube-controller-manager
+      - system:kube-aggregator
+      - system:kube-scheduler
+      - system:kube-addon-manager
+      - system:kube-proxy
+      - system:cluster-autoscaler
+      - system:machine-controller-manager
+      - system:cloud-controller-manager
+      - system:apiserver
+      - garden.sapcloud.io:system:cert-broker
+      - gardener.cloud:system:cert-management
+      - gardener.cloud:system:gardener-resource-manager
+  - level: None
+    userGroups:
+      - system:nodes
+      - system:bootstrappers
+      - system:serviceaccounts:kube-system
+      - garden.sapcloud.io:monitoring
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: [secrets, configmaps, serviceaccounts/token]
+      - group: authentication.k8s.io
+        resources: [tokenreviews]
+  - level: None
+    resources:
+      - group: ""
+        resources: [events]
+  - level: None
+    verbs: [watch, get, list]
+  - level: None
+    nonResourceURLs: ["/*"]
+  - level: Metadata
+    resources:
+      - group: ""
+      - group: admissionregistration.k8s.io
+      - group: apiextensions.k8s.io
+      - group: apiregistration.k8s.io
+      - group: apps
+      - group: authentication.k8s.io
+      - group: authorization.k8s.io
+      - group: autoscaling
+      - group: batch
+      - group: certificates.k8s.io
+      - group: coordination.k8s.io
+      - group: extensions
+      - group: metrics.k8s.io
+      - group: networking.k8s.io
+      - group: policy
+      - group: rbac.authorization.k8s.io
+      - group: scheduling.k8s.io
+      - group: settings.k8s.io
+      - group: storage.k8s.io
+      - group: node.k8s.io
+`;

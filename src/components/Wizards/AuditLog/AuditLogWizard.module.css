@@ -1,0 +1,60 @@
+.dialog {
+  width: min(48rem, calc(100vw - 2rem));
+}
+
+.context {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.input,
+.policy {
+  width: 100%;
+}
+
+.policy {
+  font-family: var(--sapFontMonospaceFamily);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.summary dt {
+  color: var(--sapContent_LabelColor);
+}
+
+.summary dd {
+  margin: 0;
+}
+
+.preview {
+  padding: 1rem;
+  border: 1px solid var(--sapGroup_ContentBorderColor);
+  border-radius: var(--sapElement_BorderCornerRadius);
+  background: var(--sapGroup_ContentBackground);
+  color: var(--sapTextColor);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--sapFontMonospaceFamily);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 480px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}
