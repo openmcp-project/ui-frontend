@@ -1,3 +1,4 @@
+import { Button } from '../../Ui/Button';
 import { FC, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
@@ -11,16 +12,7 @@ import '@ui5/webcomponents-icons/dist/save';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 
-import {
-  Bar,
-  BusyIndicator,
-  Button,
-  Dialog,
-  Icon,
-  SplitterElement,
-  SplitterLayout,
-  Text,
-} from '@ui5/webcomponents-react';
+import { Bar, BusyIndicator, Dialog, Icon, SplitterElement, SplitterLayout, Text } from '@ui5/webcomponents-react';
 
 import { SummarizeStep } from './SummarizeStep.tsx';
 import { Trans, useTranslation } from 'react-i18next';

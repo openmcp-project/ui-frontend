@@ -1,9 +1,9 @@
-import { Button, ButtonPropTypes } from '@ui5/webcomponents-react';
+import { Button, type ButtonProps } from '../../Ui/Button';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { useTranslation } from 'react-i18next';
 import '@ui5/webcomponents-icons/dist/command-line-interfaces.js';
 
-interface KubectlInfoButtonProps extends Omit<ButtonPropTypes, 'children'> {}
+interface KubectlInfoButtonProps extends Omit<ButtonProps, 'children'> {}
 
 export const KubectlInfoButton = ({ onClick, ...buttonProps }: KubectlInfoButtonProps) => {
   const { t } = useTranslation();

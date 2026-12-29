@@ -44,7 +44,7 @@ describe('IdentityProvidersStep', () => {
     cy.get('[data-testid="provider-name-input"]').typeIntoUi5Input('custom');
     cy.get('[data-testid="provider-issuer-input"]').typeIntoUi5Input('https://example.com');
     cy.get('[data-testid="provider-client-id-input"]').typeIntoUi5Input('client-id-1');
-    cy.get('ui5-dialog[open]').contains('ui5-button', 'Add Identity Provider').click();
+    cy.get('ui5-dialog[open]').contains('button', 'Add Identity Provider').click();
 
     cy.contains('custom').should('exist');
   });

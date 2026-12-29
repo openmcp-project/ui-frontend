@@ -1,7 +1,7 @@
+import { Button, ToggleButton } from '../../Ui/Button';
 import '@ui5/webcomponents-fiori/dist/illustrations/NoSearchResults.js';
 import '@ui5/webcomponents-icons/dist/arrow-top.js';
 import {
-  Button,
   CheckBox,
   FlexBox,
   Icon,
@@ -12,7 +12,6 @@ import {
   Select,
   SelectDomRef,
   Text,
-  ToggleButton,
   Ui5CustomEvent,
 } from '@ui5/webcomponents-react';
 import { useEffect, useMemo, useRef, useState } from 'react';

@@ -1,3 +1,4 @@
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-fiori/dist/illustrations/ReceiveAppreciation';
 import '@ui5/webcomponents-fiori/dist/illustrations/SimpleError';
 import '@ui5/webcomponents-icons/dist/accept';
@@ -14,7 +15,6 @@ import '@ui5/webcomponents-icons/dist/download';
 import {
   Bar,
   BusyIndicator,
-  Button,
   Dialog,
   FlexBox,
   Icon,

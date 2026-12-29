@@ -1,3 +1,4 @@
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/alert';
 import '@ui5/webcomponents-icons/dist/badge';
 import '@ui5/webcomponents-icons/dist/search';
@@ -5,7 +6,6 @@ import '@ui5/webcomponents-icons/dist/shield';
 import '@ui5/webcomponents-icons/dist/show';
 import {
   AnalyticalTable,
-  Button,
   FlexBox,
   Icon,
   Input,

@@ -1,3 +1,4 @@
+import { Button } from '../Ui/Button';
 import * as Sentry from '@sentry/react';
 import { ShellBarProfileClickEventDetail } from '@ui5/webcomponents-fiori/dist/ShellBar.js';
 import '@ui5/webcomponents-icons/dist/copy';
@@ -9,8 +10,6 @@ import '@ui5/webcomponents-icons/dist/upload';
 import {
   Avatar,
   Bar,
-  Button,
-  ButtonDomRef,
   Label,
   List,
   ListItemStandard,
@@ -67,7 +66,7 @@ export function ShellBarComponent({
   const { branding } = useFrontendConfig();
   const profilePopoverRef = useRef<PopoverDomRef>(null);
   const [profilePopoverOpen, setProfilePopoverOpen] = useState(false);
-  const infoButtonRef = useRef<ButtonDomRef | null>(null);
+  const infoButtonRef = useRef<HTMLButtonElement | null>(null);
   const infoPopoverRef = useRef<PopoverDomRef>(null);
   const [infoPopoverOpen, setInfoPopoverOpen] = useState(false);
   const { mode, setMode, headlampAvailable } = useViewMode();

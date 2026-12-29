@@ -223,7 +223,7 @@ describe('ControlPlaneListWorkspaceGridTile', () => {
     cy.contains('Delete workspace').click({ force: true });
     cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5Input('workspaceName');
     cy.then(() => cy.wrap(deleteWorkspaceCalled).should('equal', false));
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').click();
+    cy.get('ui5-dialog[open]').find('button').contains('Delete').click();
     cy.then(() => cy.wrap(deleteWorkspaceCalled).should('equal', true));
   });
 
@@ -244,7 +244,7 @@ describe('ControlPlaneListWorkspaceGridTile', () => {
     });
 
     cy.get('ui5-illustrated-message').should('have.prop', 'titleText', 'No Control Planes found');
-    cy.get('ui5-illustrated-message').parent().find('ui5-button[icon="add"]').should('not.exist');
+    cy.get('ui5-illustrated-message').parent().find('button[data-icon="add"]').should('not.exist');
     cy.get('ui5-illustrated-message').parent().contains('Help').should('exist');
     cy.get('[data-testid="create-control-plane-button"]').should('exist');
   });

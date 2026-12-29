@@ -90,7 +90,7 @@ describe('CreateKustomizationDialog', () => {
     cy.get('[ui5-select][data-cy="sourceRefName-select"]').clickDropdownMenuItemByText('test-repo');
     cy.get('[name="path"]').find('input').clear().type('./deploy');
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     cy.then(() => cy.wrap(capturedData).deepEqualJson(expectedPayload));
     cy.wrap(onClose).should('have.been.called');
@@ -115,11 +115,11 @@ describe('CreateKustomizationDialog', () => {
     cy.get('[ui5-select][data-cy="sourceRefName-select"]').openDropDownByClick();
     cy.get('[ui5-select][data-cy="sourceRefName-select"]').clickDropdownMenuItemByText('test-repo');
 
-    cy.get('ui5-button').contains('Add Substitution').click();
+    cy.get('button').contains('Add Substitution').click();
     cy.get('[name="substitutions.0.key"]').typeIntoUi5Input('key1');
     cy.get('[name="substitutions.0.value"]').typeIntoUi5Input('value1');
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     cy.then(() => cy.wrap(capturedData).deepEqualJson(expectedPayload));
     cy.wrap(onClose).should('have.been.called');
@@ -129,7 +129,7 @@ describe('CreateKustomizationDialog', () => {
     const onClose = cy.stub();
     mount({ onClose });
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     cy.get('[name="name"]').should('have.attr', 'value-state', 'Negative');
     cy.contains('This field is required').should('exist');
@@ -143,7 +143,7 @@ describe('CreateKustomizationDialog', () => {
     mount({ onClose });
 
     cy.get('[name="name"]').typeIntoUi5Input('test-kustomization');
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.get('button').contains('Cancel').click();
 
     cy.wrap(onClose).should('have.been.called');
   });
@@ -192,7 +192,7 @@ describe('CreateKustomizationDialog', () => {
     cy.get('[ui5-select][data-cy="sourceRefName-select"]').openDropDownByClick();
     cy.get('[ui5-select][data-cy="sourceRefName-select"]').clickDropdownMenuItemByText('test-repo');
 
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     cy.wrap(onClose).should('not.have.been.called');
     cy.contains('Create Kustomization').should('be.visible');

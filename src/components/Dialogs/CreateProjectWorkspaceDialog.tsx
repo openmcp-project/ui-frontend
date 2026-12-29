@@ -1,7 +1,7 @@
+import { Button } from '../Ui/Button';
 import {
   Bar,
   BusyIndicator,
-  Button,
   Dialog,
   MessageStrip,
   SplitterElement,

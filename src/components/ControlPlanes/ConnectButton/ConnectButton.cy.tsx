@@ -69,7 +69,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').should('not.have.attr', 'disabled');
+    cy.get('button').should('not.have.attr', 'disabled');
     cy.then(() => expect(requestCount).to.equal(0));
   });
 
@@ -85,7 +85,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').click();
+    cy.get('button').click();
 
     cy.get('@navigateSpy').should('have.been.calledOnce');
     cy.get('@navigateSpy').should(
@@ -106,7 +106,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').click();
+    cy.get('button').click();
 
     cy.get('@navigateSpy').should('have.been.calledOnce');
     cy.get('@navigateSpy').should(
@@ -127,7 +127,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').click();
+    cy.get('button').click();
 
     cy.get('ui5-menu[open]').within(() => {
       cy.contains('openmcp').should('be.visible');
@@ -143,7 +143,7 @@ describe('ConnectButton', () => {
 
     cy.get('@navigateSpy').invoke('resetHistory');
 
-    cy.get('ui5-button').click();
+    cy.get('button').click();
     cy.get('ui5-menu[open]').should('exist');
     cy.get('ui5-menu-item').eq(1).click();
     cy.get('@navigateSpy').should('have.been.calledOnce');
@@ -162,7 +162,7 @@ describe('ConnectButton', () => {
       </MockedProvider>,
     );
 
-    cy.get('ui5-button').should('have.attr', 'disabled');
+    cy.get('button').should('have.attr', 'disabled');
   });
 
   describe('telemetry', () => {
@@ -192,7 +192,7 @@ describe('ConnectButton', () => {
         </MockedProvider>,
       );
 
-      cy.get('ui5-button').click();
+      cy.get('button').click();
 
       cy.get('@trackSpy').should('have.been.calledOnce');
       cy.get('@trackSpy').should('have.been.calledWith', {
@@ -218,7 +218,7 @@ describe('ConnectButton', () => {
         </MockedProvider>,
       );
 
-      cy.get('ui5-button').click();
+      cy.get('button').click();
 
       cy.get('@trackSpy').should('have.been.calledOnce');
       cy.get('@trackSpy').should('have.been.calledWith', {
@@ -244,7 +244,7 @@ describe('ConnectButton', () => {
         </MockedProvider>,
       );
 
-      cy.get('ui5-button').click();
+      cy.get('button').click();
       cy.get('ui5-menu[open]').should('exist');
       cy.get('ui5-menu-item').eq(0).click();
       cy.get('@trackSpy').should('have.been.calledOnce');
@@ -254,7 +254,7 @@ describe('ConnectButton', () => {
         idp: 'system',
       });
 
-      cy.get('ui5-button').click();
+      cy.get('button').click();
       cy.get('ui5-menu[open]').should('exist');
       cy.get('ui5-menu-item').eq(1).click();
       cy.get('@trackSpy').should('have.been.calledTwice');

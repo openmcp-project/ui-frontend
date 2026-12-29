@@ -240,19 +240,19 @@ describe('ShellBar', () => {
   it('shows an edit button in the control plane info popover header when onEditMcp is set', () => {
     mountComponent({ mcpName: 'my-control-plane', onEditMcp: () => {} });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('ui5-popover').contains('my-control-plane').should('be.visible');
-    cy.get('ui5-popover').find('ui5-button[icon="edit"]').should('exist');
+    cy.get('ui5-popover').find('button[data-icon="edit"]').should('exist');
   });
 
   it('does not show an edit button in the info popover when onEditMcp is not set', () => {
     mountComponent({ mcpName: 'my-control-plane' });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('ui5-popover').contains('my-control-plane').should('be.visible');
-    cy.get('ui5-popover').find('ui5-button[icon="edit"]').should('not.exist');
+    cy.get('ui5-popover').find('button[data-icon="edit"]').should('not.exist');
   });
 
   it('calls onEditMcp and closes the popover when the edit button is clicked', () => {
@@ -264,8 +264,8 @@ describe('ShellBar', () => {
       },
     });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
-    cy.get('ui5-popover').find('ui5-button[icon="edit"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
+    cy.get('ui5-popover').find('button[data-icon="edit"]').click({ force: true });
 
     cy.wrap(null).should(() => {
       expect(editCalled).to.equal(true);
@@ -281,7 +281,7 @@ describe('ShellBar', () => {
       mcpStatus: { status: 'Ready' },
     });
 
-    cy.get('ui5-button[icon="information"]').should('be.visible');
+    cy.get('button[data-icon="information"]').should('be.visible');
     cy.get('[data-testid="mcp-health-button"]').should('exist');
   });
 
@@ -302,7 +302,7 @@ describe('ShellBar', () => {
       controlPlaneV2Status: { phase: 'Ready' },
     });
 
-    cy.get('ui5-button[icon="information"]').should('be.visible');
+    cy.get('button[data-icon="information"]').should('be.visible');
     cy.get('[data-testid="mcp-health-button"]').should('exist');
   });
 
@@ -323,20 +323,20 @@ describe('ShellBar', () => {
       onEditMcp: () => {},
     });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     // YAML stays in the header; Edit moved to the footer bar.
-    cy.get('ui5-popover ui5-button[aria-label="View resource"]').should('exist');
-    cy.get('ui5-popover ui5-bar[design="Footer"] ui5-button[icon="edit"]').should('exist');
-    cy.get('ui5-popover ui5-bar[design="Footer"] ui5-button[aria-label="View resource"]').should('not.exist');
+    cy.get('ui5-popover button[aria-label="View resource"]').should('exist');
+    cy.get('ui5-popover ui5-bar[design="Footer"] button[data-icon="edit"]').should('exist');
+    cy.get('ui5-popover ui5-bar[design="Footer"] button[aria-label="View resource"]').should('not.exist');
   });
 
   it('does not show a YAML button in the info popover when resourceType is not set', () => {
     mountComponent({ mcpName: 'my-control-plane', onEditMcp: () => {} });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
-    cy.get('ui5-popover ui5-button[aria-label="View resource"]').should('not.exist');
+    cy.get('ui5-popover button[aria-label="View resource"]').should('not.exist');
   });
 
   it('closes the info popover and does not throw when the YAML button is clicked', () => {
@@ -347,8 +347,8 @@ describe('ShellBar', () => {
       onEditMcp: () => {},
     });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
-    cy.get('ui5-popover ui5-button[aria-label="View resource"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
+    cy.get('ui5-popover button[aria-label="View resource"]').click({ force: true });
 
     cy.get('ui5-popover[open]').should('not.exist');
   });
@@ -359,7 +359,7 @@ describe('ShellBar', () => {
       resourceType: 'controlplanes',
     });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('[data-testid="control-plane-kind"]').should('contain.text', 'ControlPlane');
     cy.get('[data-testid="control-plane-kind-deprecated"]').should('not.exist');
@@ -371,7 +371,7 @@ describe('ShellBar', () => {
       resourceType: 'managedcontrolplanes',
     });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('[data-testid="control-plane-kind"]').should('contain.text', 'ManagedControlPlane');
     cy.get('[data-testid="control-plane-kind-deprecated"]').should('contain.text', 'Deprecated');
@@ -380,7 +380,7 @@ describe('ShellBar', () => {
   it('does not show the kind row when resourceType is not set', () => {
     mountComponent({ mcpName: 'my-control-plane' });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('ui5-popover').contains('my-control-plane').should('be.visible');
     cy.get('[data-testid="control-plane-kind"]').should('not.exist');
@@ -392,7 +392,7 @@ describe('ShellBar', () => {
       egressIp: { enabled: true, ready: true, ip: '34.90.123.45' },
     });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('ui5-popover').contains('Static Egress IP').should('be.visible');
     cy.get('[data-testid="egress-ip-value"]').should('contain.text', '34.90.123.45');
@@ -404,7 +404,7 @@ describe('ShellBar', () => {
       egressIp: { enabled: true, ready: false, reason: 'ClusterNotReady' },
     });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('[data-testid="egress-ip-pending"]').should('contain.text', 'ClusterNotReady');
     cy.get('[data-testid="egress-ip-value"]').should('not.exist');
@@ -413,7 +413,7 @@ describe('ShellBar', () => {
   it('does not show the static egress IP row when the feature is not enabled', () => {
     mountComponent({ mcpName: 'my-control-plane' });
 
-    cy.get('ui5-button[icon="information"]').click({ force: true });
+    cy.get('button[data-icon="information"]').click({ force: true });
 
     cy.get('ui5-popover').contains('my-control-plane').should('be.visible');
     cy.get('ui5-popover').contains('Static Egress IP').should('not.exist');

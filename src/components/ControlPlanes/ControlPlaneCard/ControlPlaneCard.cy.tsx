@@ -261,7 +261,7 @@ describe('ControlPlaneCard', () => {
     cy.contains('Delete').click({ force: true });
     cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5Input('mcp-name');
     cy.then(() => cy.wrap(deleteCalled).should('equal', false));
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').click();
+    cy.get('ui5-dialog[open]').find('button').contains('Delete').click();
     cy.then(() => cy.wrap(deleteCalled).should('equal', true));
   });
 

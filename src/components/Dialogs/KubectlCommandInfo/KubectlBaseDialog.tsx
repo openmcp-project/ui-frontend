@@ -1,3 +1,4 @@
+import { Button } from '../../Ui/Button';
 import {
   FlexBox,
   MessageStrip,
@@ -8,7 +9,6 @@ import {
   InputDomRef,
   Ui5CustomEvent,
   Dialog,
-  Button,
   Bar,
 } from '@ui5/webcomponents-react';
 import { KubectlTerminal } from './KubectlTerminal';

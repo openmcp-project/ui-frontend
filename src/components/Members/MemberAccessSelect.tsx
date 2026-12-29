@@ -1,8 +1,8 @@
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/upload';
 import {
   BusyIndicator,
-  Button,
   FlexBox,
   Label,
   Link,

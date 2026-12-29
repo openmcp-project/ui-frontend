@@ -34,7 +34,7 @@ describe('ComponentHealthPopoverButton', () => {
 
     // Scoped to the toggle button specifically: once the popover is open, its content (e.g. the
     // condition's "Copy" toolbar button) also matches "ui5-button" within this same boundary.
-    cy.get('[data-cy="component-health-button"] ui5-button').first().click();
+    cy.get('[data-cy="component-health-button"] button').first().click();
     cy.get('@onCardClick').should('not.have.been.called');
     cy.contains('Available').should('be.visible');
 
@@ -44,7 +44,7 @@ describe('ComponentHealthPopoverButton', () => {
     cy.contains('Available').first().click();
     cy.get('@onCardClick').should('not.have.been.called');
 
-    cy.get('[data-cy="component-health-button"] ui5-button').first().click();
+    cy.get('[data-cy="component-health-button"] button').first().click();
     cy.contains('Available').should('not.exist');
   });
 
@@ -52,14 +52,14 @@ describe('ComponentHealthPopoverButton', () => {
     cy.stub(telemetry(), 'track').as('track');
     mount({ componentName: 'Crossplane', phase: 'Ready', conditions: [] });
 
-    cy.get('[data-cy="component-health-button"] ui5-button').click();
+    cy.get('[data-cy="component-health-button"] button').click();
     cy.get('@track').should('have.been.calledOnceWith', {
       category: 'component',
       action: 'status-viewed',
       componentName: 'Crossplane',
     });
 
-    cy.get('[data-cy="component-health-button"] ui5-button').click();
+    cy.get('[data-cy="component-health-button"] button').click();
     cy.get('@track').should('have.been.calledOnce');
   });
 
