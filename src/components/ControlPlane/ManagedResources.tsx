@@ -1,10 +1,10 @@
+import { Button } from '../Ui/Button';
 import { useTranslation } from 'react-i18next';
 import { Fragment, useMemo, useState, useRef, useCallback, useContext } from 'react';
 import {
   AnalyticalTable,
   AnalyticalTableColumnDefinition,
   AnalyticalTableScaleWidthMode,
-  Button,
   Panel,
   Title,
   Toolbar,

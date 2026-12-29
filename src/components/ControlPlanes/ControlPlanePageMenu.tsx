@@ -1,6 +1,7 @@
+import { Button } from '../Ui/Button';
 import { Dispatch, FC, SetStateAction, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Menu, MenuItem } from '@ui5/webcomponents-react';
+import { Menu, MenuItem } from '@ui5/webcomponents-react';
 import '@ui5/webcomponents-icons/dist/edit';
 import { useTelemetry } from '../../lib/telemetry/telemetry.ts';
 

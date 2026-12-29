@@ -1,4 +1,5 @@
-import { FlexBox, Label, ToggleButton } from '@ui5/webcomponents-react';
+import { ToggleButton } from '../Button';
+import { FlexBox, Label } from '@ui5/webcomponents-react';
 import styles from './RadioButtonsSelect.module.css';
 import { clsx } from 'clsx';
 export type RadioButtonsSelectOption = {

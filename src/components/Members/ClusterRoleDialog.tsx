@@ -1,5 +1,6 @@
+import { Button } from '../Ui/Button';
 import '@ui5/webcomponents-icons/dist/edit';
-import { Bar, BusyIndicator, Button, Dialog, FlexBox, MessageStrip } from '@ui5/webcomponents-react';
+import { Bar, BusyIndicator, Dialog, FlexBox, MessageStrip } from '@ui5/webcomponents-react';
 import { FC, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { stringify } from 'yaml';

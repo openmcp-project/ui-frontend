@@ -1,3 +1,4 @@
+import { Button } from '../../Ui/Button';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import IllustrationMessageType from '@ui5/webcomponents-fiori/dist/types/IllustrationMessageType.js';
@@ -14,7 +15,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import {
   Bar,
   BusyIndicator,
-  Button,
   Dialog,
   Icon,
   SplitterElement,

@@ -174,6 +174,12 @@ const flat = typescriptEslint.config(
           paths: [
             {
               name: '@ui5/webcomponents-react',
+              importNames: ['Button', 'ToggleButton', 'ButtonDomRef', 'ButtonPropTypes'],
+              message:
+                "Use Button / ToggleButton from 'src/components/Ui/Button' instead of the UI5 web component.",
+            },
+            {
+              name: '@ui5/webcomponents-react',
               importNames: ['Wizard', 'WizardStep', 'WizardDomRef'],
               message:
                 'Use CustomWizard / CustomWizardStep from src/components/Ui/CustomWizard/ instead of UI5 Wizard primitives.',

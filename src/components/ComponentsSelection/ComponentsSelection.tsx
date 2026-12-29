@@ -1,6 +1,6 @@
+import { Button } from '../Ui/Button';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  Button,
   CheckBox,
   CheckBoxDomRef,
   FlexBox,

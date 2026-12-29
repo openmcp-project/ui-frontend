@@ -1,5 +1,6 @@
+import { Button } from '../Ui/Button';
 import React from 'react';
-import { Button, Icon } from '@ui5/webcomponents-react';
+import { Icon } from '@ui5/webcomponents-react';
 
 import styles from './CustomNode.module.css';
 import { Handle, Position } from '@xyflow/react';

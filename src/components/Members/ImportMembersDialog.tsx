@@ -1,7 +1,7 @@
+import { Button } from '../Ui/Button';
 import { FC, useEffect, useMemo, useState } from 'react';
 import styles from './ImportMembersDialog.module.css';
 import {
-  Button,
   Dialog,
   FlexBox,
   Label,

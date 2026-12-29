@@ -1,13 +1,6 @@
+import { Button } from '../Ui/Button';
 import ConfiguredAnalyticstable from '../Shared/ConfiguredAnalyticsTable.tsx';
-import {
-  AnalyticalTableColumnDefinition,
-  Panel,
-  Title,
-  Toolbar,
-  ToolbarSpacer,
-  Button,
-  Link,
-} from '@ui5/webcomponents-react';
+import { AnalyticalTableColumnDefinition, Panel, Title, Toolbar, ToolbarSpacer, Link } from '@ui5/webcomponents-react';
 import IllustratedError from '../Shared/IllustratedError.tsx';
 import { useApiResource } from '../../lib/api/useApiResource';
 import { FluxKustomization } from '../../lib/api/types/flux/listKustomization';

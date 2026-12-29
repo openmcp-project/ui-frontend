@@ -1,7 +1,7 @@
+import { Button } from '../../../Ui/Button';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Bar,
-  Button,
   CheckBox,
   Dialog,
   Form,

@@ -1,8 +1,9 @@
+import { Button } from '../../../components/Ui/Button';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import IllustratedError from '../../../components/Shared/IllustratedError.tsx';
-import { BusyIndicator, Button } from '@ui5/webcomponents-react';
+import { BusyIndicator } from '@ui5/webcomponents-react';
 import { generatePath, useNavigate, useParams } from 'react-router-dom';
 import { Routes } from '../../../Routes.ts';
 

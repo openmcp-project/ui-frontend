@@ -1,9 +1,8 @@
+import { Button } from '../Ui/Button';
 import {
   PopoverDomRef,
   Ui5CustomEvent,
   TextAreaDomRef,
-  Button,
-  ButtonDomRef,
   Popover,
   Form,
   FormGroup,
@@ -14,10 +13,9 @@ import {
   TextArea,
 } from '@ui5/webcomponents-react';
 import * as Sentry from '@sentry/react';
-import { Dispatch, RefObject, SetStateAction, useRef, useState } from 'react';
+import { Dispatch, RefObject, SetStateAction, useRef, useState, MouseEvent } from 'react';
 import { useToast } from '../../context/ToastContext';
 import { useTranslation } from 'react-i18next';
-import { ButtonClickEventDetail } from '@ui5/webcomponents/dist/Button.js';
 import { TextAreaInputEventDetail } from '@ui5/webcomponents/dist/TextArea.js';
 import PopoverPlacement from '@ui5/webcomponents/dist/types/PopoverPlacement.js';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
@@ -34,8 +32,8 @@ export function FeedbackButton() {
   const toast = useToast();
   const { t } = useTranslation();
 
-  const onFeedbackClick = (e: Ui5CustomEvent<ButtonDomRef, ButtonClickEventDetail>) => {
-    feedbackPopoverRef.current!.opener = e.target;
+  const onFeedbackClick = (e: MouseEvent<HTMLButtonElement>) => {
+    feedbackPopoverRef.current!.opener = e.currentTarget;
     setFeedbackPopoverOpen(!feedbackPopoverOpen);
   };
 

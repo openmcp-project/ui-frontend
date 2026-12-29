@@ -1,5 +1,5 @@
+import { Button } from '../Ui/Button';
 import {
-  Button,
   CheckBox,
   FlexBox,
   Panel,

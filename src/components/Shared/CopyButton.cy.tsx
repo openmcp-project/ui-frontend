@@ -17,19 +17,19 @@ describe('CopyButton collapsible', () => {
   it('renders with copy icon only when not hovered', () => {
     mountWithProviders(<CopyButton collapsible text={testText} source="other" />);
 
-    cy.get('ui5-button[icon="copy"]').should('exist');
+    cy.get('button[data-icon="copy"]').should('exist');
   });
 
   it('expands to show text on hover', () => {
     mountWithProviders(<CopyButton collapsible text={testText} source="other" />);
 
-    cy.get('ui5-button[icon="copy"]').trigger('mouseenter', { force: true }).should('contain.text', testText);
+    cy.get('button[data-icon="copy"]').trigger('mouseenter', { force: true }).should('contain.text', testText);
   });
 
   it('collapses when mouse leaves', () => {
     mountWithProviders(<CopyButton collapsible text={testText} source="other" />);
 
-    cy.get('ui5-button[icon="copy"]')
+    cy.get('button[data-icon="copy"]')
       .trigger('mouseenter', { force: true })
       .should('contain.text', testText)
       .trigger('mouseleave', { force: true })
@@ -48,31 +48,31 @@ describe('CopyButton collapsible', () => {
 
     mountWithProviders(<CopyButton collapsible text={testText} source="other" />);
 
-    cy.get('ui5-button[icon="copy"]')
+    cy.get('button[data-icon="copy"]')
       .trigger('mouseenter', { force: true })
       .should('contain.text', testText)
       .click()
-      .should('have.attr', 'design', 'Positive')
+      .should('have.attr', 'data-design', 'Positive')
       .should('contain.text', 'Copied to clipboard');
   });
 
   it('displays text as tooltip', () => {
     mountWithProviders(<CopyButton collapsible text={testText} source="other" />);
 
-    cy.get('ui5-button[icon="copy"]').should('have.attr', 'tooltip', testText);
+    cy.get('button[data-icon="copy"]').should('have.attr', 'data-tooltip', testText);
   });
 
   it('handles long strings', () => {
     const longText = 'project-very-long-project-name--ws-very-long-workspace-name';
     mountWithProviders(<CopyButton collapsible text={longText} source="other" />);
 
-    const button = cy.get('ui5-button[icon="copy"]');
+    const button = cy.get('button[data-icon="copy"]');
     button.trigger('mouseenter', { force: true }).should('contain.text', longText);
   });
 
   it('renders non-collapsible variant without container div', () => {
     mountWithProviders(<CopyButton text={testText} source="other" />);
 
-    cy.get('ui5-button[icon="copy"]').should('exist').should('contain.text', testText);
+    cy.get('button[data-icon="copy"]').should('exist').should('contain.text', testText);
   });
 });
