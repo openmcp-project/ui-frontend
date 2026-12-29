@@ -108,6 +108,7 @@ export function ComponentCardV2({
 
   const handleMenuOpenerClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.nativeEvent?.stopImmediatePropagation();
+    e.stopPropagation();
     if (menuRef.current && e.currentTarget) {
       menuRef.current.opener = e.currentTarget as HTMLElement;
       setMenuOpen((prev) => !prev);

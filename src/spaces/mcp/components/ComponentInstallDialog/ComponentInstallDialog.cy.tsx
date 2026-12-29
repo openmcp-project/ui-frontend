@@ -87,7 +87,7 @@ describe('ComponentInstallDialog', () => {
       'v2.17.0',
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -121,7 +121,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.then(() => cy.wrap(createPayload).should('be.null'));
     cy.wrap(onClose).should('not.have.been.called');
@@ -164,7 +164,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({
@@ -229,7 +229,7 @@ describe('ComponentInstallDialog', () => {
       'v2.17.0',
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.contains('Failed to install Flux. Check your connection and try again, or contact your administrator.').should(
       'be.visible',
@@ -262,7 +262,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.contains('Failed to update Flux. Check your connection and try again, or contact your administrator.').should(
       'be.visible',
@@ -287,7 +287,7 @@ describe('ComponentInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.get('button').contains('Cancel').click();
 
     cy.wrap(onClose).should('have.been.called');
     cy.then(() => cy.wrap(createPayload).should('be.null'));
@@ -317,7 +317,7 @@ describe('ComponentInstallDialog', () => {
       'v2.18.2',
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({

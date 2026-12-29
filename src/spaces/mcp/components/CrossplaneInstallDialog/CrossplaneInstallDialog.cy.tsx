@@ -97,7 +97,7 @@ describe('CrossplaneInstallDialog', () => {
 
     cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.get('button').contains('Install Crossplane').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -132,7 +132,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.get('button').contains('Install Crossplane').click();
 
     cy.then(() => cy.wrap(createPayload).should('be.null'));
     cy.wrap(onClose).should('not.have.been.called');
@@ -232,7 +232,7 @@ describe('CrossplaneInstallDialog', () => {
     cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
     cy.get('[ui5-checkbox][text="helm"]').toggleUi5Checkbox();
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.get('button').contains('Install Crossplane').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -272,7 +272,7 @@ describe('CrossplaneInstallDialog', () => {
       'v1.20.1-1',
     );
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.get('button').contains('Install Crossplane').click();
 
     cy.then(() =>
       cy.wrap(createPayload).deepEqualJson({
@@ -309,7 +309,7 @@ describe('CrossplaneInstallDialog', () => {
     );
 
     cy.get('[ui5-checkbox][text="btp"]').toggleUi5Checkbox();
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({
@@ -345,7 +345,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.then(() =>
       cy.wrap(updatePayload).deepEqualJson({
@@ -386,7 +386,7 @@ describe('CrossplaneInstallDialog', () => {
 
     cy.get('[ui5-checkbox][text="no-versions"]').toggleUi5Checkbox();
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.get('button').contains('Install Crossplane').click();
 
     cy.get('[ui5-select][data-cy="provider-version-select-provider-no-versions"]').should(
       'have.attr',
@@ -452,7 +452,7 @@ describe('CrossplaneInstallDialog', () => {
       'v1.20.1-1',
     );
 
-    cy.get('ui5-button').contains('Install Crossplane').click();
+    cy.get('button').contains('Install Crossplane').click();
 
     cy.contains(
       'Failed to install Crossplane. Check your connection and try again, or contact your administrator.',
@@ -489,7 +489,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Apply Changes').click();
+    cy.get('button').contains('Apply Changes').click();
 
     cy.contains(
       'Failed to update Crossplane. Check your connection and try again, or contact your administrator.',
@@ -512,7 +512,7 @@ describe('CrossplaneInstallDialog', () => {
       />,
     );
 
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.get('button').contains('Cancel').click();
 
     cy.wrap(onClose).should('have.been.called');
     cy.then(() => cy.wrap(createPayload).should('be.null'));
