@@ -44,6 +44,8 @@ export interface ButtonProps {
   tooltip?: string;
   /** Alias for tooltip — some call sites pass title directly */
   title?: string;
+  /** By default the tooltip is shown only on icon-only buttons. Set this to also show it when the button has visible text. */
+  showTooltipWithText?: boolean;
   /** Maps to the native button type attribute. @default "Button" */
   type?: ButtonType;
   /** Shows a loading indicator and disables interaction */
@@ -102,6 +104,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     icon,
     endIcon,
     tooltip,
+    showTooltipWithText = false,
     type = 'Button',
     loading = false,
     loadingDelay = 0,
@@ -149,6 +152,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
   // ── Tooltip ────────────────────────────────────────────────────────────────
   const tooltipText = tooltip ?? title;
+  // Show tooltip visually only on icon-only buttons; opt-in for buttons with text.
+  const tooltipActive = !!tooltipText && (iconOnly || showTooltipWithText);
   const tooltipId = useId();
   const descriptionId = useId();
   const [tooltipVisible, setTooltipVisible] = useState(false);
@@ -168,10 +173,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
   const handleMouseEnter = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
-      if (tooltipText) positionAndShow(e.currentTarget);
+      if (tooltipActive) positionAndShow(e.currentTarget);
       onMouseEnter?.(e);
     },
-    [tooltipText, positionAndShow, onMouseEnter],
+    [tooltipActive, positionAndShow, onMouseEnter],
   );
 
   const handleMouseLeave = useCallback(
@@ -184,10 +189,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
   const handleFocus = useCallback(
     (e: FocusEvent<HTMLButtonElement>) => {
-      if (tooltipText) positionAndShow(e.currentTarget);
+      if (tooltipActive) positionAndShow(e.currentTarget);
       onFocus?.(e);
     },
-    [tooltipText, positionAndShow, onFocus],
+    [tooltipActive, positionAndShow, onFocus],
   );
 
   const handleBlur = useCallback(
