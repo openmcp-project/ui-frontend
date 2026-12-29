@@ -7,7 +7,7 @@ import { type MouseEvent } from 'react';
 
 import cx from 'clsx';
 
-import { Button, type ButtonDesign, type ButtonProps } from './Button.tsx';
+import { Button, type ButtonProps } from './Button.tsx';
 import styles from './Button.module.css';
 
 export interface ToggleButtonProps extends Omit<ButtonProps, 'onClick'> {
@@ -20,14 +20,12 @@ export function ToggleButton({ pressed = false, onClick, className, design, ...r
     onClick?.(event, !pressed);
   };
 
-  const effectiveDesign: ButtonDesign = design ?? 'Default';
-
   return (
     <Button
       {...rest}
       aria-pressed={pressed}
       className={cx(pressed && styles.pressed, className)}
-      design={effectiveDesign}
+      design={design}
       onClick={handleClick}
     />
   );

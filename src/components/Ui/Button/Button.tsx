@@ -11,7 +11,6 @@ import {
   type ReactNode,
   useCallback,
   useId,
-  useRef,
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -105,7 +104,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     tooltip,
     type = 'Button',
     loading = false,
-    loadingDelay: _loadingDelay = 0,
+    loadingDelay = 0,
     onClick,
     onMouseEnter,
     onMouseLeave,
@@ -148,11 +147,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const resolvedAriaControls = ariaControls ?? accessibilityAttributes?.controls;
   const resolvedAriaKeyShortcuts = accessibilityAttributes?.ariaKeyShortcuts;
 
-  const spinnerRef = useRef<HTMLSpanElement>(null);
-
   // ── Tooltip ────────────────────────────────────────────────────────────────
   const tooltipText = tooltip ?? title;
   const tooltipId = useId();
+  const descriptionId = useId();
   const [tooltipVisible, setTooltipVisible] = useState(false);
   const [tooltipStyle, setTooltipStyle] = useState<CSSProperties>({});
 
@@ -201,7 +199,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 
   const resolvedAriaDescribedBy =
-    [tooltipText ? tooltipId : null, accessibleDescription ?? ariaDescribedBy].filter(Boolean).join(' ') || undefined;
+    [tooltipText ? tooltipId : null, accessibleDescription ? descriptionId : ariaDescribedBy]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <>
@@ -228,7 +228,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         )}
         data-cy={dataCy}
         data-design={design}
-        data-icon={icon}
         data-testid={dataTestId}
         data-tooltip={tooltipText || undefined}
         disabled={disabled}
@@ -252,7 +251,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
               {children}
               {endIcon && <SapIcon className={styles.endIcon} name={endIcon} />}
             </span>
-            <span ref={spinnerRef} aria-hidden="true" className={styles.spinner}>
+            <span
+              aria-hidden="true"
+              className={styles.spinner}
+              style={loadingDelay ? ({ '--_spinner-delay': `${loadingDelay}ms` } as CSSProperties) : undefined}
+            >
               <span className={styles.spinnerDot} />
               <span className={styles.spinnerDot} />
               <span className={styles.spinnerDot} />
@@ -266,11 +269,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           </>
         )}
       </button>
+      {accessibleDescription && (
+        <span className={styles.srOnly} id={descriptionId}>
+          {accessibleDescription}
+        </span>
+      )}
       {tooltipText &&
         createPortal(
           <div
             id={tooltipId}
-            aria-hidden="true"
             className={cx(styles.tooltip, tooltipVisible && styles.tooltipVisible)}
             role="tooltip"
             style={tooltipStyle}

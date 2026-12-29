@@ -249,6 +249,15 @@
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
+  opacity: 0;
+  /* loadingDelay is passed as --_spinner-delay via style prop; defaults to 0ms (instant) */
+  animation: spinnerAppear 0s linear var(--_spinner-delay, 0ms) forwards;
+}
+
+@keyframes spinnerAppear {
+  to {
+    opacity: 1;
+  }
 }
 
 .spinnerDot {
@@ -302,6 +311,20 @@
   border-color: var(--sapContent_ContrastFocusColor);
 }
 
+/* ── Visually hidden ──────────────────────────────────────────────────────── */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
 /* ── Tooltip ──────────────────────────────────────────────────────────────── */
 
 .tooltip {
@@ -326,4 +349,11 @@
 
 .tooltipVisible {
   opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinnerDot {
+    animation: none;
+    opacity: 1;
+  }
 }
