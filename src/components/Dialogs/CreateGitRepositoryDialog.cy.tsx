@@ -40,7 +40,7 @@ describe('CreateGitRepositoryDialog', () => {
     cy.get('[name="refValue"]').find('input').clear().type('develop');
 
     // Submit the form
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     // Verify the hook was called with correct data
     cy.then(() => cy.wrap(capturedData).deepEqualJson(expectedPayload));
@@ -75,7 +75,7 @@ describe('CreateGitRepositoryDialog', () => {
     cy.get('[name="secretRef"]').typeIntoUi5Input('my-git-secret');
 
     // Submit the form
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     // Verify the hook was called with correct data
     cy.then(() => cy.wrap(capturedData).deepEqualJson(expectedPayload));
@@ -92,7 +92,7 @@ describe('CreateGitRepositoryDialog', () => {
     );
 
     // Try to submit without filling required fields
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     // Should show validation errors
     cy.get('[name="name"]').should('have.attr', 'value-state', 'Negative');
@@ -115,19 +115,19 @@ describe('CreateGitRepositoryDialog', () => {
 
     // Test 1: Invalid string
     cy.get('[name="url"]').find('input').clear().type('not-a-valid-url');
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
     cy.get('[name="url"]').should('have.attr', 'value-state', 'Negative');
     cy.contains('Must be a valid HTTPS URL').should('exist');
 
     // Test 2: HTTP protocol (should fail if we require HTTPS)
     cy.get('[name="url"]').find('input').clear().type('http://github.com/test/repo');
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
     cy.get('[name="url"]').should('have.attr', 'value-state', 'Negative');
     cy.contains('Must be a valid HTTPS URL').should('exist');
 
     // Test 3: Valid HTTPS URL (should pass)
     cy.get('[name="url"]').find('input').clear().type('https://github.com/test/repo');
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     // Dialog should close on success
     cy.wrap(onClose).should('have.been.called');
@@ -144,7 +144,7 @@ describe('CreateGitRepositoryDialog', () => {
     cy.get('[name="name"]').typeIntoUi5Input('test-repo');
 
     // Click cancel
-    cy.get('ui5-button').contains('Cancel').click();
+    cy.get('button').contains('Cancel').click();
 
     // Dialog should close without calling onSuccess
     cy.wrap(onClose).should('have.been.called');
@@ -187,7 +187,7 @@ describe('CreateGitRepositoryDialog', () => {
     cy.get('[name="refValue"]').find('input').clear().type('main');
 
     // Submit the form
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     // Dialog should NOT close on failure
     cy.wrap(onClose).should('not.have.been.called');

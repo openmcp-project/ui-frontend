@@ -116,7 +116,7 @@ describe('EditWorkspaceDialogContainer', () => {
     });
 
     cy.get('#displayName').find('input[id*="inner"]').clear().type('Updated Name');
-    cy.get('ui5-button').contains('Save').click();
+    cy.get('button').contains('Save').click();
 
     cy.then(() => {
       cy.wrap(updatePayload).should('not.be.null');
@@ -143,7 +143,7 @@ describe('EditWorkspaceDialogContainer', () => {
     mountEdit({ setIsOpen });
 
     // No charging target set — Save should still work
-    cy.get('ui5-button').contains('Save').click();
+    cy.get('button').contains('Save').click();
     cy.wrap(setIsOpen).should('have.been.calledWith', false);
   });
 
@@ -152,7 +152,7 @@ describe('EditWorkspaceDialogContainer', () => {
 
     mountEdit({ setIsOpen });
 
-    cy.get('ui5-button').contains('Save').click();
+    cy.get('button').contains('Save').click();
     cy.wrap(setIsOpen).should('have.been.calledWith', false);
   });
 
@@ -169,7 +169,7 @@ describe('EditWorkspaceDialogContainer', () => {
       }),
     });
 
-    cy.get('ui5-button').contains('Save').click();
+    cy.get('button').contains('Save').click();
     cy.wrap(setIsOpen).should('not.have.been.called');
     cy.contains('Update failed').should('be.visible');
   });
@@ -184,7 +184,7 @@ describe('EditWorkspaceDialogContainer', () => {
     mountEdit({ useGetWorkspace: loadingUseGetWorkspace });
 
     cy.get('ui5-busy-indicator').should('exist');
-    cy.get('ui5-button').contains('Save').should('not.exist');
+    cy.get('button').contains('Save').should('not.exist');
   });
 
   it('shows error when workspace fetch fails', () => {

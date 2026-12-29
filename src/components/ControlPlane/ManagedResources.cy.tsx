@@ -122,8 +122,8 @@ describe('ManagedResources - Delete Resource', () => {
     cy.wrap(null).should(() => expect(deleteCalled).to.equal(false));
 
     // Wait for delete button to become enabled, then click
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').should('not.have.attr', 'disabled');
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').click();
+    cy.get('ui5-dialog[open]').find('button[data-design="Negative"]').should('not.have.attr', 'disabled');
+    cy.get('ui5-dialog[open]').find('button[data-design="Negative"]').click();
 
     // Verify delete was called
     cy.wrap(null).should(() => expect(deleteCalled).to.equal(true));
@@ -171,8 +171,8 @@ describe('ManagedResources - Delete Resource', () => {
     cy.wrap(null).should(() => expect(patchCalled).to.equal(false));
 
     // Wait for delete button to become enabled, then click
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').should('not.have.attr', 'disabled');
-    cy.get('ui5-dialog[open]').find('ui5-button[design="Negative"]').click();
+    cy.get('ui5-dialog[open]').find('button[data-design="Negative"]').should('not.have.attr', 'disabled');
+    cy.get('ui5-dialog[open]').find('button[data-design="Negative"]').click();
 
     // Verify both delete and patch were called
     cy.wrap(null).should(() => expect(deleteCalled).to.equal(true));
@@ -203,20 +203,20 @@ describe('ManagedResources - Delete Resource', () => {
     cy.contains('Delete').click({ force: true });
 
     // Delete button should be disabled initially
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').should('have.attr', 'disabled');
+    cy.get('ui5-dialog[open]').find('button').contains('Delete').should('have.attr', 'disabled');
 
     // Type wrong text
     cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('wrong-text');
 
     // Delete button should still be disabled
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').should('have.attr', 'disabled');
+    cy.get('ui5-dialog[open]').find('button').contains('Delete').should('have.attr', 'disabled');
 
     // Clear input and type correct text
     cy.get('ui5-dialog[open]').find('ui5-input').clearUi5Input();
     cy.get('ui5-dialog[open]').find('ui5-input').typeIntoUi5InputWithDelay('test-subaccount');
 
     // Delete button should now be enabled
-    cy.get('ui5-dialog[open]').find('ui5-button').contains('Delete').should('not.have.attr', 'disabled');
+    cy.get('ui5-dialog[open]').find('button').contains('Delete').should('not.have.attr', 'disabled');
   });
 });
 

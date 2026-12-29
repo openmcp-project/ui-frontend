@@ -63,8 +63,8 @@ describe('CreateWorkspaceDialogContainer', () => {
     cy.get('#chargingTarget').typeIntoUi5Input('12345678-1234-1234-1234-123456789abc').type('{enter}');
   };
 
-  const goToMembers = () => cy.get('ui5-button').contains('Next').click();
-  const goToSupportInfo = () => cy.get('ui5-button').contains('Next').click();
+  const goToMembers = () => cy.get('button').contains('Next').click();
+  const goToSupportInfo = () => cy.get('button').contains('Next').click();
 
   it('creates a workspace with valid data', () => {
     const setIsOpen = cy.stub();
@@ -89,7 +89,7 @@ describe('CreateWorkspaceDialogContainer', () => {
 
     goToMembers();
     goToSupportInfo();
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     cy.then(() => cy.wrap(createWorkspacePayload).deepEqualJson(expectedPayload));
     cy.wrap(setIsOpen).should('have.been.calledWith', false);
@@ -100,7 +100,7 @@ describe('CreateWorkspaceDialogContainer', () => {
     mountWorkspace(setIsOpen);
 
     // Next is disabled until metadata is valid
-    cy.get('ui5-button').contains('Next').should('have.attr', 'disabled');
+    cy.get('button').contains('Next').should('have.attr', 'disabled');
     cy.wrap(setIsOpen).should('not.have.been.called');
   });
 
@@ -115,7 +115,7 @@ describe('CreateWorkspaceDialogContainer', () => {
     cy.get('#chargingTarget').should('not.have.attr', 'disabled');
     cy.get('#chargingTarget').shadow().find('input').should('not.have.attr', 'disabled');
     cy.get('#chargingTarget').typeIntoUi5Input('invalid-format').type('{enter}');
-    cy.get('ui5-button').contains('Next').should('have.attr', 'disabled');
+    cy.get('button').contains('Next').should('have.attr', 'disabled');
     cy.get('#chargingTarget').should('have.attr', 'value-state', 'Negative');
     cy.wrap(setIsOpen).should('not.have.been.called');
   });
@@ -140,7 +140,7 @@ describe('CreateWorkspaceDialogContainer', () => {
 
     goToMembers();
     goToSupportInfo();
-    cy.get('ui5-button').contains('Create').click();
+    cy.get('button').contains('Create').click();
 
     cy.wrap(setIsOpen).should('not.have.been.called');
     cy.contains('Creation failed').should('be.visible');
